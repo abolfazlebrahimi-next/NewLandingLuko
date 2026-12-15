@@ -45,3 +45,25 @@ Read more: https://nextjs.org/docs/app/api-reference/config/next-config-js/allow
  GET / 200 in 35ms
  GET / 200 in 32ms
  GET / 200 in 45ms
+ GET / 200 in 37ms
+ GET / 200 in 34ms
+ GET / 200 in 33ms
+ GET / 200 in 37ms
+ GET / 200 in 31ms
+ ✓ Compiled in 511ms (550 modules)
+ GET / 200 in 96ms
+ GET / 200 in 27ms
+ GET / 200 in 366ms
+ GET / 200 in 49ms
+ ✓ Compiled in 157ms (550 modules)
+ GET / 200 in 152ms
+ GET / 200 in 24ms
+ GET / 200 in 22ms
+ GET / 200 in 48ms
+ GET / 200 in 49ms
+ GET / 200 in 34ms
+ GET / 200 in 33ms
+ GET / 200 in 31ms
+ GET / 200 in 37ms
+ GET / 200 in 38ms
+ GET / 200 in 36ms
