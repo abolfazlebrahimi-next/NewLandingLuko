@@ -17,3 +17,18 @@
  GET / 200 in 111ms
  GET / 200 in 127ms
  GET / 200 in 39ms
+ GET / 200 in 37ms
+ GET / 200 in 39ms
+ GET / 200 in 34ms
+ GET / 200 in 71ms
+ GET / 200 in 38ms
+ GET / 200 in 40ms
+ ⚠ Cross origin request detected from preview-chat-e29ce632-3bd4-4917-b97d-ed49a0302901.space-z.ai to /_next/* resource. In a future major version of Next.js, you will need to explicitly configure "allowedDevOrigins" in next.config to allow this.
+Read more: https://nextjs.org/docs/app/api-reference/config/next-config-js/allowedDevOrigins
+ GET / 200 in 34ms
+ ✓ Compiled in 538ms (550 modules)
+ GET / 200 in 123ms
+ GET / 200 in 23ms
+ GET / 200 in 30ms
+ GET / 200 in 72ms
+ GET / 200 in 44ms

@@ -189,7 +189,7 @@ body {
   width: var(--cw);
   flex: 0 1 auto;
   min-width: 0;
-  transform: translateY(var(--dy, 0px)) scale(var(--s, 1));
+  transform: translateY(calc(var(--dy, 0px) * var(--dyk, 1))) scale(var(--s, 1));
   transform-origin: bottom center;
   animation: bob 5s ease-in-out infinite;
   animation-delay: var(--d, 0s);
@@ -215,8 +215,8 @@ body {
 .char:hover img { transform: translateY(-12px); }
 
 @keyframes bob {
-  0%, 100% { transform: translateY(var(--dy, 0px)) scale(var(--s, 1)); }
-  50%      { transform: translateY(calc(var(--dy, 0px) - 7px)) scale(var(--s, 1)); }
+  0%, 100% { transform: translateY(calc(var(--dy, 0px) * var(--dyk, 1))) scale(var(--s, 1)); }
+  50%      { transform: translateY(calc(var(--dy, 0px) * var(--dyk, 1) - 7px)) scale(var(--s, 1)); }
 }
 
 .crowd-fade {
@@ -236,7 +236,11 @@ body {
 }
 
 @media (max-width: 640px) {
-  .crowd { --ov: 7.4vw; }                /* deep overlap */
+  .crowd {
+    --cw: clamp(92px, 20vw, 150px);      /* bigger characters on phones */
+    --ov: 12vw;                          /* deep overlap */
+    --dyk: 0.6;                          /* back rows rise up -> more visible */
+  }
   .nav { padding: 14px 20px; }
   .nav-links { display: none; }          /* keep navbar clean on phones */
   .hero { padding-top: 20px; }
@@ -244,8 +248,10 @@ body {
 
 @media (max-width: 430px) {
   .crowd {
-    --cw: clamp(84px, 24vw, 120px);
-    --ov: 12vw;                          /* maximum stacking on small phones */
+    --cw: clamp(100px, 32vw, 150px);     /* characters much larger on mobile */
+    --ov: 21vw;                          /* heavy stacking so all 7 still fit */
+    --dyk: 0.35;                         /* back rows rise higher */
+    margin-bottom: -4px;                 /* less waist crop -> bodies more visible */
   }
   .hero-sub br { display: none; }
   .hero-title br { display: none; }
