@@ -36,6 +36,18 @@ export const Info = ({ size = 13 }) => (
   </svg>
 );
 
+export const Check = ({ size = 14 }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M20 6L9 17l-5-5" />
+  </svg>
+);
+
+export const Star = ({ size = 14 }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden="true">
+    <path d="M12 2l3.1 6.6L22 9.2l-5 4.9 1.2 7.1L12 16.8l-6.2 2.4L7 12.1 2 9.2l6.9-.6L12 2z" />
+  </svg>
+);
+
 export const ArrowUpRight = ({ size = 14 }) => (
   <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M7 17L17 7M7 7h10v10" />
