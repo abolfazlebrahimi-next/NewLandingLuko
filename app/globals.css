@@ -232,10 +232,14 @@ body {
 
 @media (max-width: 640px) {
   .crowd {
-    --cw: clamp(92px, 20vw, 150px);      /* bigger characters on phones */
-    --ov: 12vw;                          /* deep overlap */
-    --dyk: 0.6;                          /* back rows rise up -> more visible */
+    --cw: clamp(110px, 27vw, 200px);     /* bigger characters on phones */
+    --ov: 15.5vw;                        /* deep overlap */
+    --dyk: 0.5;                          /* back rows rise up -> more visible */
   }
+  /* fewer characters: keep 5, drop the two back-row ones */
+  .char:nth-child(3),
+  .char:nth-child(4) { display: none; }
+
   .nav { padding: 14px 20px; }
   .nav-links { display: none; }          /* keep navbar clean on phones */
   .hero { padding-top: 20px; }
@@ -243,11 +247,16 @@ body {
 
 @media (max-width: 430px) {
   .crowd {
-    --cw: clamp(100px, 32vw, 150px);     /* characters much larger on mobile */
-    --ov: 21vw;                          /* heavy stacking so all 7 still fit */
-    --dyk: 0.35;                         /* back rows rise higher */
+    --cw: clamp(130px, 44vw, 200px);     /* only 4 chars -> each one nearly half the screen wide */
+    --ov: 26vw;                          /* heavy stacking */
+    --dyk: 0.3;                          /* back rows rise higher */
     margin-bottom: -4px;                 /* less waist crop -> bodies more visible */
   }
+  /* fewer characters on mobile: hide 3, keep the 4 signature ones */
+  .char:nth-child(3),
+  .char:nth-child(4),
+  .char:nth-child(6) { display: none; }
+
   .hero-sub br { display: none; }
   .hero-title br { display: none; }
 }

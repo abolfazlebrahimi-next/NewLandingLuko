@@ -32,3 +32,16 @@ Read more: https://nextjs.org/docs/app/api-reference/config/next-config-js/allow
  GET / 200 in 30ms
  GET / 200 in 72ms
  GET / 200 in 44ms
+ GET / 200 in 57ms
+ GET / 200 in 38ms
+ GET / 200 in 36ms
+ GET / 200 in 39ms
+ GET / 200 in 38ms
+ ✓ Compiled in 381ms (550 modules)
+ GET / 200 in 237ms
+ GET / 200 in 40ms
+ GET / 200 in 74ms
+ GET / 200 in 49ms
+ GET / 200 in 35ms
+ GET / 200 in 32ms
+ GET / 200 in 45ms
