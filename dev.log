@@ -1,0 +1,19 @@
+
+> myna-ui-landing@1.0.0 dev
+> next dev -H 0.0.0.0 -p 3000
+
+   ▲ Next.js 15.5.29
+   - Local:        http://localhost:3000
+   - Network:      http://0.0.0.0:3000
+   - Environments: .env
+
+ ✓ Starting...
+ ✓ Ready in 1110ms
+ ○ Compiling / ...
+ ✓ Compiled / in 3.3s (550 modules)
+ GET / 200 in 3822ms
+ GET / 200 in 150ms
+ ✓ Compiled in 254ms (323 modules)
+ GET / 200 in 111ms
+ GET / 200 in 127ms
+ GET / 200 in 39ms
