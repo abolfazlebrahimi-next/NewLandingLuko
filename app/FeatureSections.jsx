@@ -33,7 +33,6 @@ const MODES = [
     description:
       "لوکو سلامت فضایی برای تمرین‌های ساده‌ی آرام‌سازی و توجه به حال روزانه‌ی کودک است؛ جایی که کودک می‌تواند چند دقیقه مکث کند، نفس بکشد و حالش را ثبت کند.",
     chips: [],
-    showBadge: false,
     identityInSide: true,
     character: "/characters/luko-health-v2.png",
     characterAlt: "دوست مهربان لوکو با موهای آبی و فرفری و فرفره‌ی رنگی",
@@ -103,6 +102,8 @@ const MODES = [
   },
 ];
 
+const MOBILE_HIDDEN_CHIPS = new Set(["بازی‌های آموزشی", "پنل والدین", "گزارش پیشرفت"]);
+
 function ModeSection({ mode, index }) {
   const nextMode = MODES[index + 1];
   const nextId = nextMode ? nextMode.id : "top";
@@ -117,24 +118,27 @@ function ModeSection({ mode, index }) {
       <div className="feature-panel">
         <div className="mode-layout">
           <article className="mode-copy-card" dir="rtl">
-            {mode.showBadge !== false && (
-              <div className="mode-badge">
-                <i aria-hidden="true" />
-                <span>{mode.number} — {mode.name}</span>
-              </div>
-            )}
+            <div className="mode-badge">
+              <i aria-hidden="true" />
+              <span>{mode.number} — {mode.name}</span>
+            </div>
             <h2 className="mode-title" id={`${mode.id}-title`}>{mode.title}</h2>
-            {!mode.identityInSide && (
-              <div className="mode-identity">
-                <b>{mode.characterName}</b>
-                <span>{mode.category}</span>
-              </div>
-            )}
+            <div className="mode-identity">
+              <b>{mode.characterName}</b>
+              <span>{mode.category}</span>
+            </div>
             <p className="mode-quote">{mode.quote}</p>
             <p className="mode-description">{mode.description}</p>
             {mode.chips.length > 0 && (
               <ul className="mode-chips" aria-label="ویژگی‌های این بخش">
-                {mode.chips.map((chip) => <li key={chip}>{chip}</li>)}
+                {mode.chips.map((chip) => (
+                  <li
+                    className={MOBILE_HIDDEN_CHIPS.has(chip) ? "mode-chip-mobile-hidden" : undefined}
+                    key={chip}
+                  >
+                    {chip}
+                  </li>
+                ))}
               </ul>
             )}
           </article>
@@ -174,7 +178,10 @@ function ModeSection({ mode, index }) {
               <span>{actionLabel}</span>
               <ArrowUpRight size={15} />
             </a>
-            {!mode.identityInSide && <p className="side-note">{mode.category}<i aria-hidden="true">●</i></p>}
+            <p className="side-note">
+              {mode.category}
+              <i aria-hidden="true">●</i>
+            </p>
           </aside>
         </div>
       </div>
