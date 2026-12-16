@@ -931,23 +931,167 @@ body {
   .brand-logo { height:32px; }
   .brand-name { font-size:19px; }
 
+  /* Mobile feature-card composition follows the supplied poster reference. */
+  .nav .brand { display: none; }
+  .mode-pink {
+    --section-bg: radial-gradient(ellipse at 52% 36%,rgba(255,108,226,.3) 0%,transparent 44%),linear-gradient(135deg,#dc39c7 0%,#e840cf 48%,#f74cd6 100%);
+  }
   .feature-section { padding-inline: 0; }
   .feature-panel { border-radius: 0; }
-  .mode-layout { gap: 7px; padding: 13px 12px 0; }
-  .mode-copy-card { gap: 6px; padding: 12px 14px; border-radius: 16px; }
-  .mode-title { max-width: 13ch; font-size: clamp(22px,6.2vw,29px); line-height: 1.12; }
-  .mode-quote { font-size: clamp(10px,3vw,12px); line-height: 1.35; }
-  .mode-description { -webkit-line-clamp: 3; font-size: 10.5px; line-height: 1.45; }
-  .mode-chips { gap: 4px; }
-  .mode-chips li { min-height: 21px; padding: 3px 6px; font-size: 8px; }
-  .mode-side { gap: 6px; }
-  .mode-stats-card { padding: 8px; gap: 4px; border-radius: 11px; }
-  .mode-stat b { font-size: clamp(13px,3.6vw,16px); }
-  .mode-stat span { font-size: clamp(9px,2.5vw,11px); font-weight: 900; }
-  .mode-action { min-height: 44px; gap: 6px; padding-inline: 10px; font-size: 10.5px; }
-  .mode-character { height: min(100%,53dvh); max-width: 100%; }
-  .mode-lavender .mode-character { height: min(100%,52dvh); }
-  .mode-green .mode-character { height: min(100%,55dvh); }
+  .mode-layout {
+    position: relative;
+    display: block;
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    direction: rtl;
+  }
+  .mode-copy-card {
+    position: absolute;
+    z-index: 5;
+    right: 4.5%;
+    left: 4.5%;
+    bottom: calc(env(safe-area-inset-bottom,0px) + clamp(12px,2.4dvh,20px) + clamp(46px,7dvh,58px) + clamp(10px,1.8dvh,16px));
+    width: auto;
+    height: min(44dvh,420px);
+    min-height: 0;
+    max-height: none;
+    justify-content: space-between;
+    gap: clamp(4px,.8dvh,8px);
+    padding: clamp(13px,3.4vw,22px) clamp(14px,4vw,26px) clamp(11px,3vw,18px);
+    border-color: rgba(255,255,255,.42);
+    border-radius: clamp(18px,5vw,28px);
+    background: rgba(255,255,255,.11);
+    box-shadow: 0 16px 38px rgba(50,14,55,.12), inset 0 1px 0 rgba(255,255,255,.2);
+    text-align: center;
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+  }
+  .mode-badge { display: none; }
+  .mode-title {
+    align-self: center;
+    max-width: min(100%,11ch);
+    margin-inline: auto;
+    font-size: clamp(24px,7.5vw,35px);
+    line-height: 1.08;
+    text-align: center;
+  }
+  .mode-identity {
+    position: relative;
+    display: flex;
+    width: 100%;
+    flex: none;
+    align-items: center;
+    gap: 2px;
+    padding: 0 18px;
+    border: 0;
+    text-align: center;
+  }
+  .mode-identity::before,
+  .mode-identity::after {
+    content: "";
+    position: absolute;
+    top: 9px;
+    width: 30%;
+    height: 1px;
+    background: rgba(255,255,255,.64);
+  }
+  .mode-identity::before { left: 0; }
+  .mode-identity::after { right: 0; }
+  .mode-identity b { font-size: clamp(18px,5.2vw,23px); }
+  .mode-identity span { font-size: clamp(13px,3.6vw,16px); }
+  .mode-quote {
+    align-self: stretch;
+    max-width: none;
+    gap: 8px;
+    font-size: clamp(13px,4vw,17px);
+    line-height: 1.4;
+    text-align: right;
+  }
+  .mode-description {
+    display: -webkit-box;
+    align-self: stretch;
+    overflow: hidden;
+    margin: 0;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    font-size: clamp(12px,3.5vw,15px);
+    line-height: 1.5;
+    text-align: center;
+  }
+  .mode-chips {
+    display: flex;
+    flex: none;
+    justify-content: center;
+    gap: clamp(4px,1.4vw,8px);
+    width: 100%;
+  }
+  .mode-chips li {
+    min-height: 29px;
+    padding: 4px clamp(6px,2vw,10px);
+    font-size: clamp(10px,3.2vw,13px);
+  }
+  .mode-chips .mode-chip-mobile-hidden { display: inline-flex; }
+  .mode-side {
+    position: absolute;
+    z-index: 8;
+    inset: 0;
+    display: block;
+    width: auto;
+    height: 100%;
+    max-width: none;
+    margin: 0;
+    pointer-events: none;
+  }
+  .mode-stats-card,
+  .mode-health-identity,
+  .side-note { display: none; }
+  .mode-action {
+    position: absolute;
+    z-index: 1;
+    right: 5%;
+    bottom: calc(env(safe-area-inset-bottom,0px) + clamp(12px,2.4dvh,20px));
+    left: 5%;
+    display: inline-flex;
+    width: auto;
+    max-width: 460px;
+    min-width: 0;
+    min-height: clamp(46px,7dvh,58px);
+    margin: 0 auto;
+    padding-inline: 14px;
+    background: #fff;
+    color: #25172f;
+    box-shadow: 0 8px 22px rgba(55,16,61,.14);
+    font-size: clamp(14px,4vw,18px);
+    pointer-events: auto;
+  }
+  .mode-action svg { width: 19px; height: 19px; }
+  .mode-character-stage {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    right: 0;
+    bottom: auto;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: 47.5dvh;
+    min-height: 0;
+    overflow: visible;
+  }
+  .character-glow {
+    bottom: 7%;
+    width: min(78vw,380px);
+  }
+  .halo-one { bottom: 7%; width: min(72vw,380px); }
+  .halo-two { bottom: 9%; width: min(57vw,300px); }
+  .mode-character {
+    bottom: -1%;
+    height: min(43.5dvh,390px);
+    max-width: min(82vw,360px);
+  }
+  .mode-lavender .mode-character { height: min(42dvh,375px); }
+  .mode-green .mode-character { height: min(45.5dvh,405px); }
 }
 
 @media (max-width: 380px) {
@@ -955,12 +1099,12 @@ body {
   .hero-sub { font-size: 12.5px; }
   .feature-panel { border-radius: 0; }
   .mode-layout { padding-inline: 11px; }
-  .mode-copy-card { padding: 11px 12px; gap: 5px; }
-  .mode-title { max-width: 13ch; font-size: clamp(21px,6.6vw,25px); }
-  .mode-quote { font-size: 10px; }
-  .mode-description { -webkit-line-clamp: 2; font-size: 10px; }
-  .mode-chips li { min-height: 20px; padding: 2px 5px; font-size: 7.5px; }
-  .mode-action { min-width: 104px; min-height: 44px; font-size: 10px; }
+  .mode-copy-card { padding: 10px 11px; gap: 4px; }
+  .mode-title { max-width: min(100%,11ch); font-size: clamp(21px,7.2vw,25px); }
+  .mode-quote { font-size: 11px; }
+  .mode-description { -webkit-line-clamp: 2; font-size: 10.5px; line-height: 1.4; }
+  .mode-chips li { min-height: 26px; padding: 3px 5px; font-size: 8px; }
+  .mode-action { min-width: 0; min-height: 46px; font-size: clamp(13px,4vw,15px); }
 }
 
 /* Compact landscape/tablet view keeps the copy, character, and stats in columns. */
