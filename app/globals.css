@@ -1,12 +1,12 @@
-/* ============ Myna UI landing ============ */
+/* ============ Luko landing — hero ============ */
 
 :root {
   --ink: #16181d;
-  --muted: #565b66;
+  --muted: #5b606c;
   --line: #e6e8ec;
   --bg: #fcfcfd;
-  --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
-  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --sans: var(--font-vazirmatn), system-ui, "Segoe UI", Tahoma, sans-serif;
+  --display: var(--font-shoor), var(--font-vazirmatn), sans-serif;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -18,14 +18,20 @@ body {
   background: var(--bg);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
+/* ================= PAGE SHELL ================= */
 .page {
-  min-height: 100svh;
+  height: 100svh;
+  min-height: 420px;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: hidden;            /* crops the crowd at the bottom + side bleed */
   position: relative;
+  background:
+    radial-gradient(1100px 420px at 50% -8%, #ffffff 0%, rgba(255, 255, 255, 0) 70%),
+    var(--bg);
 }
 
 /* ================= NAVBAR ================= */
@@ -34,64 +40,66 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 18px 32px;
+  padding: 16px clamp(18px, 3vw, 40px);
   position: relative;
   z-index: 100;
+  flex: none;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  font-weight: 700;
-  font-size: 15px;
-  color: var(--ink);
+  gap: 8px;
   text-decoration: none;
-  letter-spacing: -0.2px;
-  white-space: nowrap;
+  color: var(--ink);
 }
 
-.brand-mark {
-  width: 27px;
-  height: 27px;
-  border-radius: 8px;
-  background: var(--ink);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+/* the transparent mark itself — no box, no background behind the logo */
+.brand-logo {
+  display: block;
+  height: 38px;
+  width: auto;
+  object-fit: contain;
+  user-select: none;
+}
+
+.brand-name {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--ink);
 }
 
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 26px;
+  gap: clamp(16px, 2.2vw, 30px);
 }
 
 .nav-links a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13.5px;
+  font-family: var(--sans);
+  font-size: 14px;
   font-weight: 500;
   color: #3d424d;
   text-decoration: none;
   transition: color 0.15s ease;
   white-space: nowrap;
 }
-
-.nav-links a svg { opacity: 0.65; }
 .nav-links a:hover { color: var(--ink); }
 
 /* ================= BUTTONS ================= */
 .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   border-radius: 999px;
   font-family: var(--sans);
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 600;
-  padding: 13px 24px;
+  line-height: 1;
+  padding: 14px 26px;
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
@@ -113,7 +121,7 @@ body {
 }
 .btn-light:hover { border-color: #c9cdd4; transform: translateY(-1px); }
 
-.btn-sm { padding: 9px 17px; font-size: 13px; }
+.btn-sm { padding: 10px 18px; font-size: 13px; }
 
 .btn-avatar {
   width: 22px;
@@ -124,42 +132,60 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-right: -2px;
+  flex: none;
 }
 
 /* ================= HERO ================= */
 .hero {
-  text-align: center;
-  padding: clamp(24px, 6vh, 72px) 24px 0;
-  position: relative;
-  z-index: 10;
-  /* absorb the leftover vertical space and center its content in it,
-     so the whitespace is balanced instead of one big hole above the crowd */
-  flex: 1 0 auto;
+  flex: 1 1 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  position: relative;
+  z-index: 10;
+  text-align: center;
 }
 
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: none;
+  padding: clamp(8px, 3.4vh, 40px) 20px 0;
+  position: relative;
+  z-index: 2;
+}
+
+/* Two fixed lines — one span per line, never re-wraps */
 .hero-title {
-  font-family: var(--serif);
-  font-weight: 700;
-  font-size: clamp(36px, 5.6vw, 68px);
-  line-height: 1.07;
-  letter-spacing: -0.02em;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(28px, min(5.2vw, 8.5vh), 78px);
+  line-height: 1.3;
   color: var(--ink);
+  letter-spacing: 0;
+  word-spacing: 0.08em;
+}
+.hero-title span {
+  display: block;
+  white-space: nowrap;
 }
 
+/* short one-liner (wraps naturally on narrow screens) */
 .hero-sub {
-  margin-top: 18px;
-  font-size: clamp(15px, 1.7vw, 18px);
-  line-height: 1.55;
+  margin-top: clamp(8px, 1.3vh, 16px);
+  max-width: min(92vw, 680px);
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: clamp(14px, min(1.35vw, 2.3vh), 19px);
+  line-height: 1.8;
   color: var(--muted);
+  text-wrap: balance;
 }
 
 .hero-ctas {
-  margin-top: 30px;
+  margin-top: clamp(16px, 2.4vh, 28px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -167,268 +193,141 @@ body {
   flex-wrap: wrap;
 }
 
-/* ============ CHARACTER CROWD ============ */
-/*
- * Responsive crowd engine — the crowd spans ~the full viewport width at EVERY
- * size, so there are never empty sides, tiny characters, or a wrong count:
- *   --factor  = how many character-widths fit across the viewport
- *               ( 1 + (n - 1) * (1 - overlapFraction) )
- *   --cw      = 100vw / factor  (capped by viewport height for short screens)
- *   --ov      = overlap derived from the same width -> characters slide
- *               behind each other more as the screen gets smaller
+/* ============ CHARACTER CROWD ============
+ * The crowd takes the leftover vertical space of the hero and the characters
+ * are glued to the bottom edge of the viewport — their lower body is cropped
+ * by the bottom of the page, exactly like the reference composition.
+ *
+ * The crowd is a size container, so its own measured size drives the scale:
+ *   --cw-hcap   → character width so it fits the free height (never covers
+ *                 the copy above)
+ *   --cw-bcap   → character width so the row is at most 100cqw * --bleed
+ *                 wide (big faces, slight "group selfie" bleed at the sides)
+ *   --cw-fill   → character width so the row exactly fills the width
+ *   --cw        → min(hcap, max(fill, bcap)) → as big as possible on every
+ *                 screen: always fills the width, bleeds slightly past the
+ *                 edges, and never grows taller than the free height.
+ *
+ *   --factor = how many character-widths the row spans
+ *              (n - (n - 1) * overlap)
  */
 .crowd {
-  --factor: 6.28;                     /* desktop: 7 chars, slight overlap (f 0.12) */
-  --cw: min(calc(100vw / var(--factor)), 46vh);
-  --ov: calc(var(--cw) * 0.12);
+  --n: 7;                               /* visible characters             */
+  --overlap: 0.12;                      /* portion each char overlaps     */
+  --bleed: 1.0;                         /* max row width vs. viewport     */
+  --cw-img: 0.75;                       /* char image width / height      */
+  --factor: calc(var(--n) - (var(--n) - 1) * var(--overlap));
 
-  margin-top: auto;
-  margin-bottom: -12px;
+  --cw-fill: calc(100cqw / var(--factor));
+  --cw-hcap: calc(100cqh * var(--cw-img) * 0.99);
+  --cw-bcap: calc(100cqw * var(--bleed) / var(--factor));
+  --cw: min(var(--cw-hcap), max(var(--cw-fill), var(--cw-bcap)));
+  --ov: calc(var(--cw) * var(--overlap));
+
+  flex: 1 1 0;
+  min-height: 120px;
+  width: 100%;
+  container-type: size;
   display: flex;
-  align-items: flex-end;
+  align-items: flex-end;               /* glued to the bottom edge          */
   justify-content: center;
+  direction: ltr;                      /* crowd order is always L→R         */
   position: relative;
   z-index: 1;
-  padding-top: 10px;
 }
 
 .char {
   position: relative;
   width: var(--cw);
-  flex: 0 1 auto;
+  height: calc(var(--cw) / var(--cw-img));
+  flex: 0 0 auto;
   min-width: 0;
-  transform: translateY(calc(var(--dy, 0px) * var(--dyk, 1))) scale(var(--s, 1));
   transform-origin: bottom center;
-  animation: bob 5s ease-in-out infinite;
+  transform: translateY(calc(var(--dy, 0px) * var(--dyk, 1))) scale(var(--s, 1));
+  animation: bob 5.5s ease-in-out infinite;
   animation-delay: var(--d, 0s);
 }
 
 .char + .char {
-  margin-left: calc(var(--ov) * -1);
+  margin-left: calc(var(--ov) * -1);   /* characters overlap each other */
 }
 
 .char img {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
   pointer-events: none;
   user-select: none;
-  filter: drop-shadow(0 18px 22px rgba(30, 34, 45, 0.16));
+  filter: drop-shadow(0 14px 18px rgba(30, 34, 45, 0.13));
   transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* each character is its own element -> it lifts individually on hover */
-.char:hover img { transform: translateY(-12px); }
+.char:hover img { transform: translateY(-10px); }
 
 @keyframes bob {
   0%, 100% { transform: translateY(calc(var(--dy, 0px) * var(--dyk, 1))) scale(var(--s, 1)); }
-  50%      { transform: translateY(calc(var(--dy, 0px) * var(--dyk, 1) - 7px)) scale(var(--s, 1)); }
+  50%      { transform: translateY(calc(var(--dy, 0px) * var(--dyk, 1) - 6px)) scale(var(--s, 1)); }
 }
 
-.crowd-fade {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 46px;
-  background: linear-gradient(to top, rgba(23, 26, 33, 0.07), transparent);
-  pointer-events: none;
-}
+/* stagger the idle bobbing */
+.char:nth-child(1) { --d: 0s; }
+.char:nth-child(2) { --d: 0.7s; }
+.char:nth-child(3) { --d: 1.3s; }
+.char:nth-child(4) { --d: 0.3s; }
+.char:nth-child(5) { --d: 1.7s; }
+.char:nth-child(6) { --d: 1.0s; }
+.char:nth-child(7) { --d: 2.0s; }
 
-/* ================= RESPONSIVE CROWD STEPS ================= */
-
+/* ================= RESPONSIVE ================= */
 @media (max-width: 900px) {
-  .crowd {
-    --factor: 3.8;                     /* tablet: 5 chars, deep overlap (f 0.30) */
-    --ov: calc(var(--cw) * 0.30);
-    --dyk: 0.5;                        /* back rows rise up -> more visible */
-  }
-  .char:nth-child(3),
-  .char:nth-child(4) { display: none; }
-}
+  .nav-links { display: none; }
 
-@media (max-width: 640px) {
-  .nav { padding: 14px 20px; }
-  .nav-links { display: none; }        /* keep navbar clean on phones */
-}
-
-@media (max-width: 500px) {
+  /* tablet: 5 characters, deeper overlap → still big faces */
   .crowd {
-    --factor: 2.36;                    /* mobile: 3 chars, one center + one each side (f 0.32) */
-    --ov: calc(var(--cw) * 0.32);
-    --dyk: 0.3;
-    margin-bottom: -4px;               /* less waist crop -> more body visible */
+    --n: 5;
+    --overlap: 0.16;
+    --bleed: 1.02;
   }
   .char:nth-child(2),
   .char:nth-child(6) { display: none; }
-
-  .hero { padding-top: 12px; }
-  .hero-ctas { margin-top: 22px; }
-  .hero-sub br { display: none; }
-  .hero-title br { display: none; }
 }
 
-/* ================= NEW SECTIONS ================= */
-.section {
-  padding: 80px 24px;
-  background: var(--bg);
-}
-.section-dark {
-  background: linear-gradient(135deg, #16181d 0%, #23262e 100%);
-  color: #fff;
-}
-.section-light {
-  background: #f4f5f8;
-}
+@media (max-width: 560px) {
+  /* phone: 3 characters — center one in front, sides peek behind it */
+  .crowd {
+    --n: 3;
+    --overlap: 0.2;
+    --bleed: 1.06;
+  }
+  .char:nth-child(1),
+  .char:nth-child(2),
+  .char:nth-child(6),
+  .char:nth-child(7) { display: none; }
 
-.container {
-  max-width: 1100px;
-  margin: 0 auto;
-}
-
-.section-title {
-  font-family: var(--serif);
-  font-size: clamp(28px, 4vw, 48px);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  text-align: center;
-  margin-bottom: 8px;
-  color: var(--ink);
-}
-.section-title.light { color: #fff; }
-
-.section-sub {
-  text-align: center;
-  font-size: 16px;
-  color: var(--muted);
-  margin-bottom: 48px;
-}
-.section-sub.light { color: #d0d2db; }
-
-/* Testimonials */
-.testimonials-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 24px;
+  .hero-title { font-size: clamp(25px, 8vw, 36px); }
+  .hero-sub { font-size: 14px; }
+  .btn { padding: 12px 22px; font-size: 13.5px; }
+  .btn-sm { padding: 9px 15px; font-size: 12.5px; }
+  .brand-logo { height: 32px; }
+  .brand-name { font-size: 19px; }
 }
 
-.testimonial-card {
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 28px;
-  box-shadow: 0 2px 12px rgba(16, 24, 40, 0.04);
+@media (max-width: 380px) {
+  .hero-title { font-size: 7.4vw; }
+  .hero-sub { font-size: 12.5px; }
 }
 
-.testimonial-stars {
-  display: flex;
-  gap: 4px;
-  margin-bottom: 14px;
-}
-.testimonial-stars svg { color: #f5a623; }
-
-.testimonial-card blockquote {
-  font-size: 15.5px;
-  line-height: 1.65;
-  color: var(--ink);
-  margin-bottom: 18px;
-}
-
-.testimonial-author {
-  font-size: 13px;
-  color: var(--muted);
-}
-.testimonial-author strong { color: var(--ink); display: block; margin-bottom: 2px; }
-
-/* Pricing */
-.pricing-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 20px;
-  align-items: start;
-}
-
-.pricing-card {
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 32px 28px;
-  text-align: center;
-  box-shadow: 0 2px 12px rgba(16, 24, 40, 0.04);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-.pricing-card:hover { transform: translateY(-4px); box-shadow: 0 8px 28px rgba(16, 24, 40, 0.08); }
-
-.pricing-card-featured {
-  border-color: #e6b04a;
-  box-shadow: 0 4px 24px rgba(230, 176, 74, 0.15);
-  position: relative;
-}
-
-.pricing-badge {
-  position: absolute;
-  top: -12px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #e6b04a;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 4px 14px;
-  border-radius: 999px;
-  letter-spacing: 0.3px;
-}
-
-.pricing-card h3 {
-  font-size: 20px;
-  font-weight: 700;
-  margin-bottom: 10px;
-  color: var(--ink);
-}
-
-.pricing-price {
-  font-family: var(--serif);
-  font-size: 32px;
-  font-weight: 700;
-  color: var(--ink);
-  margin-bottom: 22px;
-}
-.pricing-price span { font-size: 15px; font-family: var(--sans); color: var(--muted); font-weight: 400; }
-
-.pricing-card ul {
-  list-style: none;
-  text-align: right;
-  margin-bottom: 26px;
-}
-.pricing-card li {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font-size: 14px;
-  color: #3d424d;
-  padding: 6px 0;
-  border-bottom: 1px solid #f0f1f3;
-}
-.pricing-card li:last-child { border-bottom: none; }
-.pricing-card li svg { flex-shrink: 0; color: #27ae60; margin-top: 2px; }
-
-.pricing-card .btn { width: 100%; justify-content: center; padding: 12px 20px; }
-
-/* RTL adjustments for new layout */
-.dir-rtl { direction: rtl; }
-[dir="rtl"] .pricing-card ul { text-align: right; }
-
-/* Small adjustments */
-.btn-lg { padding: 16px 32px; font-size: 16px; }
-
-/* Responsive */
-@media (max-width: 640px) {
-  .section { padding: 60px 20px; }
-  .pricing-card { padding: 28px 20px; }
+/* very short viewports (landscape phones) → tighten the copy */
+@media (max-height: 540px) {
+  .hero-copy { padding-top: 2px; }
+  .hero-title { font-size: clamp(20px, min(4.6vw, 9vh), 46px); }
+  .hero-sub { margin-top: 2px; line-height: 1.6; font-size: clamp(12px, 2.2vh, 15px); }
+  .hero-ctas { margin-top: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .char { animation: none; }
   .char img, .btn { transition: none; }
-  .pricing-card { transition: none; }
 }
