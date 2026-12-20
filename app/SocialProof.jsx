@@ -329,15 +329,6 @@ export default function SocialProof() {
 
         <section className="proof-students" aria-labelledby="proof-students-title">
           <div className="proof-student-glow" aria-hidden="true" />
-          <img
-            className="proof-student-mascot"
-            src="/characters/luko-club-v2.png"
-            alt=""
-            aria-hidden="true"
-            draggable="false"
-            loading="lazy"
-            decoding="async"
-          />
           <div className="proof-students-heading" data-proof-reveal>
             <ProofHeading
               light
