@@ -64,11 +64,7 @@ function StatCard({ stat, count, index }) {
   const fullValue = `${stat.prefix}${new Intl.NumberFormat("en-US").format(stat.value)}`;
 
   return (
-    <article
-      className={`proof-stat-card proof-stat-card--${stat.theme}`}
-      data-proof-reveal
-      style={{ "--proof-delay": `${index * 110}ms` }}
-    >
+    <article className={`proof-stat-card proof-stat-card--${stat.theme}`}>
       <span className="proof-stat-orbit" aria-hidden="true" />
       <span className="proof-stat-sparkle" aria-hidden="true"><Sparkle size={17} /></span>
       <span className="proof-stat-index" aria-hidden="true">{STAT_INDEX_LABELS[index]}</span>
@@ -87,7 +83,7 @@ function StatCard({ stat, count, index }) {
 
 function ProofHeading({ eyebrow, title, description, light = false }) {
   return (
-    <header className={`proof-heading${light ? " proof-heading--light" : ""}`} data-proof-reveal>
+    <header className={`proof-heading${light ? " proof-heading--light" : ""}`}>
       <span className="proof-eyebrow"><i aria-hidden="true" />{eyebrow}</span>
       <h2>{title}</h2>
       {description && <p>{description}</p>}
@@ -153,7 +149,6 @@ function ProofMarquee({ items, type, label }) {
       aria-roledescription="چرخانه‌ی بازخوردها"
       aria-label={label}
       tabIndex={0}
-      data-proof-reveal
     >
       <div className="proof-marquee-track">
         {groups.map((isDuplicate) => (
@@ -184,24 +179,28 @@ export default function SocialProof() {
 
     const finalCounts = STATISTICS.map((stat) => stat.value);
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const revealTargets = Array.from(root.querySelectorAll("[data-proof-reveal]"));
+    const stages = Array.from(root.querySelectorAll(
+      ".proof-statistics, .proof-experts, .proof-parents, .proof-students",
+    ));
 
     if (prefersReducedMotion || !("IntersectionObserver" in window)) {
       setCounts(finalCounts);
-      revealTargets.forEach((target) => target.classList.add("is-visible"));
       return undefined;
     }
 
     root.classList.add("is-motion-ready");
-    const revealObserver = new IntersectionObserver(
+    const stageObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          entry.target.classList.toggle("is-visible", entry.isIntersecting);
+          const stage = entry.target;
+          stage.classList.toggle("is-visible", entry.isIntersecting);
+          stage.classList.toggle("is-before", !entry.isIntersecting && entry.boundingClientRect.top > 0);
+          stage.classList.toggle("is-after", !entry.isIntersecting && entry.boundingClientRect.top <= 0);
         });
       },
-      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
+      { threshold: 0.08, rootMargin: "-9% 0px -9% 0px" },
     );
-    revealTargets.forEach((target) => revealObserver.observe(target));
+    stages.forEach((stage) => stageObserver.observe(stage));
 
     let animationFrame = 0;
     let hasCounted = false;
@@ -228,7 +227,7 @@ export default function SocialProof() {
     if (statBoard) countObserver.observe(statBoard);
 
     return () => {
-      revealObserver.disconnect();
+      stageObserver.disconnect();
       countObserver.disconnect();
       window.cancelAnimationFrame(animationFrame);
     };
@@ -238,7 +237,7 @@ export default function SocialProof() {
     <section className="social-proof" ref={rootRef} aria-label="جامعه و بازخوردهای لوکو">
       <div className="proof-shell">
         <section className="proof-statistics" aria-labelledby="proof-statistics-title">
-          <div className="proof-stat-heading" data-proof-reveal>
+          <div className="proof-stat-heading">
             <div>
               <span className="proof-eyebrow"><i aria-hidden="true" />جامعه‌ی رو‌به‌رشد لوکو</span>
               <h2 id="proof-statistics-title">یادگیری، با همراهی یک جامعه‌ی بزرگ‌تر</h2>
@@ -259,7 +258,7 @@ export default function SocialProof() {
 
         <section className="proof-experts" aria-labelledby="proof-experts-title">
           <div className="proof-expert-backdrop" aria-hidden="true" />
-          <div className="proof-expert-topline" data-proof-reveal>
+          <div className="proof-expert-topline">
             <ProofHeading
               light
               eyebrow="دیدگاه تخصصی، با منبع معتبر"
@@ -269,7 +268,7 @@ export default function SocialProof() {
             <span className="proof-expert-seal"><Sparkle size={15} />اطلاعات واقعی، پس از تأیید</span>
           </div>
 
-          <article className="proof-expert-feature" data-proof-reveal>
+          <article className="proof-expert-feature">
             <div className="proof-expert-story">
               <span className="proof-expert-quote-mark" aria-hidden="true">“</span>
               <p className="proof-expert-placeholder">جایگاه متن توصیه‌ی تأییدشده‌ی متخصص</p>
@@ -287,14 +286,9 @@ export default function SocialProof() {
               <figcaption>تصویر واقعی متخصص<br />پس از دریافت رضایت</figcaption>
             </figure>
           </article>
-          <ul className="proof-expert-voices" aria-label="جایگاه‌های اطلاعات متخصصان" data-proof-reveal>
-            {EXPERT_PLACEHOLDER_SLOTS.map((slot, index) => (
-              <li
-                className="proof-expert-voice"
-                key={slot}
-                data-proof-reveal
-                style={{ "--proof-delay": `${index * 90}ms` }}
-              >
+          <ul className="proof-expert-voices" aria-label="جایگاه‌های اطلاعات متخصصان">
+            {EXPERT_PLACEHOLDER_SLOTS.map((slot) => (
+              <li className="proof-expert-voice" key={slot}>
                 <span className="proof-expert-mini-portrait" role="img" aria-label={`جایگاه تصویر متخصص ${slot}`}>
                   <PersonPlaceholder size={22} />
                 </span>
@@ -306,13 +300,13 @@ export default function SocialProof() {
               </li>
             ))}
           </ul>
-          <p className="proof-expert-disclosure" data-proof-reveal>
+          <p className="proof-expert-disclosure">
             <Sparkle size={13} />این بخش تا آماده‌شدن محتوای معتبر، به‌صورت جای‌نگهدار نمایش داده می‌شود.
           </p>
         </section>
 
         <section className="proof-parents" aria-labelledby="proof-parents-title">
-          <div className="proof-parents-heading" data-proof-reveal>
+          <div className="proof-parents-heading">
             <ProofHeading
               eyebrow="تجربه‌ی خانواده‌ها"
               title="از نگاه والدین"
@@ -329,7 +323,7 @@ export default function SocialProof() {
 
         <section className="proof-students" aria-labelledby="proof-students-title">
           <div className="proof-student-glow" aria-hidden="true" />
-          <div className="proof-students-heading" data-proof-reveal>
+          <div className="proof-students-heading">
             <ProofHeading
               light
               eyebrow="صدای کوچک، اهمیت بزرگ"
