@@ -16,9 +16,10 @@ const STUDENT_PLACEHOLDERS = [
 ];
 
 /*
- * «صدای متخصصان آموزش» — کارت‌های تمام‌صفحه که با اسکرول عوض می‌شوند:
+ * «صدای متخصصان آموزش» — با اسکرول، ردیف کارت‌ها می‌لغزد تا کارت سوم:
  * کارت اول → اسکرول → کارت دوم → اسکرول → کارت سوم (و بعد می‌ماند روی سومی).
- * چیدمان مثل تصویر مرجع: پنل شیشه‌ای سمت چپ (عدد بزرگ بالا + نقل‌قول پایین) و تصویر سمت راست.
+ * هر کارت = کارت شیشه‌ای متن (چپ) + کارت مربع عکس (راست، نسبت ۱:۱)؛
+ * کارت‌های کناری مثل کاروسل کمی از لبه‌های صفحه پیداهستند.
  */
 const EXPERT_CARDS = [
   {
@@ -156,6 +157,7 @@ function ProofMarquee({ items, type, label }) {
 export default function SocialProof() {
   const rootRef = useRef(null);
   const expertTrackRef = useRef(null);
+  const expertRowRef = useRef(null);
   const [expertStep, setExpertStep] = useState(0);
 
   useEffect(() => {
@@ -184,7 +186,7 @@ export default function SocialProof() {
       stages.forEach((stage) => stageObserver.observe(stage));
     }
 
-    /* اسکرول در باند «متخصصان» → شماره‌ی کارت فعال (۰ تا ۲)؛ بعد از کارت سوم دیگر عوض نمی‌شود. */
+    /* اسکرول در باند «متخصصان» → ردیف کارت‌ها پیوسته می‌لغزد تا کارت سوم؛ بعدش ثابت می‌ماند. */
     const track = expertTrackRef.current;
     let frame = 0;
     const syncExpertStep = () => {
@@ -194,8 +196,19 @@ export default function SocialProof() {
       const runway = rect.height - window.innerHeight;
       if (runway <= 0) return;
       const progress = Math.min(Math.max(-rect.top / runway, 0), 1);
-      const step = Math.min(EXPERT_CARDS.length - 1, Math.floor(progress * EXPERT_CARDS.length));
-      setExpertStep((current) => (current === step ? current : step));
+
+      /* لغزش پیوسته‌ی ردیف: هر یک‌سوم اسکرول، جفت‌کارت بعدی به مرکز می‌آید و کارت‌های کناری لبه‌ها پیداهستند */
+      const row = expertRowRef.current;
+      if (row && row.children.length) {
+        const gap = parseFloat(window.getComputedStyle(row).columnGap) || 0;
+        const pairStep = (row.children[0].offsetWidth || 0) + gap;
+        if (pairStep > 0) {
+          row.style.transform = `translateX(${((1 - progress * 2) * pairStep).toFixed(1)}px)`;
+        }
+      }
+
+      const activeIndex = Math.min(EXPERT_CARDS.length - 1, Math.floor(progress * EXPERT_CARDS.length));
+      setExpertStep((current) => (current === activeIndex ? current : activeIndex));
     };
     const requestSync = () => {
       if (!frame) frame = window.requestAnimationFrame(syncExpertStep);
@@ -236,41 +249,45 @@ export default function SocialProof() {
               </div>
 
               <div className="expert-deck">
-                {EXPERT_CARDS.map((card, index) => (
-                  <article
-                    key={card.id}
-                    className={[
-                      "expert-card",
-                      `expert-tone-${card.tone}`,
-                      index === expertStep ? "is-active" : index < expertStep ? "is-past" : "is-next",
-                    ].join(" ")}
-                    aria-hidden={index === expertStep ? undefined : "true"}
-                  >
-                    {/* تصویر سمت راست — مثل تصویر مرجع */}
-                    <figure className="expert-card-photo" aria-hidden="true">
-                      <img src={card.character} alt="" draggable="false" loading="lazy" decoding="async" />
-                      <span className="expert-card-logo">
-                        <img src="/logo-mark.webp" alt="" width="18" height="18" loading="lazy" decoding="async" />
-                        لوکو
-                      </span>
-                    </figure>
+                <div className="expert-row" ref={expertRowRef}>
+                  {EXPERT_CARDS.map((card, index) => (
+                    <div
+                      key={card.id}
+                      className={[
+                        "expert-pair",
+                        `expert-tone-${card.tone}`,
+                        index === expertStep ? "is-active" : "is-neighbor",
+                      ].join(" ")}
+                    >
+                      {/* کارت شیشه‌ای متن — مثل پنل‌های گلاس سایت */}
+                      <article className="expert-card-story" dir="rtl">
+                        <span className="expert-card-badge" aria-hidden="true">
+                          <i />{EXPERT_STEP_LABELS[index]}
+                        </span>
+                        <p className="expert-card-stat">
+                          <b>{card.stat}</b>
+                          <span>{card.statLabel}</span>
+                        </p>
+                        <div className="expert-card-quote">
+                          <p>{card.quote}</p>
+                          <footer>
+                            <b>{card.name}</b>
+                            <small>{card.role}</small>
+                          </footer>
+                        </div>
+                      </article>
 
-                    {/* پنل شیشه‌ای متن سمت چپ — عدد بزرگ بالا، نقل‌قول پایین */}
-                    <div className="expert-card-story" dir="rtl">
-                      <p className="expert-card-stat">
-                        <b>{card.stat}</b>
-                        <span>{card.statLabel}</span>
-                      </p>
-                      <div className="expert-card-quote">
-                        <p>{card.quote}</p>
-                        <footer>
-                          <b>{card.name}</b>
-                          <small>{card.role}</small>
-                        </footer>
-                      </div>
+                      {/* کارت مربع عکس — کوچک‌تر از کارت متن */}
+                      <figure className="expert-card-photo" aria-hidden="true">
+                        <img src={card.character} alt="" draggable="false" loading="lazy" decoding="async" />
+                        <span className="expert-card-logo">
+                          <img src="/logo-mark.webp" alt="" width="18" height="18" loading="lazy" decoding="async" />
+                          لوکو
+                        </span>
+                      </figure>
                     </div>
-                  </article>
-                ))}
+                  ))}
+                </div>
               </div>
 
               <div className="expert-progress" aria-hidden="true">
