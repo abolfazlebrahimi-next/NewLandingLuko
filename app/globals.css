@@ -1172,7 +1172,8 @@ body {
   --proof-white: #fff;
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  /* clip (نه hidden) تا position:sticky درون بخش «متخصصان» کار کند */
+  overflow: clip;
   padding: 0;
   background: #191a1e;
   color: var(--proof-white);
@@ -1181,8 +1182,6 @@ body {
 .social-proof::after { content: none; }
 .proof-shell { width: 100%; margin: 0; }
 
-.proof-statistics,
-.proof-experts,
 .proof-parents,
 .proof-students {
   position: relative;
@@ -1194,13 +1193,12 @@ body {
   min-height: 0;
   flex-direction: column;
   justify-content: center;
-  overflow: hidden;
+  overflow: clip;
   padding: clamp(30px, 5.2vw, 76px);
   color: var(--proof-white);
   scroll-snap-align: start;
   scroll-snap-stop: normal;
 }
-.proof-statistics::before,
 .proof-experts::before,
 .proof-parents::before,
 .proof-students::before {
@@ -1213,13 +1211,19 @@ body {
     linear-gradient(115deg, rgba(20, 12, 38, .09), transparent 52%, rgba(255, 255, 255, .07));
   pointer-events: none;
 }
-.proof-statistics {
-  --proof-accent: #ffe46a;
-  background: linear-gradient(128deg, #b83d9f 0%, #d94dbb 48%, #e667ca 100%);
-}
+/* بخش «صدای متخصصان آموزش»: باند بلند برای تعویض کارت‌ها با اسکرول */
 .proof-experts {
   --proof-accent: #ffe17a;
+  position: relative;
+  isolation: isolate;
+  display: block;
+  height: auto;
+  min-height: 0;
+  overflow: clip;
+  padding: 0;
+  color: var(--proof-white);
   background: linear-gradient(128deg, #146f80 0%, #168b99 48%, #26a9b3 100%);
+  scroll-snap-align: start;
 }
 .proof-parents {
   --proof-accent: #fff078;
@@ -1229,17 +1233,12 @@ body {
   --proof-accent: #fff07b;
   background: linear-gradient(128deg, #6351c7 0%, #7059d4 50%, #8770df 100%);
 }
-.proof-stat-heading,
-.proof-stat-grid,
+.expert-stage,
 .proof-expert-topline,
-.proof-expert-feature,
-.proof-expert-voices,
-.proof-expert-disclosure,
 .proof-parents-heading,
 .proof-marquee,
 .proof-students-heading { position: relative; z-index: 1; }
 
-.proof-stat-heading,
 .proof-parents-heading,
 .proof-students-heading,
 .proof-expert-topline {
@@ -1250,7 +1249,6 @@ body {
   gap: clamp(18px, 4vw, 54px);
   margin-inline: auto;
 }
-.proof-stat-heading h2,
 .proof-heading h2 {
   max-width: 18ch;
   color: #fff;
@@ -1261,7 +1259,6 @@ body {
   text-shadow: 0 3px 22px rgba(35, 13, 46, .16);
   text-wrap: balance;
 }
-.proof-stat-heading p,
 .proof-heading > p {
   max-width: 52ch;
   margin-top: 13px;
@@ -1293,9 +1290,7 @@ body {
 .proof-heading--light .proof-eyebrow { color: rgba(255, 255, 255, .88); }
 .proof-heading--light .proof-eyebrow i { background: var(--proof-accent); }
 .proof-heading { min-width: 0; }
-.proof-stat-heading > div { min-width: 0; }
 
-.proof-stat-heading-stamp,
 .proof-expert-seal,
 .proof-review-note,
 .proof-student-note {
@@ -1317,8 +1312,6 @@ body {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
-.proof-stat-heading-stamp { margin-bottom: 5px; }
-.proof-stat-heading-stamp svg,
 .proof-expert-seal svg,
 .proof-student-note svg { color: var(--proof-accent); }
 .proof-review-note i,
@@ -1331,153 +1324,6 @@ body {
   box-shadow: 0 0 0 4px rgba(255, 255, 255, .13);
 }
 
-/* Numbers: character cut-outs sit beside frosted information panels. */
-.proof-stat-grid {
-  display: grid;
-  width: min(100%, 1320px);
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(14px, 1.8vw, 24px);
-  margin: clamp(30px, 5vh, 56px) auto 0;
-  direction: rtl;
-}
-.proof-stat-card {
-  position: relative;
-  min-width: 0;
-  min-height: clamp(250px, 31vh, 340px);
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, .36);
-  border-radius: clamp(23px, 2.8vw, 34px);
-  background: rgba(255, 255, 255, .15);
-  box-shadow: 0 18px 44px rgba(37, 20, 58, .15), inset 0 1px 0 rgba(255, 255, 255, .28);
-  isolation: isolate;
-  transition: transform .28s cubic-bezier(.2, .75, .25, 1), box-shadow .28s ease;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-.proof-stat-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 24px 48px rgba(37, 20, 58, .2), inset 0 1px 0 rgba(255, 255, 255, .32);
-}
-.social-proof.is-motion-ready .proof-stat-card.is-visible:hover { transform: translate3d(0, -5px, 0); }
-.proof-stat-card--lilac,
-.proof-stat-card--mint,
-.proof-stat-card--peach { background: rgba(255, 255, 255, .15); }
-.proof-stat-card::before {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  top: -76px;
-  left: -68px;
-  width: 190px;
-  aspect-ratio: 1;
-  border: 1px solid rgba(255, 255, 255, .48);
-  border-radius: 50%;
-  box-shadow: 0 0 0 16px rgba(255, 255, 255, .07), 0 0 0 34px rgba(255, 255, 255, .045);
-  pointer-events: none;
-}
-.proof-stat-orbit {
-  position: absolute;
-  z-index: 0;
-  right: -38px;
-  bottom: -70px;
-  width: 178px;
-  aspect-ratio: 1;
-  border: 1px solid rgba(255, 255, 255, .36);
-  border-radius: 50%;
-  box-shadow: 0 0 0 15px rgba(255, 255, 255, .055), 0 0 0 31px rgba(255, 255, 255, .035);
-  pointer-events: none;
-}
-.proof-stat-sparkle {
-  position: absolute;
-  z-index: 3;
-  top: 20px;
-  right: 21px;
-  display: grid;
-  width: 34px;
-  height: 34px;
-  place-items: center;
-  border: 1px solid rgba(255, 255, 255, .4);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, .15);
-  color: var(--proof-accent, #ffe46a);
-}
-.proof-stat-index {
-  position: absolute;
-  z-index: 3;
-  top: 27px;
-  left: 24px;
-  color: rgba(255, 255, 255, .66);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: .08em;
-}
-.proof-stat-character {
-  position: absolute;
-  z-index: 1;
-  bottom: -8px;
-  left: -5px;
-  width: auto;
-  height: clamp(120px, min(22vh, 15vw), 232px);
-  object-fit: contain;
-  object-position: bottom left;
-  filter: drop-shadow(0 12px 12px rgba(32, 19, 47, .22));
-  transform-origin: bottom center;
-  animation: proof-float 6.8s ease-in-out infinite;
-  pointer-events: none;
-  user-select: none;
-}
-.proof-stat-card--mint .proof-stat-character { animation-delay: -1.8s; }
-.proof-stat-card--peach .proof-stat-character { animation-delay: -3.5s; }
-.proof-stat-copy {
-  position: absolute;
-  z-index: 2;
-  right: clamp(10px, 1.5vw, 22px);
-  bottom: clamp(14px, 2vw, 22px);
-  display: flex;
-  width: min(48%, 250px);
-  min-width: 0;
-  min-height: 118px;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 3px;
-  padding: clamp(10px, 1.4vw, 16px);
-  border: 1px solid rgba(255, 255, 255, .3);
-  border-radius: 22px;
-  background: rgba(40, 24, 58, .22);
-  box-shadow: 0 10px 26px rgba(25, 12, 45, .08), inset 0 1px 0 rgba(255, 255, 255, .13);
-  text-align: right;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
-.proof-stat-value {
-  display: block;
-  max-width: 100%;
-  color: #fff;
-  font-family: var(--display);
-  font-size: clamp(34px, 3.6vw, 54px);
-  font-weight: 900;
-  line-height: 1.05;
-  letter-spacing: -.035em;
-  text-shadow: 0 3px 18px rgba(31, 18, 47, .24);
-  direction: ltr;
-  unicode-bidi: isolate;
-  font-variant-numeric: tabular-nums;
-}
-.proof-stat-persian-label {
-  margin-top: 5px;
-  color: rgba(255, 255, 255, .98);
-  font-size: clamp(14px, 1.35vw, 18px);
-  font-weight: 800;
-  line-height: 1.35;
-}
-.proof-stat-english-label {
-  color: rgba(255, 255, 255, .76);
-  font-size: 11px;
-  font-weight: 700;
-  direction: ltr;
-  unicode-bidi: isolate;
-}
 .proof-sr-only {
   position: absolute;
   width: 1px;
@@ -1496,159 +1342,201 @@ body {
   background: radial-gradient(ellipse at 82% 24%, rgba(255, 255, 255, .16), transparent 38%);
   pointer-events: none;
 }
-.proof-expert-topline { margin-bottom: clamp(20px, 3vh, 30px); }
+.proof-expert-topline { margin-bottom: 0; }
 .proof-expert-topline .proof-heading,
 .proof-parents-heading .proof-heading,
 .proof-students-heading .proof-heading { flex: 1; }
 .proof-expert-seal { max-width: 250px; }
-.proof-expert-feature {
+/* ============ صدای متخصصان آموزش — کارت‌های تعویض‌شونده با اسکرول ============ */
+/* باند اسکرول: بلندتر از یک صفحه تا stage چسبان به مدت تعویض سه کارت بماند. */
+.expert-track {
   position: relative;
-  z-index: 1;
-  display: grid;
-  width: min(100%, 1320px);
-  grid-template-columns: minmax(0, 1fr) minmax(195px, 250px);
-  align-items: center;
-  gap: clamp(24px, 5vw, 72px);
-  margin-inline: auto;
-  padding: clamp(22px, 4vw, 48px);
-  border: 1px solid rgba(255, 255, 255, .32);
-  border-radius: clamp(24px, 3vw, 36px);
-  background: rgba(255, 255, 255, .13);
-  box-shadow: 0 18px 44px rgba(10, 49, 63, .13), inset 0 1px 0 rgba(255, 255, 255, .18);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  height: 280vh;
+  height: 280svh;
 }
-.proof-expert-story { position: relative; min-width: 0; padding-inline-start: clamp(10px, 2vw, 26px); }
-.proof-expert-quote-mark {
-  display: block;
-  height: .72em;
-  color: var(--proof-accent);
-  font-family: Georgia, serif;
-  font-size: clamp(80px, 11vw, 132px);
-  line-height: .9;
-  opacity: .92;
-}
-.proof-expert-placeholder {
-  max-width: 27ch;
-  margin-top: 5px;
-  color: #fff;
-  font-family: var(--display);
-  font-size: clamp(24px, 3vw, 38px);
-  font-weight: 800;
-  line-height: 1.5;
-  text-shadow: 0 2px 16px rgba(8, 59, 69, .16);
-  text-wrap: balance;
-}
-.proof-expert-rule {
-  display: block;
-  width: min(100%, 430px);
-  height: 1px;
-  margin: clamp(18px, 3vw, 30px) 0 16px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .62), rgba(255, 255, 255, 0));
-}
-.proof-expert-citation { display: flex; flex-direction: column; gap: 4px; }
-.proof-expert-citation b { color: #fff; font-size: 14px; font-weight: 800; }
-.proof-expert-citation b span { color: rgba(255, 255, 255, .78); font-size: 12px; font-weight: 700; }
-.proof-expert-citation small { color: rgba(255, 255, 255, .82); font-size: 11px; line-height: 1.7; }
-.proof-expert-portrait {
-  position: relative;
+.expert-stage {
+  position: sticky;
+  top: 0;
   display: flex;
-  min-height: 246px;
+  height: 100vh;
+  height: 100svh;
+  height: 100dvh;
   flex-direction: column;
-  align-items: center;
   justify-content: center;
-  gap: 14px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, .36);
-  border-radius: 46% 46% 28px 28px;
-  background: rgba(255, 255, 255, .12);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 15px 34px rgba(12, 8, 21, .12);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  gap: clamp(14px, 2.4vh, 24px);
+  overflow: clip;
+  padding: clamp(24px, 4.6vw, 60px);
 }
-.proof-portrait-ring {
+.expert-deck {
+  position: relative;
+  width: min(100%, 1240px);
+  flex: 1;
+  min-height: 0;
+  margin-inline: auto;
+}
+
+/* کارت: پنل رنگی متن (چپ) + تصویر (راست) — مثل تصویر مرجع */
+.expert-card {
   position: absolute;
-  top: 12%;
-  width: 145px;
-  aspect-ratio: 1;
-  border: 1px solid rgba(255, 255, 255, .3);
-  border-radius: 50%;
-  box-shadow: 0 0 0 11px rgba(255, 255, 255, .055), 0 0 0 24px rgba(255, 255, 255, .035);
-}
-.proof-portrait-placeholder {
-  position: relative;
-  z-index: 1;
+  inset: 0;
   display: grid;
-  width: 104px;
-  aspect-ratio: 1;
-  place-items: center;
-  border: 1px dashed rgba(255, 255, 255, .58);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, .17);
-  color: #fff;
-  backdrop-filter: blur(8px);
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, .84fr);
+  overflow: hidden;
+  border-radius: clamp(22px, 2.6vw, 34px);
+  background: #fff;
+  box-shadow: 0 30px 70px rgba(7, 42, 52, .34), 0 6px 18px rgba(7, 42, 52, .16);
+  opacity: 0;
+  transform: translate3d(0, 6.5%, 0) scale(.965);
+  transition: opacity .5s ease, transform .64s cubic-bezier(.2, .75, .25, 1);
+  pointer-events: none;
+  will-change: transform, opacity;
 }
-.proof-expert-portrait figcaption {
+.expert-card.is-active { opacity: 1; transform: none; z-index: 3; pointer-events: auto; }
+.expert-card.is-past { transform: translate3d(0, -4.5%, 0) scale(.94); z-index: 2; }
+.expert-card.is-next { transform: translate3d(0, 7.5%, 0) scale(.96); z-index: 1; }
+
+/* پالت هر کارت */
+.expert-tone-violet {
+  --expert-panel: linear-gradient(135deg, #9086e8 0%, #7c71d6 100%);
+  --expert-scene: linear-gradient(165deg, #efeefc 0%, #dbd8f6 62%, #cdc9ef 100%);
+  --expert-ink: #241d46;
+  --expert-ink-soft: rgba(36, 29, 70, .64);
+}
+.expert-tone-mint {
+  --expert-panel: linear-gradient(135deg, #33b09e 0%, #1f9181 100%);
+  --expert-scene: linear-gradient(165deg, #e9f8f3 0%, #d3efe6 62%, #bfe6da 100%);
+  --expert-ink: #0d3b34;
+  --expert-ink-soft: rgba(13, 59, 52, .62);
+}
+.expert-tone-peach {
+  --expert-panel: linear-gradient(135deg, #ea8f5e 0%, #d5703c 100%);
+  --expert-scene: linear-gradient(165deg, #fdf0e4 0%, #f8ddc6 62%, #f0cfae 100%);
+  --expert-ink: #4a250e;
+  --expert-ink-soft: rgba(74, 37, 14, .6);
+}
+
+/* سمت تصویر (راست) */
+.expert-card-photo {
   position: relative;
-  z-index: 1;
-  color: rgba(255, 255, 255, .9);
-  font-size: 10px;
-  line-height: 1.65;
-  text-align: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--expert-scene);
 }
-.proof-expert-voices {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  width: min(100%, 1320px);
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin: 12px auto 0;
-  padding: 0;
-  list-style: none;
+.expert-card-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 90% at 24% 18%, rgba(255, 255, 255, .55), transparent 55%);
+  pointer-events: none;
 }
-.proof-expert-voice {
+.expert-card-photo img {
+  position: absolute;
+  bottom: -2%;
+  left: 50%;
+  height: 88%;
+  width: auto;
+  max-width: none;
+  transform: translateX(-50%);
+  object-fit: contain;
+  filter: drop-shadow(0 16px 22px rgba(40, 30, 70, .18));
+  user-select: none;
+}
+.expert-card-logo {
+  position: absolute;
+  bottom: 14px;
+  inset-inline-start: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .92);
+  color: #201d2b;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 8px 18px rgba(30, 22, 60, .14);
+}
+.expert-card-logo img {
+  position: static;
+  height: 18px;
+  width: 18px;
+  transform: none;
+  object-fit: contain;
+  border-radius: 6px;
+  filter: none;
+}
+
+/* سمت متن (چپ): عدد بزرگ بالا، نقل‌قول پایین */
+.expert-card-story {
   display: flex;
   min-width: 0;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border: 1px solid rgba(255, 255, 255, .28);
-  border-radius: 17px;
-  background: rgba(255, 255, 255, .12);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  min-height: 0;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(18px, 2.6vw, 34px);
+  background: var(--expert-panel);
 }
-.proof-expert-mini-portrait {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  flex: none;
-  place-items: center;
-  border: 1px dashed rgba(255, 255, 255, .48);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, .14);
-  color: #fff;
-}
-.proof-expert-voice-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
-.proof-expert-voice-copy b { color: #fff; font-size: 10px; font-weight: 800; line-height: 1.5; }
-.proof-expert-voice-copy b i { color: rgba(255, 255, 255, .8); font-size: 9px; font-style: normal; }
-.proof-expert-voice-copy small { color: rgba(255, 255, 255, .8); font-size: 9px; line-height: 1.5; }
-.proof-expert-voice-index { flex: none; color: rgba(255, 255, 255, .62); font-size: 9px; font-weight: 800; }
-.proof-expert-disclosure {
+.expert-card-stat {
   display: flex;
-  width: min(100%, 1320px);
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin: 14px auto 0;
-  color: rgba(255, 255, 255, .78);
-  font-size: 11px;
-  line-height: 1.8;
-  text-align: center;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
 }
-.proof-expert-disclosure svg { flex: none; color: var(--proof-accent); }
+.expert-card-stat b {
+  color: var(--expert-ink);
+  font-family: var(--display);
+  font-size: clamp(30px, 3.6vw, 54px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -.02em;
+}
+.expert-card-stat span {
+  color: var(--expert-ink-soft);
+  font-size: clamp(13px, 1.35vw, 19px);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.expert-card-quote { display: flex; flex-direction: column; gap: 12px; }
+.expert-card-quote p {
+  color: #fff;
+  font-size: clamp(15px, 1.5vw, 21px);
+  font-weight: 600;
+  line-height: 1.8;
+  text-shadow: 0 2px 14px rgba(20, 14, 45, .16);
+  text-wrap: pretty;
+}
+.expert-card-quote footer { display: flex; flex-direction: column; gap: 3px; }
+.expert-card-quote footer b { color: #fff; font-size: clamp(13px, 1.1vw, 15px); font-weight: 800; }
+.expert-card-quote footer small { color: rgba(255, 255, 255, .78); font-size: 11px; font-weight: 600; }
+
+/* نشانگر پیشرفت کارت‌ها */
+.expert-progress {
+  display: flex;
+  width: min(100%, 1240px);
+  align-items: center;
+  gap: 8px;
+  margin-inline: auto;
+}
+.expert-progress i {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .32);
+  transition: width .35s cubic-bezier(.2, .75, .25, 1), background .35s ease;
+}
+.expert-progress i.is-on { width: 26px; background: var(--proof-accent, #ffe17a); }
+.expert-progress-count {
+  color: rgba(255, 255, 255, .9);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .expert-card { transition: none; }
+}
 
 /* Parent voices: frosted glass cards over a warm, unchanging stage. */
 .proof-parents-heading { margin-bottom: clamp(18px, 3vh, 28px); }
@@ -1884,7 +1772,6 @@ body {
 .proof-student-footer small { color: #746e80; }
 
 /* Scroll entrances mirror FeatureSections: copy and companion move in opposite directions, while the main visuals rise softly. */
-.social-proof.is-motion-ready .proof-stat-heading > div,
 .social-proof.is-motion-ready .proof-expert-topline .proof-heading,
 .social-proof.is-motion-ready .proof-parents-heading .proof-heading,
 .social-proof.is-motion-ready .proof-students-heading .proof-heading {
@@ -1892,14 +1779,12 @@ body {
   transform: translate3d(30px, 0, 0);
   transition: opacity .62s ease, transform .7s cubic-bezier(.2, .75, .25, 1);
 }
-.social-proof.is-motion-ready .proof-statistics.is-visible .proof-stat-heading > div,
 .social-proof.is-motion-ready .proof-experts.is-visible .proof-expert-topline .proof-heading,
 .social-proof.is-motion-ready .proof-parents.is-visible .proof-parents-heading .proof-heading,
 .social-proof.is-motion-ready .proof-students.is-visible .proof-students-heading .proof-heading {
   opacity: 1;
   transform: translate3d(0, 0, 0);
 }
-.social-proof.is-motion-ready .proof-stat-heading-stamp,
 .social-proof.is-motion-ready .proof-expert-seal,
 .social-proof.is-motion-ready .proof-review-note,
 .social-proof.is-motion-ready .proof-student-note {
@@ -1907,117 +1792,63 @@ body {
   transform: translate3d(-26px, 0, 0);
   transition: opacity .62s .08s ease, transform .7s .08s cubic-bezier(.2, .75, .25, 1);
 }
-.social-proof.is-motion-ready .proof-statistics.is-visible .proof-stat-heading-stamp,
 .social-proof.is-motion-ready .proof-experts.is-visible .proof-expert-seal,
 .social-proof.is-motion-ready .proof-parents.is-visible .proof-review-note,
 .social-proof.is-motion-ready .proof-students.is-visible .proof-student-note {
   opacity: 1;
   transform: translate3d(0, 0, 0);
 }
-.social-proof.is-motion-ready .proof-stat-grid,
-.social-proof.is-motion-ready .proof-expert-voices,
-.social-proof.is-motion-ready .proof-expert-disclosure,
+.social-proof.is-motion-ready .expert-deck,
 .social-proof.is-motion-ready .proof-parents .proof-marquee,
 .social-proof.is-motion-ready .proof-students .proof-marquee {
   opacity: 0;
   transform: translate3d(0, 28px, 0) scale(.985);
   transition: opacity .68s .06s ease, transform .78s .06s cubic-bezier(.18, .8, .24, 1);
 }
-.social-proof.is-motion-ready .proof-expert-voices { transition-delay: .14s; }
-.social-proof.is-motion-ready .proof-expert-disclosure { transition-delay: .2s; }
-.social-proof.is-motion-ready .proof-statistics.is-visible .proof-stat-grid,
-.social-proof.is-motion-ready .proof-experts.is-visible .proof-expert-voices,
-.social-proof.is-motion-ready .proof-experts.is-visible .proof-expert-disclosure,
+.social-proof.is-motion-ready .expert-progress { opacity: 0; transition: opacity .6s .18s ease; }
+.social-proof.is-motion-ready .proof-experts.is-visible .expert-deck,
 .social-proof.is-motion-ready .proof-parents.is-visible .proof-marquee,
 .social-proof.is-motion-ready .proof-students.is-visible .proof-marquee {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
 }
-.social-proof.is-motion-ready .proof-expert-story,
-.social-proof.is-motion-ready .proof-expert-portrait {
-  opacity: 0;
-  transition: opacity .64s ease, transform .72s cubic-bezier(.2, .75, .25, 1);
-}
-.social-proof.is-motion-ready .proof-expert-story {
-  transform: translate3d(28px, 0, 0);
-}
-.social-proof.is-motion-ready .proof-expert-portrait {
-  transform: translate3d(-28px, 0, 0);
-  transition-delay: .08s;
-}
-.social-proof.is-motion-ready .proof-experts.is-visible .proof-expert-story,
-.social-proof.is-motion-ready .proof-experts.is-visible .proof-expert-portrait {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-}
+.social-proof.is-motion-ready .proof-experts.is-visible .expert-progress { opacity: 1; }
 @keyframes proof-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 
 @media (max-width: 900px) {
-  .proof-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .proof-stat-card:first-child { grid-column: 1 / -1; }
-  .proof-stat-card:not(:first-child) { min-height: 194px; }
-  .proof-stat-copy { width: min(52%, 300px); min-width: 0; }
-  .proof-stat-card { min-height: 226px; }
-  .proof-stat-value { font-size: clamp(36px, 5.5vw, 54px); }
-  .proof-stat-character { height: 148px; }
-  .proof-expert-feature { grid-template-columns: minmax(0, 1fr) 190px; gap: 24px; padding: 24px; }
-  .proof-expert-portrait { min-height: 210px; }
+  .expert-card { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); }
+  .expert-card-photo img { height: 78%; }
+  .expert-card-stat b { font-size: clamp(26px, 3.4vw, 40px); }
 }
 
 @media (max-width: 600px) {
-  .proof-statistics,
-  .proof-experts,
   .proof-parents,
   .proof-students { padding: 26px 14px; }
-  .proof-stat-heading,
   .proof-parents-heading,
   .proof-students-heading,
   .proof-expert-topline { align-items: flex-start; flex-direction: column; gap: 13px; }
   .proof-eyebrow { margin-bottom: 8px; font-size: 11px; }
-  .proof-stat-heading h2,
   .proof-heading h2 { max-width: 16ch; font-size: clamp(29px, 7.8vw, 38px); }
-  .proof-stat-heading p,
   .proof-heading > p { margin-top: 9px; font-size: 13px; line-height: 1.65; }
-  .proof-stat-heading-stamp { min-height: 38px; margin: 0; padding: 8px 12px; font-size: 10px; }
-  .proof-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 22px; }
-  .proof-stat-card { min-height: 164px; border-radius: 20px; }
-  .proof-stat-card:first-child { grid-column: 1 / -1; min-height: 180px; }
-  .proof-stat-copy { right: 9px; bottom: 9px; width: 66%; min-width: 0; min-height: 98px; padding: 10px 11px; border-radius: 17px; }
-  .proof-stat-card:first-child .proof-stat-copy { width: 70%; }
-  .proof-stat-card:not(:first-child) .proof-stat-copy { width: 60%; min-height: 86px; padding: 9px; }
-  .proof-stat-value { font-size: clamp(21px, 5.7vw, 27px); }
-  .proof-stat-card:first-child .proof-stat-value { font-size: clamp(39px, 10.5vw, 48px); }
-  .proof-stat-persian-label { margin-top: 2px; font-size: 12px; }
-  .proof-stat-english-label { font-size: 9px; }
-  .proof-stat-character { height: 78px; bottom: -5px; left: -5px; }
-  .proof-stat-card:first-child .proof-stat-character { height: 116px; }
-  .proof-stat-index { top: 15px; left: 14px; font-size: 8px; }
-  .proof-stat-sparkle { top: 12px; right: 12px; width: 28px; height: 28px; }
-  .proof-stat-orbit { width: 122px; right: -26px; bottom: -48px; }
-  .proof-expert-topline { margin-bottom: 17px; }
   .proof-expert-seal,
   .proof-review-note,
   .proof-student-note { min-height: 38px; max-width: 100%; padding: 8px 11px; font-size: 9px; white-space: normal; }
-  .proof-expert-feature { grid-template-columns: 1fr; gap: 14px; padding: 15px; border-radius: 22px; }
-  .proof-expert-story { padding-inline: 3px; }
-  .proof-expert-quote-mark { height: .55em; font-size: 68px; }
-  .proof-expert-placeholder { margin-top: 0; font-size: 21px; line-height: 1.42; }
-  .proof-expert-rule { margin: 11px 0 10px; }
-  .proof-expert-citation b { font-size: 11px; }
-  .proof-expert-citation small { font-size: 9px; }
-  .proof-expert-portrait { min-height: 96px; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 10px 15px; border-radius: 18px; }
-  .proof-portrait-ring { top: 50%; right: -13px; width: 96px; transform: translateY(-50%); }
-  .proof-portrait-placeholder { width: 62px; }
-  .proof-portrait-placeholder svg { width: 34px; height: 34px; }
-  .proof-expert-portrait figcaption { text-align: right; }
-  .proof-expert-voices { display: flex; gap: 8px; overflow-x: auto; margin-top: 10px; padding: 1px 1px 7px; scrollbar-width: none; scroll-snap-type: x mandatory; }
-  .proof-expert-voices::-webkit-scrollbar { display: none; }
-  .proof-expert-voice { flex: 0 0 min(82%, 270px); min-height: 59px; padding: 8px 10px; scroll-snap-align: start; }
-  .proof-expert-mini-portrait { width: 36px; height: 36px; }
-  .proof-expert-voice-copy b { font-size: 9px; }
-  .proof-expert-voice-copy small { font-size: 8px; }
-  .proof-expert-disclosure { align-items: flex-start; margin-top: 10px; font-size: 9px; }
-  .proof-expert-disclosure svg { margin-top: 3px; }
+  .expert-track { height: 250vh; height: 250svh; }
+  .expert-stage { gap: 12px; padding: 20px 14px; }
+  /* موبایل: تصویر بالا، پنل متن پایین */
+  .expert-card { grid-template-columns: 1fr; grid-template-rows: minmax(0, .92fr) minmax(0, 1.08fr); border-radius: 22px; }
+  .expert-card-photo img { height: 84%; bottom: -1%; }
+  .expert-card-logo { bottom: 10px; inset-inline-start: 10px; padding: 6px 10px; font-size: 10px; }
+  .expert-card-logo img { height: 15px; width: 15px; }
+  .expert-card-story { gap: 10px; padding: 15px 16px; }
+  .expert-card-stat { gap: 2px 8px; }
+  .expert-card-stat b { font-size: clamp(24px, 7vw, 34px); }
+  .expert-card-stat span { font-size: clamp(11px, 3.4vw, 13px); }
+  .expert-card-quote { gap: 8px; }
+  .expert-card-quote p { font-size: clamp(12.5px, 3.8vw, 15px); line-height: 1.7; }
+  .expert-card-quote footer b { font-size: 12px; }
+  .expert-card-quote footer small { font-size: 9.5px; }
+  .expert-progress { gap: 6px; }
   .proof-parents-heading,
   .proof-students-heading { margin-bottom: 16px; }
   .proof-marquee { mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%); }
@@ -2042,20 +1873,10 @@ body {
 }
 
 @media (max-width: 380px) {
-  .proof-statistics,
-  .proof-experts,
   .proof-parents,
   .proof-students { padding-inline: 12px; }
-  .proof-stat-heading h2,
   .proof-heading h2 { font-size: clamp(27px, 7.6vw, 32px); }
-  .proof-stat-grid { grid-template-columns: 1fr; gap: 8px; margin-top: 18px; }
-  .proof-stat-card { min-height: 126px; }
-  .proof-stat-card:not(:first-child) { min-height: 126px; }
-  .proof-stat-card:first-child { grid-column: auto; min-height: 136px; }
-  .proof-stat-copy { width: 66%; min-height: 80px; }
-  .proof-stat-card:not(:first-child) .proof-stat-copy { width: 66%; min-height: 76px; }
-  .proof-stat-value { font-size: clamp(30px, 9.4vw, 34px); }
-  .proof-stat-card:first-child .proof-stat-value { font-size: clamp(35px, 10.5vw, 41px); }
+  .expert-stage { padding-inline: 12px; }
   .proof-testimonial-card { width: min(84vw, 286px); }
   .proof-student-card { width: min(80vw, 278px); }
 }
@@ -2066,15 +1887,10 @@ body {
   .social-proof *,
   .social-proof *::before,
   .social-proof *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
-  .social-proof.is-motion-ready .proof-stat-heading > div,
-  .social-proof.is-motion-ready .proof-stat-heading-stamp,
-  .social-proof.is-motion-ready .proof-stat-grid,
   .social-proof.is-motion-ready .proof-expert-topline .proof-heading,
   .social-proof.is-motion-ready .proof-expert-seal,
-  .social-proof.is-motion-ready .proof-expert-story,
-  .social-proof.is-motion-ready .proof-expert-portrait,
-  .social-proof.is-motion-ready .proof-expert-voices,
-  .social-proof.is-motion-ready .proof-expert-disclosure,
+  .social-proof.is-motion-ready .expert-deck,
+  .social-proof.is-motion-ready .expert-progress,
   .social-proof.is-motion-ready .proof-parents-heading .proof-heading,
   .social-proof.is-motion-ready .proof-review-note,
   .social-proof.is-motion-ready .proof-parents .proof-marquee,
