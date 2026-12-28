@@ -1352,6 +1352,7 @@ body {
   height: 280svh;
 }
 .expert-stage {
+  --stage-pad: clamp(24px, 4.6vw, 60px);
   position: sticky;
   top: 0;
   display: flex;
@@ -1362,58 +1363,62 @@ body {
   justify-content: center;
   gap: clamp(14px, 2.4vh, 24px);
   overflow: clip;
-  padding: clamp(24px, 4.6vw, 60px);
+  padding: var(--stage-pad);
 }
+/* دک لبه‌ها را می‌پوشاند تا کارت‌های کناری تا لبه‌ی صفحه پیداهستند */
 .expert-deck {
   position: relative;
-  width: min(100%, 1240px);
   flex: 1;
   min-height: 0;
-  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline: calc(var(--stage-pad) * -1);
+}
+.expert-row {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.2vw, 28px);
+  width: max-content;
+  direction: ltr;
+  will-change: transform;
 }
 
-/* کارت: پنل شیشه‌ای متن (چپ) + تصویر (راست) — مثل تصویر مرجع */
-/* پس‌زمینه‌ی کارت شفاف است تا پنل گلاس، پس‌زمینه‌ی فیروزه‌ای بخش را بلور کند */
-.expert-card {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1.16fr) minmax(0, .84fr);
-  overflow: hidden;
-  border-radius: clamp(22px, 2.6vw, 34px);
-  background: transparent;
-  box-shadow: 0 30px 70px rgba(7, 42, 52, .34), 0 6px 18px rgba(7, 42, 52, .16);
-  opacity: 0;
-  transform: translate3d(0, 6.5%, 0) scale(.965);
-  transition: opacity .5s ease, transform .64s cubic-bezier(.2, .75, .25, 1);
-  pointer-events: none;
-  will-change: transform, opacity;
+/* هر کارت = کارت شیشه‌ای متن (چپ) + کارت مربع عکس (راست) */
+.expert-pair {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.2vw, 28px);
+  height: clamp(360px, 54vh, 500px);
+  transition: opacity .5s ease, transform .55s cubic-bezier(.2, .75, .25, 1);
 }
-.expert-card.is-active { opacity: 1; transform: none; z-index: 3; pointer-events: auto; }
-.expert-card.is-past { transform: translate3d(0, -4.5%, 0) scale(.94); z-index: 2; }
-.expert-card.is-next { transform: translate3d(0, 7.5%, 0) scale(.96); z-index: 1; }
+.expert-pair.is-active { opacity: 1; }
+.expert-pair.is-neighbor { opacity: .45; transform: scale(.93); }
 
-/* پالت هر کارت: پنل شیشه‌ای با ته‌رنگ ملایم + صحنه‌ی روشن برای تصویر */
+/* پالت هر کارت: ته‌رنگ ملایم برای شیشه + صحنه‌ی روشن برای تصویر */
 .expert-tone-violet {
-  --expert-glass: rgba(139, 128, 224, .30);
+  --expert-glass: rgba(139, 128, 224, .18);
   --expert-scene: linear-gradient(165deg, #efeefc 0%, #dbd8f6 62%, #cdc9ef 100%);
 }
 .expert-tone-mint {
-  --expert-glass: rgba(44, 167, 147, .26);
+  --expert-glass: rgba(44, 167, 147, .15);
   --expert-scene: linear-gradient(165deg, #e9f8f3 0%, #d3efe6 62%, #bfe6da 100%);
 }
 .expert-tone-peach {
-  --expert-glass: rgba(232, 143, 94, .26);
+  --expert-glass: rgba(232, 143, 94, .15);
   --expert-scene: linear-gradient(165deg, #fdf0e4 0%, #f8ddc6 62%, #f0cfae 100%);
 }
 
-/* سمت تصویر (راست) */
+/* کارت مربع عکس (راست) — نسبت ۱:۱ و کوچک‌تر از کارت متن */
 .expert-card-photo {
   position: relative;
-  min-width: 0;
-  min-height: 0;
+  height: 76%;
+  aspect-ratio: 1;
+  flex: none;
   overflow: hidden;
+  border-radius: clamp(20px, 2.2vw, 30px);
   background: var(--expert-scene);
+  box-shadow: 0 18px 44px rgba(10, 49, 63, .16);
 }
 .expert-card-photo::before {
   content: "";
@@ -1459,28 +1464,50 @@ body {
   filter: none;
 }
 
-/* سمت متن (چپ): پنل شیشه‌ای با درخشش سفید، عدد بزرگ بالا و نقل‌قول پایین */
+/* کارت شیشه‌ای متن (چپ) — مثل پنل‌های گلاس سایت */
 .expert-card-story {
   display: flex;
-  min-width: 0;
-  min-height: 0;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 16px;
-  padding: clamp(18px, 2.6vw, 34px);
-  border-inline-start: 1px solid rgba(255, 255, 255, .32);
+  gap: 14px;
+  width: clamp(280px, 23vw, 350px);
+  height: 100%;
+  padding: clamp(20px, 2.2vw, 30px);
+  border: 1px solid rgba(255, 255, 255, .3);
+  border-radius: clamp(20px, 2.2vw, 30px);
   background:
-    linear-gradient(115deg, rgba(255, 255, 255, .26) 0%, rgba(255, 255, 255, .07) 44%, rgba(255, 255, 255, .18) 100%),
+    linear-gradient(150deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .05) 52%, rgba(255, 255, 255, .12) 100%),
     var(--expert-glass);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: 0 18px 44px rgba(10, 49, 63, .18), inset 0 1px 0 rgba(255, 255, 255, .22);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+}
+.expert-card-badge {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, .4);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .14);
+  color: rgba(255, 255, 255, .96);
+  font-size: 11px;
+  font-weight: 800;
+}
+.expert-card-badge i {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--proof-accent, #ffe17a);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, .12);
 }
 .expert-card-stat {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 12px;
+  margin-top: 4px;
 }
 .expert-card-stat b {
   color: #fff;
@@ -1497,7 +1524,7 @@ body {
   font-weight: 700;
   line-height: 1.4;
 }
-.expert-card-quote { display: flex; flex-direction: column; gap: 12px; }
+.expert-card-quote { display: flex; flex-direction: column; gap: 12px; margin-top: auto; }
 .expert-card-quote p {
   color: #fff;
   font-size: clamp(15px, 1.5vw, 21px);
@@ -1534,7 +1561,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .expert-card { transition: none; }
+  .expert-pair { transition: none; }
 }
 
 /* Parent voices: frosted glass cards over a warm, unchanging stage. */
@@ -1813,8 +1840,9 @@ body {
 @keyframes proof-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 
 @media (max-width: 900px) {
-  .expert-card { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); }
-  .expert-card-photo img { height: 78%; }
+  .expert-pair { height: clamp(320px, 48vh, 440px); gap: 14px; }
+  .expert-card-story { width: clamp(250px, 34vw, 320px); padding: 18px 20px; }
+  .expert-card-photo { height: 72%; }
   .expert-card-stat b { font-size: clamp(26px, 3.4vw, 40px); }
 }
 
@@ -1830,13 +1858,15 @@ body {
   .proof-review-note,
   .proof-student-note { min-height: 38px; max-width: 100%; padding: 8px 11px; font-size: 9px; white-space: normal; }
   .expert-track { height: 250vh; height: 250svh; }
-  .expert-stage { gap: 12px; padding: 20px 14px; }
-  /* موبایل: تصویر بالا، پنل متن پایین */
-  .expert-card { grid-template-columns: 1fr; grid-template-rows: minmax(0, .92fr) minmax(0, 1.08fr); border-radius: 22px; }
-  .expert-card-photo img { height: 84%; bottom: -1%; }
+  .expert-stage { --stage-pad: 14px; gap: 12px; padding: 20px var(--stage-pad); }
+  /* موبایل: کارت عکس بالا، کارت شیشه‌ای متن پایین؛ کارت‌های کناری کمی پیداهستند */
+  .expert-pair { flex-direction: column-reverse; width: min(82vw, 400px); height: auto; gap: 14px; }
+  .expert-card-story { width: 100%; height: auto; gap: 12px; padding: 16px; border-radius: 22px; }
+  .expert-card-photo { width: min(56vw, 250px); height: auto; align-self: center; border-radius: 22px; }
+  .expert-card-photo img { height: 86%; }
   .expert-card-logo { bottom: 10px; inset-inline-start: 10px; padding: 6px 10px; font-size: 10px; }
   .expert-card-logo img { height: 15px; width: 15px; }
-  .expert-card-story { gap: 10px; padding: 15px 16px; }
+  .expert-card-badge { padding: 5px 10px; font-size: 10px; }
   .expert-card-stat { gap: 2px 8px; }
   .expert-card-stat b { font-size: clamp(24px, 7vw, 34px); }
   .expert-card-stat span { font-size: clamp(11px, 3.4vw, 13px); }
@@ -1872,7 +1902,7 @@ body {
   .proof-parents,
   .proof-students { padding-inline: 12px; }
   .proof-heading h2 { font-size: clamp(27px, 7.6vw, 32px); }
-  .expert-stage { padding-inline: 12px; }
+  .expert-stage { --stage-pad: 12px; }
   .proof-testimonial-card { width: min(84vw, 286px); }
   .proof-student-card { width: min(80vw, 278px); }
 }
