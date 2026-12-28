@@ -18,7 +18,7 @@ const STUDENT_PLACEHOLDERS = [
 /*
  * «صدای متخصصان آموزش» — کارت‌های تمام‌صفحه که با اسکرول عوض می‌شوند:
  * کارت اول → اسکرول → کارت دوم → اسکرول → کارت سوم (و بعد می‌ماند روی سومی).
- * چیدمان مثل تصویر مرجع: پنل رنگی سمت چپ (عدد بزرگ بالا + نقل‌قول پایین) و تصویر سمت راست.
+ * چیدمان مثل تصویر مرجع: پنل شیشه‌ای سمت چپ (عدد بزرگ بالا + نقل‌قول پایین) و تصویر سمت راست.
  */
 const EXPERT_CARDS = [
   {
@@ -233,7 +233,6 @@ export default function SocialProof() {
                   title="صدای متخصصان آموزش"
                   description="نام، تصویر و توصیه فقط پس از دریافت و تأیید رسمی منتشر می‌شود."
                 />
-                <span className="proof-expert-seal"><Sparkle size={15} />اطلاعات واقعی، پس از تأیید</span>
               </div>
 
               <div className="expert-deck">
@@ -256,7 +255,7 @@ export default function SocialProof() {
                       </span>
                     </figure>
 
-                    {/* پنل متن سمت چپ — عدد بزرگ بالا، نقل‌قول پایین */}
+                    {/* پنل شیشه‌ای متن سمت چپ — عدد بزرگ بالا، نقل‌قول پایین */}
                     <div className="expert-card-story" dir="rtl">
                       <p className="expert-card-stat">
                         <b>{card.stat}</b>
