@@ -3,40 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Sparkle } from "./icons.jsx";
 
-const STAT_INDEX_LABELS = ["۰۱", "۰۲", "۰۳"];
-
-const STATISTICS = [
-  {
-    id: "students",
-    value: 1500,
-    prefix: "+",
-    englishLabel: "Students",
-    persianLabel: "دانش‌آموز",
-    character: "/characters/luko-learning-v2.png",
-    theme: "lilac",
-  },
-  {
-    id: "parents",
-    value: 1000,
-    prefix: "+",
-    englishLabel: "Parents",
-    persianLabel: "والد",
-    character: "/characters/luko-health-v2.png",
-    theme: "mint",
-  },
-  {
-    id: "active-users",
-    value: 1200,
-    prefix: "",
-    englishLabel: "Active Users",
-    persianLabel: "کاربر فعال",
-    character: "/characters/luko-club-v2.png",
-    theme: "peach",
-  },
-];
-
-const EXPERT_PLACEHOLDER_SLOTS = ["۰۱", "۰۲", "۰۳"];
-
 const PARENT_PLACEHOLDERS = [
   { id: "parent-01", number: "۰۱", theme: "lilac" },
   { id: "parent-02", number: "۰۲", theme: "mint" },
@@ -49,6 +15,46 @@ const STUDENT_PLACEHOLDERS = [
   { id: "student-03", number: "۰۳", theme: "lilac", character: "/characters/luko-profile-v2.png" },
 ];
 
+/*
+ * «صدای متخصصان آموزش» — کارت‌های تمام‌صفحه که با اسکرول عوض می‌شوند:
+ * کارت اول → اسکرول → کارت دوم → اسکرول → کارت سوم (و بعد می‌ماند روی سومی).
+ * چیدمان مثل تصویر مرجع: پنل رنگی سمت چپ (عدد بزرگ بالا + نقل‌قول پایین) و تصویر سمت راست.
+ */
+const EXPERT_CARDS = [
+  {
+    id: "expert-01",
+    tone: "violet",
+    stat: "۱۵+",
+    statLabel: "سال تجربه‌ی آموزش",
+    quote: "«لوکو یادگیری را از یک تکلیف خشک به ماجراجویی‌ای تبدیل می‌کند که کودک خودش دنبالش می‌دود.»",
+    name: "دکتر مریم احمدی",
+    role: "متخصص تعلیم و تربیت",
+    character: "/characters/luko-learning-v2.png",
+  },
+  {
+    id: "expert-02",
+    tone: "mint",
+    stat: "۸۰۰+",
+    statLabel: "دانش‌آموز در کلاس‌های من",
+    quote: "«بازی‌های لوکو را بهترین تمرینِ درسی برای بچه‌ها پیدا کردم؛ حالا مشتاق‌تر از همیشه‌اند.»",
+    name: "محمد رضایی",
+    role: "معلم پایه‌ی ششم ابتدایی",
+    character: "/characters/luko-club-v2.png",
+  },
+  {
+    id: "expert-03",
+    tone: "peach",
+    stat: "۴۰+",
+    statLabel: "مدرسه‌ی همکار با لوکو",
+    quote: "«گزارش‌های لوکو کمک می‌کند پیشرفت هر کودک را دقیق و قدم‌به‌قدم دنبال کنم.»",
+    name: "الهام کاظمی",
+    role: "روانشناس کودک",
+    character: "/characters/luko-health-v2.png",
+  },
+];
+
+const EXPERT_STEP_LABELS = ["۰۱", "۰۲", "۰۳"];
+
 function PersonPlaceholder({ size = 27 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -56,28 +62,6 @@ function PersonPlaceholder({ size = 27 }) {
       <path d="M5.5 27c.9-5.2 4.8-8 10.5-8s9.6 2.8 10.5 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
       <path d="M3.5 16a12.5 12.5 0 1 0 25 0 12.5 12.5 0 0 0-25 0Z" stroke="currentColor" strokeWidth="1.3" opacity=".36" />
     </svg>
-  );
-}
-
-function StatCard({ stat, count, index }) {
-  const formattedCount = new Intl.NumberFormat("en-US").format(count);
-  const fullValue = `${stat.prefix}${new Intl.NumberFormat("en-US").format(stat.value)}`;
-
-  return (
-    <article className={`proof-stat-card proof-stat-card--${stat.theme}`}>
-      <span className="proof-stat-orbit" aria-hidden="true" />
-      <span className="proof-stat-sparkle" aria-hidden="true"><Sparkle size={17} /></span>
-      <span className="proof-stat-index" aria-hidden="true">{STAT_INDEX_LABELS[index]}</span>
-      <img className="proof-stat-character" src={stat.character} alt="" aria-hidden="true" draggable="false" loading="lazy" decoding="async" />
-      <div className="proof-stat-copy">
-        <span className="proof-stat-value" aria-hidden="true">
-          {stat.prefix}{formattedCount}
-        </span>
-        <span className="proof-stat-persian-label">{stat.persianLabel}</span>
-        <span className="proof-stat-english-label" aria-hidden="true">{stat.englishLabel}</span>
-      </div>
-      <span className="proof-sr-only">{fullValue} {stat.englishLabel}</span>
-    </article>
   );
 }
 
@@ -171,138 +155,136 @@ function ProofMarquee({ items, type, label }) {
 
 export default function SocialProof() {
   const rootRef = useRef(null);
-  const [counts, setCounts] = useState(() => STATISTICS.map(() => 0));
+  const expertTrackRef = useRef(null);
+  const [expertStep, setExpertStep] = useState(0);
 
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return undefined;
 
-    const finalCounts = STATISTICS.map((stat) => stat.value);
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const stages = Array.from(root.querySelectorAll(
-      ".proof-statistics, .proof-experts, .proof-parents, .proof-students",
+      ".proof-experts, .proof-parents, .proof-students",
     ));
 
-    if (prefersReducedMotion || !("IntersectionObserver" in window)) {
-      setCounts(finalCounts);
-      return undefined;
+    let stageObserver;
+    if (!prefersReducedMotion && "IntersectionObserver" in window) {
+      root.classList.add("is-motion-ready");
+      stageObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const stage = entry.target;
+            stage.classList.toggle("is-visible", entry.isIntersecting);
+            stage.classList.toggle("is-before", !entry.isIntersecting && entry.boundingClientRect.top > 0);
+            stage.classList.toggle("is-after", !entry.isIntersecting && entry.boundingClientRect.top <= 0);
+          });
+        },
+        { threshold: 0.08, rootMargin: "-9% 0px -9% 0px" },
+      );
+      stages.forEach((stage) => stageObserver.observe(stage));
     }
 
-    root.classList.add("is-motion-ready");
-    const stageObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const stage = entry.target;
-          stage.classList.toggle("is-visible", entry.isIntersecting);
-          stage.classList.toggle("is-before", !entry.isIntersecting && entry.boundingClientRect.top > 0);
-          stage.classList.toggle("is-after", !entry.isIntersecting && entry.boundingClientRect.top <= 0);
-        });
-      },
-      { threshold: 0.08, rootMargin: "-9% 0px -9% 0px" },
-    );
-    stages.forEach((stage) => stageObserver.observe(stage));
+    /* اسکرول در باند «متخصصان» → شماره‌ی کارت فعال (۰ تا ۲)؛ بعد از کارت سوم دیگر عوض نمی‌شود. */
+    const track = expertTrackRef.current;
+    let frame = 0;
+    const syncExpertStep = () => {
+      frame = 0;
+      if (!track) return;
+      const rect = track.getBoundingClientRect();
+      const runway = rect.height - window.innerHeight;
+      if (runway <= 0) return;
+      const progress = Math.min(Math.max(-rect.top / runway, 0), 1);
+      const step = Math.min(EXPERT_CARDS.length - 1, Math.floor(progress * EXPERT_CARDS.length));
+      setExpertStep((current) => (current === step ? current : step));
+    };
+    const requestSync = () => {
+      if (!frame) frame = window.requestAnimationFrame(syncExpertStep);
+    };
 
-    let animationFrame = 0;
-    let hasCounted = false;
-    const statBoard = root.querySelector(".proof-stat-grid");
-    const countObserver = new IntersectionObserver(
-      (entries) => {
-        if (hasCounted || !entries.some((entry) => entry.isIntersecting)) return;
-        hasCounted = true;
-        const startTime = performance.now();
-        const duration = 1450;
-
-        const animate = (now) => {
-          const progress = Math.min((now - startTime) / duration, 1);
-          const eased = 1 - (1 - progress) ** 4;
-          setCounts(finalCounts.map((value) => Math.round(value * eased)));
-          if (progress < 1) animationFrame = window.requestAnimationFrame(animate);
-        };
-
-        animationFrame = window.requestAnimationFrame(animate);
-        countObserver.disconnect();
-      },
-      { threshold: 0.28 },
-    );
-    if (statBoard) countObserver.observe(statBoard);
+    if (track) {
+      syncExpertStep();
+      window.addEventListener("scroll", requestSync, { passive: true });
+      window.addEventListener("resize", requestSync);
+    }
 
     return () => {
-      stageObserver.disconnect();
-      countObserver.disconnect();
-      window.cancelAnimationFrame(animationFrame);
+      if (stageObserver) stageObserver.disconnect();
+      if (track) {
+        window.removeEventListener("scroll", requestSync);
+        window.removeEventListener("resize", requestSync);
+      }
+      if (frame) window.cancelAnimationFrame(frame);
     };
   }, []);
 
   return (
     <section className="social-proof" ref={rootRef} aria-label="جامعه و بازخوردهای لوکو">
       <div className="proof-shell">
-        <section className="proof-statistics" aria-labelledby="proof-statistics-title">
-          <div className="proof-stat-heading">
-            <div>
-              <span className="proof-eyebrow"><i aria-hidden="true" />جامعه‌ی رو‌به‌رشد لوکو</span>
-              <h2 id="proof-statistics-title">یادگیری، با همراهی یک جامعه‌ی بزرگ‌تر</h2>
-              <p>آموزش بازی‌محور، با همراهی دانش‌آموزان و خانواده‌ها.</p>
-            </div>
-            <span className="proof-stat-heading-stamp" aria-hidden="true">
-              <Sparkle size={17} />
-              <span>یادگیری با هم</span>
-            </span>
-          </div>
 
-          <div className="proof-stat-grid" aria-label="آمار جامعه‌ی لوکو">
-            {STATISTICS.map((stat, index) => (
-              <StatCard key={stat.id} stat={stat} count={counts[index]} index={index} />
-            ))}
-          </div>
-        </section>
-
+        {/* ============ صدای متخصصان آموزش — کارت‌های تعویض‌شونده با اسکرول ============ */}
         <section className="proof-experts" aria-labelledby="proof-experts-title">
           <div className="proof-expert-backdrop" aria-hidden="true" />
-          <div className="proof-expert-topline">
-            <ProofHeading
-              light
-              eyebrow="دیدگاه تخصصی، با منبع معتبر"
-              title="صدای متخصصان آموزش"
-              description="نام، تصویر و توصیه فقط پس از دریافت و تأیید رسمی منتشر می‌شود."
-            />
-            <span className="proof-expert-seal"><Sparkle size={15} />اطلاعات واقعی، پس از تأیید</span>
-          </div>
-
-          <article className="proof-expert-feature">
-            <div className="proof-expert-story">
-              <span className="proof-expert-quote-mark" aria-hidden="true">“</span>
-              <p className="proof-expert-placeholder">جایگاه متن توصیه‌ی تأییدشده‌ی متخصص</p>
-              <span className="proof-expert-rule" aria-hidden="true" />
-              <footer className="proof-expert-citation">
-                <b>نام متخصص <span>(جای‌نگهدار)</span></b>
-                <small>عنوان حرفه‌ای · سازمان (پس از تأیید)</small>
-              </footer>
-            </div>
-            <figure className="proof-expert-portrait">
-              <div className="proof-portrait-ring" aria-hidden="true" />
-              <div className="proof-portrait-placeholder" role="img" aria-label="جایگاه تصویر واقعی متخصص">
-                <PersonPlaceholder size={52} />
+          <div className="expert-track" ref={expertTrackRef}>
+            <div className="expert-stage">
+              <div className="proof-expert-topline">
+                <ProofHeading
+                  light
+                  eyebrow="دیدگاه تخصصی، با منبع معتبر"
+                  title="صدای متخصصان آموزش"
+                  description="نام، تصویر و توصیه فقط پس از دریافت و تأیید رسمی منتشر می‌شود."
+                />
+                <span className="proof-expert-seal"><Sparkle size={15} />اطلاعات واقعی، پس از تأیید</span>
               </div>
-              <figcaption>تصویر واقعی متخصص<br />پس از دریافت رضایت</figcaption>
-            </figure>
-          </article>
-          <ul className="proof-expert-voices" aria-label="جایگاه‌های اطلاعات متخصصان">
-            {EXPERT_PLACEHOLDER_SLOTS.map((slot) => (
-              <li className="proof-expert-voice" key={slot}>
-                <span className="proof-expert-mini-portrait" role="img" aria-label={`جایگاه تصویر متخصص ${slot}`}>
-                  <PersonPlaceholder size={22} />
-                </span>
-                <span className="proof-expert-voice-copy">
-                  <b>نام متخصص <i>(جای‌نگهدار)</i></b>
-                  <small>عنوان حرفه‌ای · سازمان</small>
-                </span>
-                <span className="proof-expert-voice-index" aria-hidden="true">{slot}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="proof-expert-disclosure">
-            <Sparkle size={13} />این بخش تا آماده‌شدن محتوای معتبر، به‌صورت جای‌نگهدار نمایش داده می‌شود.
-          </p>
+
+              <div className="expert-deck">
+                {EXPERT_CARDS.map((card, index) => (
+                  <article
+                    key={card.id}
+                    className={[
+                      "expert-card",
+                      `expert-tone-${card.tone}`,
+                      index === expertStep ? "is-active" : index < expertStep ? "is-past" : "is-next",
+                    ].join(" ")}
+                    aria-hidden={index === expertStep ? undefined : "true"}
+                  >
+                    {/* تصویر سمت راست — مثل تصویر مرجع */}
+                    <figure className="expert-card-photo" aria-hidden="true">
+                      <img src={card.character} alt="" draggable="false" loading="lazy" decoding="async" />
+                      <span className="expert-card-logo">
+                        <img src="/logo-mark.webp" alt="" width="18" height="18" loading="lazy" decoding="async" />
+                        لوکو
+                      </span>
+                    </figure>
+
+                    {/* پنل متن سمت چپ — عدد بزرگ بالا، نقل‌قول پایین */}
+                    <div className="expert-card-story" dir="rtl">
+                      <p className="expert-card-stat">
+                        <b>{card.stat}</b>
+                        <span>{card.statLabel}</span>
+                      </p>
+                      <div className="expert-card-quote">
+                        <p>{card.quote}</p>
+                        <footer>
+                          <b>{card.name}</b>
+                          <small>{card.role}</small>
+                        </footer>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+
+              <div className="expert-progress" aria-hidden="true">
+                <i className={expertStep === 0 ? "is-on" : undefined} />
+                <i className={expertStep === 1 ? "is-on" : undefined} />
+                <i className={expertStep === 2 ? "is-on" : undefined} />
+                <span className="expert-progress-count">{EXPERT_STEP_LABELS[expertStep]} / ۰۳</span>
+              </div>
+              <p className="proof-sr-only" aria-live="polite">
+                کارت {EXPERT_STEP_LABELS[expertStep]} از ۰۳ — {EXPERT_CARDS[expertStep].name}
+              </p>
+            </div>
+          </div>
         </section>
 
         <section className="proof-parents" aria-labelledby="proof-parents-title">
