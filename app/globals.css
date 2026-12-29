@@ -1320,7 +1320,7 @@ body {
 .expert-coverflow {
   position: relative;
   z-index: 1;
-  width: min(100%, 1200px);
+  width: min(100%, 1280px);
   margin-inline: auto;
   outline: none;
 }

@@ -51,14 +51,14 @@ const EXPERT_STEP_LABELS = ["۰۱", "۰۲", "۰۳"];
 
 /* ابعاد مرجع کاروسل در دسکتاپ (پیکسل) */
 const COVERFLOW = {
-  maxWidth: 1200,
-  centerWidth: 680,
-  centerHeight: 380,
-  sideWidth: 210,
-  sideHeight: 350,
-  overlap: 56,
+  maxWidth: 1280,
+  centerWidth: 740,
+  centerHeight: 400,
+  sideWidth: 200,
+  sideHeight: 330,
+  overlap: 48,
   inset: 8,
-  tilt: 18,
+  tilt: 24,
   stackTilt: 34,
 };
 
@@ -77,7 +77,7 @@ function measureCoverflow(containerWidth, viewportHeight) {
 
   if (width >= 700) {
     const centerW = Math.round(Math.min(centerWidth, width - 2 * (sideWidth - overlap) - inner));
-    const centerH = Math.round(Math.min(centerHeight, Math.max(300, viewportHeight * 0.38)));
+    const centerH = Math.round(Math.min(centerHeight, Math.max(320, viewportHeight * 0.44)));
     const sideH = Math.round((centerH * sideHeight) / centerHeight);
     /* ستون تصویر حدوداً نصف کارت، اما هرگز پهن‌تر از ارتفاعش (تا تصویر بریده نشود) */
     const imageW = Math.min((centerW - inner) / 2, centerH - inner);
@@ -165,8 +165,8 @@ function ExpertCoverCard({ card, index, activeIndex, crossingIndex, metrics, ins
     : isNext
       ? -(centerW / 2 - overlap) - sideW
       : centerW / 2 - overlap;
-  /* کارت کناری از بالا با کارت مرکزی هم‌تراز است تا از بالا و کنار بزرگ‌تر دیده شود */
-  const y = -centerH / 2;
+  /* کارت‌های کناری وسط‌چین می‌ایستند تا زاویه‌ی بال‌مانندشان حفظ شود */
+  const y = isCenter ? -centerH / 2 : -sideH / 2;
   const width = isCenter ? centerW : sideW;
   const height = isCenter ? centerH : sideH;
   const tilt = metrics.mode === "stack" ? COVERFLOW.stackTilt : COVERFLOW.tilt;
