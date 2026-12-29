@@ -3,24 +3,27 @@
 /*
  * «داستان شناور والدین و دانش‌آموزان» — تجربه‌ی اسکرول‌محور سینمایی
  * ---------------------------------------------------------------
- * یک باند اسکرول (حدود ۳۰۰svh) با صحنه‌ی چسبان (۱۰۰svh). پیشرفت اسکرول، تک‌منبعِ
- * صحنه است و همه‌چیز را با هم جلو و عقب می‌برد:
- *   ۰ تا ۳۰٪  → دنیای کهربایی «از نگاه والدین»؛ کاراکتر به گوشی‌اش نگاه می‌کند و
- *              نظرات والدین در بی‌وزنی اطرافش شناورند.
- *   ۳۰ تا ۷۰٪ → انتقال سینمایی؛ کاراکتر سرش را بالا می‌آورد و لبخندش باز می‌شود
- *              (فریم‌های واقعی ویدیو) و دنیا از نارنجی به بنفش می‌گرید.
- *   ۷۰ تا ۱۰۰٪ → دنیای بنفش «از نگاه دانش‌آموزان»؛ کاراکتر در اوج شادی است و
- *              نظرات دانش‌آموزان شناور می‌شوند.
- * ویدیوی کاراکتر با کلید سبز به ۷۲ فریم WebP شفاف تبدیل شده و پیشرفت اسکرول
- * مستقیماً شماره‌ی فریم را تعیین می‌کند (بدون Autoplay و بدون Loop)؛ فریم‌ها با
- * Lerp نرم جابه‌جا می‌شوند و بین دو فریمِ متوالی ترکیب می‌شوند تا پرشی دیده نشود.
- * اسکرول مرورگر دست‌نخورده می‌ماند (بدون Scroll Hijacking) و با prefers-reduced-motion
- * حرکت‌های معلق خاموش و فریم‌ها بلافاصله تنظیم می‌شوند.
- * اگر پوشه‌ی public/character-frames در دسترس نباشد، تصویر ثابت کاراکتر
- * به‌عنوان جایگزین نمایش داده می‌شود.
+ * یک باند اسکرول ۳۰۰svh با صحنه‌ی چسبان ۱۰۰svh. پیشرفت اسکرول، تک‌منبعِ صحنه است:
+ *   ۰ تا ۲۵٪   → دنیای کهربایی «از نگاه والدین»؛ اولین فریم ویدیو و نظرات والدین.
+ *   ۲۵ تا ۷۵٪ → انتقال سینمایی؛ فریم‌های واقعی ویدیو با اسکرول جلو/عقب می‌روند،
+ *              دنیا از نارنجی به بنفش می‌گرید و نظرات دانش‌آموزان وارد مدار می‌شوند.
+ *   ۷۵ تا ۱۰۰٪ → دنیای بنفش «از نگاه دانش‌آموزان»؛ آخرین حالت کاراکتر.
+ *
+ * کاراکتر از فایل MP4 ارسالی (public/b_Create_a_premium_3D_.mp4) استخراج شده است:
+ * پرده‌ی سبز با Chroma Key + Despill حذف و هر ۱۴۴ فریم (۲۴fps × ۶s) به‌صورت
+ * WebP شفاف در public/character-frames/frame-XXXX.webp ذخیره شده است
+ * (اسکریپت بازتولید: scripts/process_character_video.py).
+ * هیچ تصویر ثابت جایگزینی در کار نیست؛ فریم‌ها روی Canvas کشیده می‌شوند و
+ * شماره‌ی فریم فقط از موقعیت اسکرول می‌آید (بدون Autoplay/Loop/GIF):
+ *   animationProgress = clamp((progress - 0.25) / 0.50, 0, 1)
+ *   frameIndex = round(animationProgress * (totalFrames - 1))
+ * فریم‌های نزدیک به موقعیت جاری به‌صورت پنجره‌ای بارگذاری/حفظ و بقیه آزاد
+ * می‌شوند؛ اگر فریم هدف هنوز آماده نباشد، آخرین فریم معتبر روی Canvas می‌ماند.
+ * اسکرول بالا انیمیشن و همه‌ی تغییرات محیط را دقیقاً معکوس می‌کند.
+ * با prefers-reduced-motion حرکت‌های معلق خاموش و فریم بدون لِرپ تنظیم می‌شود.
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import styles from "./ScrollTestimonials.module.css";
 
 /* ---------- داده‌های نظرات (همه جای‌نگهدار؛ بدون نام، متن یا امتیاز ساختگی) ---------- */
@@ -29,32 +32,32 @@ const PARENT_CARDS = [
   {
     id: "story-parent-1", number: "۰۱", name: "نام والد",
     meta: "جای‌نگهدار · در صورت رضایت", text: "جای متن تجربه‌ی واقعی والد درباره‌ی لوکو",
-    right: "2.5%", top: "10%", rot: -3, w: 252, dur: 7.5, dx: -10, dy: 14, rot2: 2,
+    right: "16.5%", top: "19%", rot: -3, w: 252, dur: 7.5, dx: -10, dy: 14, rot2: 2,
   },
   {
     id: "story-parent-2", number: "۰۲", name: "نام والد",
     meta: "جای‌نگهدار · در صورت رضایت", text: "جای متن تجربه‌ی واقعی والد درباره‌ی لوکو",
-    left: "3%", top: "16%", rot: 2.6, w: 244, dur: 8.5, dx: 12, dy: 12, rot2: -2,
+    left: "16.5%", top: "23%", rot: 2.6, w: 244, dur: 8.5, dx: 12, dy: 12, rot2: -2,
   },
   {
     id: "story-parent-3", number: "۰۳", name: "نام والد",
     meta: "جای‌نگهدار · در صورت رضایت", text: "جای متن تجربه‌ی واقعی والد درباره‌ی لوکو",
-    right: "1.8%", top: "48%", rot: 2.2, w: 232, dur: 7, dx: -12, dy: -12, rot2: 2.4,
+    right: "20%", bottom: "14.5%", rot: 2.2, w: 236, dur: 7, dx: -12, dy: -12, rot2: 2.4,
   },
   {
     id: "story-parent-4", number: "۰۴", name: "نام والد",
     meta: "جای‌نگهدار · در صورت رضایت", text: "جای متن تجربه‌ی واقعی والد درباره‌ی لوکو",
-    right: "9%", bottom: "6%", rot: -2.4, w: 240, dur: 9, dx: 10, dy: -14, rot2: -1.8,
+    left: "19%", bottom: "11%", rot: -2.4, w: 244, dur: 9, dx: 10, dy: -14, rot2: -1.8,
   },
   {
-    id: "story-parent-5", number: "۰۵", name: "نام والد",
+    id: "story-parent-5", number: "۰۵", name: "نام والد", deep: true,
     meta: "جای‌نگهدار · در صورت رضایت", text: "جای متن تجربه‌ی واقعی والد درباره‌ی لوکو",
-    left: "5%", bottom: "8%", rot: 3.2, w: 248, dur: 8, dx: 14, dy: -10, rot2: 2,
+    right: "5.5%", top: "9%", rot: 3.4, w: 192, dur: 10, dx: 8, dy: 10, rot2: -3,
   },
   {
     id: "story-parent-6", number: "۰۶", name: "نام والد", deep: true,
     meta: "جای‌نگهدار · در صورت رضایت", text: "جای متن تجربه‌ی واقعی والد درباره‌ی لوکو",
-    left: "21%", top: "5%", rot: -5, w: 196, dur: 10, dx: 8, dy: 10, rot2: 3,
+    left: "5%", bottom: "27%", rot: -4, w: 186, dur: 11, dx: -8, dy: -10, rot2: 3,
   },
 ];
 
@@ -63,75 +66,70 @@ const STUDENT_CARDS = [
     id: "story-student-1", number: "۰۱", name: "نام دانش‌آموز",
     meta: "اختیاری · پایه‌ی تحصیلی", text: "جای متن بازخورد کوتاه دانش‌آموز",
     character: "/characters/luko-learning-v2.png",
-    left: "2.2%", top: "10%", rot: 2.8, w: 246, dur: 7.2, dx: 12, dy: 14, rot2: -2,
+    left: "17%", top: "20%", rot: 2.8, w: 248, dur: 7.2, dx: 12, dy: 14, rot2: -2,
   },
   {
     id: "story-student-2", number: "۰۲", name: "نام دانش‌آموز",
     meta: "اختیاری · پایه‌ی تحصیلی", text: "جای متن بازخورد کوتاه دانش‌آموز",
     character: "/characters/luko-garden-v2.png",
-    right: "3%", top: "15%", rot: -3, w: 250, dur: 8.2, dx: -12, dy: 12, rot2: 2,
+    right: "17%", top: "24%", rot: -3, w: 252, dur: 8.2, dx: -12, dy: 12, rot2: 2,
   },
   {
     id: "story-student-3", number: "۰۳", name: "نام دانش‌آموز",
     meta: "اختیاری · پایه‌ی تحصیلی", text: "جای متن بازخورد کوتاه دانش‌آموز",
     character: "/characters/luko-profile-v2.png",
-    left: "1.8%", top: "47%", rot: -2.4, w: 234, dur: 7.6, dx: 12, dy: -12, rot2: 2.2,
+    left: "20%", bottom: "14%", rot: -2.4, w: 238, dur: 7.6, dx: 12, dy: -12, rot2: 2.2,
   },
   {
     id: "story-student-4", number: "۰۴", name: "نام دانش‌آموز",
     meta: "اختیاری · پایه‌ی تحصیلی", text: "جای متن بازخورد کوتاه دانش‌آموز",
     character: "/characters/luko-club-v2.png",
-    right: "5%", bottom: "7%", rot: 3, w: 246, dur: 8.8, dx: -14, dy: -10, rot2: -2,
+    right: "19%", bottom: "10.5%", rot: 3, w: 248, dur: 8.8, dx: -14, dy: -10, rot2: -2,
   },
   {
     id: "story-student-5", number: "۰۵", name: "نام دانش‌آموز", deep: true,
     meta: "اختیاری · پایه‌ی تحصیلی", text: "جای متن بازخورد کوتاه دانش‌آموز",
     character: "/characters/luko-health-v2.png",
-    right: "22%", top: "5%", rot: 4.5, w: 198, dur: 10.5, dx: -8, dy: 12, rot2: -3,
+    left: "5.5%", top: "8.5%", rot: 4.5, w: 194, dur: 10.5, dx: -8, dy: 12, rot2: -3,
+  },
+  {
+    id: "story-student-6", number: "۰۶", name: "نام دانش‌آموز", deep: true,
+    meta: "اختیاری · پایه‌ی تحصیلی", text: "جای متن بازخورد کوتاه دانش‌آموز",
+    character: "/characters/luko-learning-v2.png",
+    right: "5%", bottom: "28%", rot: -3.6, w: 186, dur: 11.5, dx: 9, dy: -11, rot2: 2.6,
   },
 ];
 
-/* ---------- فریم‌های کاراکتر (خروجی ویدیو: کلید سبز + برش + WebP شفاف) ---------- */
+/* ---------- فریم‌های کاراکتر: خروجی واقعی ویدیوی ارسالی ---------- */
 
-const FRAME_COUNT = 72;
-const FRAME_SRC = (i) => `/character-frames/story-${String(i + 1).padStart(2, "0")}.webp`;
-const FALLBACK_CHARACTER = "/characters/luko-club-v2.png";
+const FRAME_COUNT = 144; // ۲۴ فریم‌برثانیه × ۶ ثانیه
+const FRAME_W = 386;
+const FRAME_H = 640;
+const FRAME_SRC = (i) => `/character-frames/frame-${String(i + 1).padStart(4, "0")}.webp`;
+/* پنجره‌ی فریم‌های نگه‌داشته‌شده دور موقعیت جاری (حافظه‌ی موبایل) */
+const LIVE_WINDOW = 12;
+const KEEP_WINDOW = 26;
 
-/* نقشه‌ی پیشرفت اسکرول → بازه‌ی فریم‌ها، بر اساس زمان‌بندی واقعی ویدیو:
-   ۰ تا ۱.۱ ثانیه نگاه به گوشی · ۱.۱ تا ۳.۹ ثانیه بالا آمدن سر و لبخند · ۳.۹ تا ۶ ثانیه اوج شادی */
-const FRAME_BANDS = [
-  { at: 0, from: 0, to: 13 },
-  { at: 0.3, from: 13, to: 47 },
-  { at: 0.7, from: 47, to: FRAME_COUNT - 1 },
-];
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
 
+/* نگاشت رسمی اسکرول → فریم: ۰–۲۵٪ فریم اول، ۲۵–۷۵٪ حرکت کامل، ۷۵–۱۰۰٪ فریم آخر */
 function frameAt(progress) {
-  const last = FRAME_BANDS[FRAME_BANDS.length - 1];
-  if (progress >= last.at) {
-    return last.from + ((progress - last.at) / (1 - last.at)) * (last.to - last.from);
-  }
-  for (let i = FRAME_BANDS.length - 2; i >= 0; i--) {
-    const band = FRAME_BANDS[i];
-    if (progress >= band.at) {
-      const t = (progress - band.at) / (FRAME_BANDS[i + 1].at - band.at);
-      return band.from + t * (band.to - band.from);
-    }
-  }
-  return 0;
+  const t = clamp01((progress - 0.25) / 0.5);
+  return t * (FRAME_COUNT - 1);
 }
 
 function smoothstep(from, to, x) {
-  const t = Math.min(Math.max((x - from) / (to - from), 0), 1);
+  const t = clamp01((x - from) / (to - from));
   return t * t * (3 - 2 * t);
 }
 
-/* وزن‌های صحنه در هر لحظه از پیشرفت اسکرول (SceneTransition) */
+/* وزن‌های صحنه در هر لحظه از پیشرفت اسکرول (یک منبع مشترک برای همه‌چیز) */
 function sceneState(progress) {
   return {
     progress,
-    world: smoothstep(0.3, 0.72, progress),      // نارنجی → بنفش
-    headingWarm: 1 - smoothstep(0.24, 0.4, progress),
-    headingCool: smoothstep(0.56, 0.74, progress),
+    world: smoothstep(0.3, 0.72, progress), // نارنجی → بنفش
+    headingWarm: 1 - smoothstep(0.22, 0.38, progress),
+    headingCool: smoothstep(0.58, 0.74, progress),
     frame: frameAt(progress),
   };
 }
@@ -152,17 +150,19 @@ function starField(count, seed, color, maxRadius) {
   const random = mulberry32(seed);
   const dots = [];
   for (let i = 0; i < count; i++) {
-    const size = 0.8 + random() * 1.6;
+    const size = 0.8 + random() * 1.7;
     dots.push(
       `radial-gradient(circle at ${(random() * 100).toFixed(2)}% ${(random() * 100).toFixed(2)}%, ` +
-      `rgba(${color} / ${0.25 + random() * 0.6}) 0 ${size.toFixed(2)}px, transparent ${maxRadius}px)`,
+      `rgba(${color} / ${0.25 + random() * 0.65}) 0 ${size.toFixed(2)}px, transparent ${maxRadius}px)`,
     );
   }
   return dots.join(", ");
 }
 
-const WARM_STARS = starField(46, 1207, "255 238 214", 2.4);
-const COOL_STARS = starField(54, 9021, "224 217 255", 2.6);
+const WARM_STARS_FAR = starField(70, 5150, "255 238 214", 2.2);
+const WARM_STARS_NEAR = starField(34, 1207, "255 246 224", 3);
+const COOL_STARS_FAR = starField(72, 7711, "224 217 255", 2.2);
+const COOL_STARS_NEAR = starField(36, 9021, "238 230 255", 3);
 
 function particleField(count, seed, colors) {
   const random = mulberry32(seed);
@@ -190,54 +190,172 @@ function PersonGlyph() {
   return (
     <svg width="15" height="15" viewBox="0 0 32 32" fill="none" aria-hidden="true">
       <circle cx="16" cy="10" r="5.5" stroke="currentColor" strokeWidth="1.8" />
-      <path d="M5.5 27c.9-5.2 4.8-8 10.5-8s9.6 2.8 10.5 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M5.5 27c.9-5.2 4.8-8 10.5-8s9.6 2.8 10.5-8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
       <path d="M3.5 16a12.5 12.5 0 1 0 25 0 12.5 12.5 0 0 0-25 0Z" stroke="currentColor" strokeWidth="1.3" opacity=".36" />
     </svg>
   );
 }
 
-/* ---------- SpaceBackground: ستاره‌ها، سحابی‌ها، سیاره‌ها و مسیرهای مداری ---------- */
+/* ---------- SpacePlanet: سیاره‌ی SVG با حجم، باند، دهانه، حلقه و سمت تاریک ---------- */
 
-function Planet({ className, style }) {
-  return <span className={`${styles.planet} ${className}`} style={style} aria-hidden="true" />;
+function SpacePlanet({ uid, c1, c2, c3, ring, band, crater, className, style }) {
+  return (
+    <span className={`${styles.planetWrap} ${className || ""}`} style={style} aria-hidden="true">
+      <span className={styles.planetBob}>
+        <svg viewBox="0 0 200 200" role="presentation">
+          <defs>
+            <radialGradient id={`pg-${uid}`} cx="34%" cy="28%" r="78%">
+              <stop offset="0%" stopColor={c1} />
+              <stop offset="52%" stopColor={c2} />
+              <stop offset="100%" stopColor={c3} />
+            </radialGradient>
+            <linearGradient id={`pt-${uid}`} x1="0" y1="0" x2="1" y2="0.25">
+              <stop offset="50%" stopColor="#120826" stopOpacity="0" />
+              <stop offset="100%" stopColor="#120826" stopOpacity="0.52" />
+            </linearGradient>
+            <radialGradient id={`ph-${uid}`} cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.55" />
+              <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+            </radialGradient>
+            <clipPath id={`pc-${uid}`}><circle cx="100" cy="100" r="82" /></clipPath>
+          </defs>
+          {ring ? (
+            <g transform="rotate(-14 100 108)">
+              <ellipse cx="100" cy="108" rx="94" ry="24" fill="none" stroke={ring} strokeWidth="11" opacity="0.55" />
+              <ellipse cx="100" cy="108" rx="94" ry="24" fill="none" stroke="#ffffff" strokeWidth="3" opacity="0.35" />
+            </g>
+          ) : null}
+          <circle cx="100" cy="100" r="82" fill={`url(#pg-${uid})`} />
+          <g clipPath={`url(#pc-${uid})`}>
+            {band ? (
+              <>
+                <path d="M14 74 Q100 56 186 74 L186 94 Q100 78 14 94 Z" fill="#ffffff" opacity="0.16" />
+                <path d="M14 112 Q100 96 186 112 L186 130 Q100 116 14 130 Z" fill="#1b0f33" opacity="0.18" />
+                <path d="M14 146 Q100 132 186 146 L186 160 Q100 148 14 160 Z" fill="#ffffff" opacity="0.12" />
+              </>
+            ) : null}
+            {crater ? (
+              <>
+                <circle cx="70" cy="122" r="13" fill="#000000" opacity="0.16" />
+                <circle cx="70" cy="122" r="13" fill="none" stroke="#ffffff" strokeOpacity="0.22" strokeWidth="2" />
+                <circle cx="126" cy="88" r="8" fill="#000000" opacity="0.15" />
+                <circle cx="112" cy="142" r="6" fill="#000000" opacity="0.14" />
+              </>
+            ) : null}
+            <rect x="14" y="14" width="172" height="172" fill={`url(#pt-${uid})`} />
+            <ellipse cx="66" cy="60" rx="42" ry="26" fill={`url(#ph-${uid})`} />
+          </g>
+          {ring ? (
+            <g transform="rotate(-14 100 108)">
+              <path d="M6 108 A94 24 0 0 0 194 108" fill="none" stroke={ring} strokeWidth="11" opacity="0.85" />
+              <path d="M6 108 A94 24 0 0 0 194 108" fill="none" stroke="#ffffff" strokeWidth="3" opacity="0.45" />
+            </g>
+          ) : null}
+        </svg>
+      </span>
+    </span>
+  );
 }
+
+/* صخره‌ی شناور (سیارک) با گرادیان سنگی — مشترک هر دو دنیا */
+function Asteroid({ className, style, tone }) {
+  return (
+    <span className={`${styles.asteroidWrap} ${className || ""}`} style={style} aria-hidden="true">
+      <svg viewBox="0 0 120 90" role="presentation">
+        <defs>
+          <radialGradient id={`as-${tone}`} cx="35%" cy="28%" r="80%">
+            <stop offset="0%" stopColor="#b7a8cf" />
+            <stop offset="55%" stopColor="#6d5b8e" />
+            <stop offset="100%" stopColor="#33234f" />
+          </radialGradient>
+        </defs>
+        <path
+          d="M14 52 L30 20 L58 8 L92 16 L110 40 L104 70 L72 84 L34 78 Z"
+          fill={`url(#as-${tone})`}
+        />
+        <circle cx="48" cy="38" r="8" fill="#000" opacity="0.18" />
+        <circle cx="78" cy="58" r="6" fill="#000" opacity="0.16" />
+        <circle cx="62" cy="66" r="4" fill="#fff" opacity="0.14" />
+      </svg>
+    </span>
+  );
+}
+
+/* ---------- SpaceBackground: لایه‌های عمق فضایی ---------- */
 
 function SpaceBackground() {
   return (
     <div className={styles.space} aria-hidden="true">
+      {/* لایه‌ی دوردست: سحابی‌های حجمی + پرتوهای نور محیطی */}
       <div className={`${styles.layer} ${styles.parallaxFar}`}>
+        <span className={`${styles.beam} ${styles.beamWarm}`} />
+        <span className={`${styles.beam} ${styles.beamWarm2}`} />
+        <span className={`${styles.beam} ${styles.beamCool}`} />
+        <span className={`${styles.beam} ${styles.beamCool2}`} />
         <div className={`${styles.nebula} ${styles.nebulaWarmA}`} />
         <div className={`${styles.nebula} ${styles.nebulaWarmB}`} />
         <div className={`${styles.nebula} ${styles.nebulaWarmC}`} />
+        <div className={`${styles.nebula} ${styles.nebulaWarmD}`} />
         <div className={`${styles.nebula} ${styles.nebulaCoolA}`} />
         <div className={`${styles.nebula} ${styles.nebulaCoolB}`} />
         <div className={`${styles.nebula} ${styles.nebulaCoolC}`} />
+        <div className={`${styles.nebula} ${styles.nebulaCoolD}`} />
       </div>
+
+      {/* ستاره‌های دور و نزدیک */}
       <div className={`${styles.layer} ${styles.parallaxMid}`}>
         <span className={`${styles.starWorld} ${styles.warmOnly}`}>
-          <span className={styles.stars} style={{ backgroundImage: WARM_STARS }} />
+          <span className={styles.stars} style={{ backgroundImage: WARM_STARS_FAR }} />
         </span>
         <span className={`${styles.starWorld} ${styles.coolOnly}`}>
-          <span className={styles.stars} style={{ backgroundImage: COOL_STARS }} />
+          <span className={styles.stars} style={{ backgroundImage: COOL_STARS_FAR }} />
         </span>
+        <span className={`${styles.starWorld} ${styles.warmOnly}`}>
+          <span className={`${styles.stars} ${styles.starsNear}`} style={{ backgroundImage: WARM_STARS_NEAR }} />
+        </span>
+        <span className={`${styles.starWorld} ${styles.coolOnly}`}>
+          <span className={`${styles.stars} ${styles.starsNear}`} style={{ backgroundImage: COOL_STARS_NEAR }} />
+        </span>
+        <span className={`${styles.shootWrap} ${styles.warmOnly}`}><span className={styles.shootStar} /></span>
+        <span className={`${styles.shootWrap} ${styles.coolOnly} ${styles.shootWrap2}`}><span className={`${styles.shootStar} ${styles.shootStar2}`} /></span>
       </div>
+
+      {/* سیاره‌ها و سیارک‌ها: لایه‌ی نزدیک با پارالاکس بیشتر */}
       <div className={`${styles.layer} ${styles.parallaxNear}`}>
         <div className={styles.orbits}>
           <span className={`${styles.orbit} ${styles.orbitA}`} />
           <span className={`${styles.orbit} ${styles.orbitB}`} />
         </div>
-        <Planet className={`${styles.planetWarmA} ${styles.warmOnly}`} />
-        <Planet className={`${styles.planetWarmB} ${styles.warmOnly}`} />
-        <Planet className={`${styles.planetWarmC} ${styles.warmOnly}`} />
-        <Planet className={`${styles.planetCoolA} ${styles.coolOnly}`} />
-        <Planet className={`${styles.planetCoolB} ${styles.coolOnly}`} />
-        <Planet className={`${styles.planetCoolC} ${styles.coolOnly}`} />
+
+        <SpacePlanet uid="warmFar" c1="#ffe7bd" c2="#f2a65e" c3="#b85c38" ring="#ffd9a8" band
+          className={`${styles.planetWarmFar} ${styles.warmOnly}`} style={{ "--bd": "13s", "--bdel": "-4s" }} />
+        <SpacePlanet uid="warmNear" c1="#ffdcc4" c2="#fb9273" c3="#c2534b" crater
+          className={`${styles.planetWarmNear} ${styles.warmOnly}`} style={{ "--bd": "9s", "--bdel": "-1.5s" }} />
+        <SpacePlanet uid="warmMoon" c1="#fff0d8" c2="#f7c489" c3="#c9834e"
+          className={`${styles.planetWarmMoon} ${styles.warmOnly}`} style={{ "--bd": "10.5s", "--bdel": "-5s" }} />
+
+        <SpacePlanet uid="coolFar" c1="#f0e6ff" c2="#a98cf2" c3="#5d3fae" ring="#cdb4ff" band
+          className={`${styles.planetCoolFar} ${styles.coolOnly}`} style={{ "--bd": "14s", "--bdel": "-2s" }} />
+        <SpacePlanet uid="coolNear" c1="#d9ecff" c2="#8fb0f2" c3="#4f68b8" crater
+          className={`${styles.planetCoolNear} ${styles.coolOnly}`} style={{ "--bd": "9.5s", "--bdel": "-3.5s" }} />
+        <SpacePlanet uid="coolMoon" c1="#ffe3f2" c2="#c9a0e8" c3="#7c4fb4" ring="#e3c8ff"
+          className={`${styles.planetCoolMoon} ${styles.coolOnly}`} style={{ "--bd": "11s", "--bdel": "-6s" }} />
+
+        <Asteroid tone="a1" className={styles.asteroidFar} />
+        <Asteroid tone="a2" className={styles.asteroidNear} />
+      </div>
+
+      {/* غبار کیهانی پایین صحنه (بوکه‌ی لایه‌ی پیش‌زمینه) */}
+      <div className={`${styles.layer} ${styles.parallaxFront}`}>
+        <span className={`${styles.dustCloud} ${styles.dustWarm}`} />
+        <span className={`${styles.dustCloud} ${styles.dustCool}`} />
+        <span className={styles.bokeh} />
       </div>
     </div>
   );
 }
 
-/* ---------- SceneTransition: آسمان و هاله‌ی نور که بین دو دنیا میان‌پرده می‌شوند ---------- */
+/* ---------- SceneTransition: آسمان و هاله‌ی نور پشت کاراکتر ---------- */
 
 function SceneTransition() {
   return (
@@ -246,11 +364,13 @@ function SceneTransition() {
       <div className={styles.skyCool} />
       <div className={`${styles.glow} ${styles.glowWarm}`} />
       <div className={`${styles.glow} ${styles.glowCool}`} />
+      <div className={`${styles.floorGlow} ${styles.warmOnly}`} />
+      <div className={`${styles.floorGlow} ${styles.coolOnly}`} />
     </div>
   );
 }
 
-/* ---------- SpaceParticles: ذرات معلق نورانی (نارنجی/کهربایی و بنفش/آبی) ---------- */
+/* ---------- SpaceParticles: ذرات معلق نورانی ---------- */
 
 function SpaceParticles() {
   return (
@@ -281,40 +401,24 @@ function SpaceParticles() {
   );
 }
 
-/* ---------- CharacterScrollAnimation: اسکراب فریم‌های ویدیو با اسکرول ---------- */
+/* ---------- CharacterScrollCanvas: اسکراب فریم‌های ویدیو روی Canvas ---------- */
 
-function CharacterScrollAnimation({ framesRef, fallback, onFirstFrameError }) {
-  const list = useMemo(
-    () => Array.from({ length: FRAME_COUNT }, (_, i) => FRAME_SRC(i)),
-    [],
-  );
+function CharacterScrollCanvas({ canvasRef }) {
   return (
-    <div className={styles.character} aria-hidden="true">
+    <div className={styles.character}>
       <div className={styles.charFloat}>
-        {fallback ? (
-          <img className={styles.charFallback} src={FALLBACK_CHARACTER} alt="" draggable={false} decoding="async" />
-        ) : (
-          <div className={styles.frames} ref={framesRef}>
-            {list.map((src, i) => (
-              <img
-                key={src}
-                src={src}
-                alt=""
-                draggable={false}
-                decoding="async"
-                loading={i < 10 ? "eager" : "lazy"}
-                onError={i === 0 ? onFirstFrameError : undefined}
-                className={styles.frame}
-              />
-            ))}
-          </div>
-        )}
+        <div className={styles.frames}>
+          <canvas ref={canvasRef} className={styles.canvas} width={FRAME_W} height={FRAME_H} aria-hidden="true" />
+          <noscript>
+            <img className={styles.frameStatic} src={FRAME_SRC(0)} alt="" draggable="false" />
+          </noscript>
+        </div>
       </div>
     </div>
   );
 }
 
-/* ---------- FloatingTestimonials: نظرات شناور در بی‌وزنی ---------- */
+/* ---------- FloatingTestimonials: نظرات شناور در مدار کاراکتر ---------- */
 
 function FloatingTestimonialCard({ card, kind, registry }) {
   const positionStyle = {
@@ -336,12 +440,7 @@ function FloatingTestimonialCard({ card, kind, registry }) {
       style={positionStyle}
       ref={(el) => {
         if (el) {
-          registry.current.set(card.id, {
-            el,
-            kind,
-            stag: card.stag ?? 0,
-            last: -1,
-          });
+          registry.current.set(card.id, { el, kind, stag: card.stag ?? 0, last: -1 });
         } else {
           registry.current.delete(card.id);
         }
@@ -382,93 +481,117 @@ function FloatingTestimonials({ cards, kind, registry, layer }) {
   );
 }
 
-/* ---------- ScrollTestimonialsScene: پیشرفت اسکرول مشترک + حلقه‌ی رندر ---------- */
+/* ---------- صحنه‌ی اصلی: پیشرفت مشترک اسکرول + حلقه‌ی Canvas ---------- */
 
 function ScrollTestimonialsScene() {
   const trackRef = useRef(null);
   const stageRef = useRef(null);
-  const framesRef = useRef(null);
+  const canvasRef = useRef(null);
   const cardRegistry = useRef(new Map());
-  const charState = useRef({ current: 0, a: -1, b: -1 });
-  const fallbackRef = useRef(false);
-  const [fallback, setFallback] = useState(false);
 
   useEffect(() => {
     const track = trackRef.current;
     const stage = stageRef.current;
-    if (!track || !stage) return undefined;
+    const canvas = canvasRef.current;
+    if (!track || !stage || !canvas) return undefined;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return undefined;
+
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(FRAME_W * dpr);
+    canvas.height = Math.round(FRAME_H * dpr);
+
     let raf = 0;
     const progress = { value: 0, started: false };
-    const frame = { current: 0 };
+    const anim = { current: 0, started: false };
+    let lastDrawn = -1;
+    let lastDesired = -1;
 
-    /* اگر فریم‌ها در دسترس نبودند (مثلاً پوشه‌ی character-frames خالی است)، تصویر ثابت کاراکتر نمایش داده می‌شود */
-    const checkFallback = () => {
-      if (fallbackRef.current) return;
-      const frames = framesRef.current;
-      const first = frames && frames.children[0];
-      if (first && first.complete && first.naturalWidth === 0) {
-        fallbackRef.current = true;
-        setFallback(true);
+    /* ----- مدیریت پنجره‌ای فریم‌ها: لود نزدیک‌ها، نگه‌داشتن لنگرها، آزادسازی دورها ----- */
+    const images = new Array(FRAME_COUNT).fill(null);
+    const requested = new Set();
+
+    const schedule = () => { if (!raf) raf = requestAnimationFrame(tick); };
+
+    function loadFrame(i) {
+      if (i < 0 || i >= FRAME_COUNT || images[i] || requested.has(i)) return;
+      requested.add(i);
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = () => {
+        requested.delete(i);
+        images[i] = img;
+        schedule();
+      };
+      img.onerror = () => requested.delete(i);
+      img.src = FRAME_SRC(i);
+    }
+
+    function ensureWindow(center) {
+      loadFrame(center);
+      for (let d = 1; d <= LIVE_WINDOW; d++) {
+        loadFrame(center - d);
+        loadFrame(center + d);
+      }
+      for (let i = 0; i < FRAME_COUNT; i++) {
+        if (images[i] && Math.abs(i - center) > KEEP_WINDOW) {
+          const old = images[i];
+          images[i] = null;
+          old.src = "";
+        }
+      }
+    }
+
+    const isReady = (i) => {
+      const img = i >= 0 && i < FRAME_COUNT ? images[i] : null;
+      return !!(img && img.complete && img.naturalWidth > 0);
+    };
+
+    function drawFrame(i) {
+      if (i === lastDrawn || !isReady(i)) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(images[i], 0, 0, canvas.width, canvas.height);
+      lastDrawn = i;
+    }
+
+    function drawNearest(center) {
+      if (isReady(center)) {
+        drawFrame(center);
         return;
       }
-    };
-
-    const renderCharacter = (value) => {
-      const frames = framesRef.current;
-      if (!frames || frames.children.length !== FRAME_COUNT) return;
-      const clamped = Math.max(0, Math.min(FRAME_COUNT - 1, value));
-      const a = Math.min(FRAME_COUNT - 1, Math.floor(clamped));
-      const b = Math.min(FRAME_COUNT - 1, a + 1);
-      const frac = clamped - a;
-      /* فقط فریم‌های بارگذاری‌شده استفاده می‌شوند؛ در غیر این صورت نزدیک‌ترین فریم آماده */
-      const isReady = (index) => {
-        const img = frames.children[index];
-        return img && img.complete && img.naturalWidth > 0;
-      };
-      let ia = a;
-      let ib = b;
-      let fa = frac;
-      if (!isReady(ia)) {
-        let nearest = -1;
-        for (let d = 1; d < FRAME_COUNT && nearest < 0; d++) {
-          if (a - d >= 0 && isReady(a - d)) nearest = a - d;
-          else if (b + d - 1 < FRAME_COUNT && isReady(b + d - 1)) nearest = b + d - 1;
-        }
-        if (nearest < 0) return;
-        ia = nearest;
-        ib = nearest;
-        fa = 1;
+      for (let d = 1; d < FRAME_COUNT; d++) {
+        if (isReady(center - d)) { drawFrame(center - d); return; }
+        if (isReady(center + d)) { drawFrame(center + d); return; }
       }
-      if (ia === charState.current.a && ib === charState.current.b && Math.abs(fa - charState.current.fa) < 0.01) return;
-      if (charState.current.a < 0) {
-        /* اولین رندر: پیش‌فرض CSS (روشن‌بودن فریم اول) خاموش می‌شود تا در پرش مستقیم
-           به میانه‌ی صحنه، شبحِ فریم اول پشت فریم جاری دیده نشود */
-        frames.setAttribute("data-live", "1");
-      }
-      const setOpacity = (index, opacity) => {
-        const img = frames.children[index];
-        if (img) img.style.opacity = opacity === 1 ? "1" : opacity.toFixed(3);
-      };
-      if (charState.current.a >= 0 && charState.current.a !== ia && charState.current.a !== ib) setOpacity(charState.current.a, 0);
-      if (charState.current.b >= 0 && charState.current.b !== ia && charState.current.b !== ib) setOpacity(charState.current.b, 0);
-      setOpacity(ia, 1 - fa);
-      setOpacity(ib, ib === ia ? 1 : fa);
-      charState.current = { a: ia, b: ib, fa };
-    };
+      /* هیچ فریمی آماده نیست: آخرین فریم معتبر روی Canvas دست‌نخورده می‌ماند */
+    }
 
-    const tick = () => {
+    /* لنگرها هنگام اولین نزدیک‌شدن سکشن به دید لود می‌شوند تا پرش سریع
+       به هر نقطه‌ای فریم نزدیک داشته باشد (بدون دانلود بی‌دلیل در بالای صفحه) */
+    let anchorsLoaded = false;
+    function loadAnchors() {
+      if (anchorsLoaded) return;
+      anchorsLoaded = true;
+      for (let i = 0; i < FRAME_COUNT; i += 16) loadFrame(i);
+      loadFrame(FRAME_COUNT - 1);
+      loadFrame(0);
+      loadFrame(1);
+    }
+
+    function tick() {
       raf = 0;
       const rect = track.getBoundingClientRect();
       const near = rect.bottom > -window.innerHeight && rect.top < window.innerHeight * 2;
       if (!near) return; /* خارج از دید؛ حلقه تا اسکرول بعدی متوقف می‌ماند */
       const runway = rect.height - window.innerHeight;
-      const target = runway > 0 ? Math.min(Math.max(-rect.top / runway, 0), 1) : 0;
+      const target = runway > 0 ? clamp01(-rect.top / runway) : 0;
       if (!progress.started) {
         progress.value = target;
         progress.started = true;
       } else {
-        progress.value += (target - progress.value) * (reduced ? 1 : 0.16);
+        /* تعقیب نرم ولی سریع: انیمیشن هرگز از اسکرول عقب نمی‌ماند */
+        progress.value += (target - progress.value) * (reduced ? 1 : 0.32);
       }
       const settled = Math.abs(target - progress.value) < 0.0004;
       const scene = sceneState(progress.value);
@@ -476,51 +599,57 @@ function ScrollTestimonialsScene() {
       stage.style.setProperty("--w", scene.world.toFixed(4));
       stage.style.setProperty("--h1", scene.headingWarm.toFixed(3));
       stage.style.setProperty("--h2", scene.headingCool.toFixed(3));
+
       for (const entry of cardRegistry.current.values()) {
         const opacity = entry.kind === "parents"
-          ? 1 - smoothstep(0.22 + entry.stag, 0.4 + entry.stag, scene.progress)
-          : smoothstep(0.46 + entry.stag, 0.62 + entry.stag, scene.progress);
+          ? 1 - smoothstep(0.24 + entry.stag, 0.44 + entry.stag, scene.progress)
+          : smoothstep(0.48 + entry.stag, 0.66 + entry.stag, scene.progress);
         if (Math.abs(opacity - entry.last) > 0.003) {
           entry.el.style.setProperty("--o", opacity.toFixed(3));
           entry.last = opacity;
         }
       }
-      frame.current += (scene.frame - frame.current) * (reduced ? 1 : 0.24);
-      renderCharacter(frame.current);
-      checkFallback();
-      const frameSettled = Math.abs(scene.frame - frame.current) < 0.02;
-      if (!settled || !frameSettled) raf = requestAnimationFrame(tick);
-    };
 
-    /* گرم‌کردن تدریجی فریم‌ها (decode) تا اسکراب بدون مکصدگی انجام شود */
-    let prewarmTimer = 0;
-    const prewarm = (index) => {
-      const img = framesRef.current && framesRef.current.children[index];
-      if (img && typeof img.decode === "function") img.decode().catch(() => {});
-      if (index + 1 < FRAME_COUNT) prewarmTimer = window.setTimeout(() => prewarm(index + 1), 70);
-    };
-    prewarmTimer = window.setTimeout(() => prewarm(1), 900);
-
-    /* مهلت ۴ ثانیه‌ای: اگر تا این موقع هیچ فریمی آماده نشده بود، به تصویر ثابت برگرد */
-    const graceTimer = window.setTimeout(() => {
-      const frames = framesRef.current;
-      const anyReady = frames && Array.prototype.some.call(frames.children, (img) => img.complete && img.naturalWidth > 0);
-      if (!anyReady) {
-        fallbackRef.current = true;
-        setFallback(true);
+      if (!anim.started) {
+        anim.current = scene.frame;
+        anim.started = true;
+      } else {
+        anim.current += (scene.frame - anim.current) * (reduced ? 1 : 0.42);
       }
-    }, 4000);
+      const frameIdx = Math.round(Math.min(FRAME_COUNT - 1, Math.max(0, anim.current)));
+      if (frameIdx !== lastDesired) {
+        lastDesired = frameIdx;
+        ensureWindow(frameIdx);
+      }
+      drawNearest(frameIdx);
 
-    const schedule = () => { if (!raf) raf = requestAnimationFrame(tick); };
+      const frameSettled = Math.abs(scene.frame - anim.current) < 0.03;
+      /* فریم در حال لود: حلقه متوقف می‌شود و onload دوباره tick را بیدار می‌کند */
+      if (!settled || !frameSettled) raf = requestAnimationFrame(tick);
+    }
+
+    const onResize = () => {
+      const ndpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.round(FRAME_W * ndpr);
+      const h = Math.round(FRAME_H * ndpr);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+        lastDrawn = -1;
+      }
+      schedule();
+    };
+
     schedule();
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    window.addEventListener("resize", onResize);
     return () => {
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      window.clearTimeout(prewarmTimer);
-      window.clearTimeout(graceTimer);
+      window.removeEventListener("resize", onResize);
       if (raf) cancelAnimationFrame(raf);
+      for (let i = 0; i < FRAME_COUNT; i++) {
+        if (images[i]) images[i].src = "";
+      }
     };
   }, []);
 
@@ -535,11 +664,7 @@ function ScrollTestimonialsScene() {
           <FloatingTestimonials cards={PARENT_CARDS} kind="parents" registry={cardRegistry} layer="deep" />
           <FloatingTestimonials cards={STUDENT_CARDS} kind="students" registry={cardRegistry} layer="deep" />
 
-          <CharacterScrollAnimation
-            framesRef={framesRef}
-            fallback={fallback}
-            onFirstFrameError={() => setFallback(true)}
-          />
+          <CharacterScrollCanvas canvasRef={canvasRef} />
 
           <FloatingTestimonials cards={PARENT_CARDS} kind="parents" registry={cardRegistry} layer="main" />
           <FloatingTestimonials cards={STUDENT_CARDS} kind="students" registry={cardRegistry} layer="main" />
@@ -558,6 +683,15 @@ function ScrollTestimonialsScene() {
               <h2>از نگاه دانش‌آموزان</h2>
               <p>وقتی یادگیری به یک ماجراجویی تبدیل می‌شود</p>
             </div>
+          </div>
+
+          {/* راهنمای شروع اسکرول + نوار پیشرفت مینیمال سفر */}
+          <div className={styles.scrollHint} aria-hidden="true">
+            <span>برای سفر در فضا اسکرول کنید</span>
+            <i />
+          </div>
+          <div className={styles.progressRail} aria-hidden="true">
+            <span className={styles.progressFill} />
           </div>
         </div>
       </div>

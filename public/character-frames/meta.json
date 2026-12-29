@@ -1,0 +1,22 @@
+{
+  "source": "public/b_Create_a_premium_3D_.mp4",
+  "frames": 144,
+  "fps": 24,
+  "crop": [
+    414,
+    22,
+    829,
+    711
+  ],
+  "output_size": [
+    386,
+    640
+  ],
+  "key_rgb": [
+    13.0,
+    190.0,
+    28.0
+  ],
+  "total_bytes": 4346748,
+  "dir": "public/character-frames"
+}
