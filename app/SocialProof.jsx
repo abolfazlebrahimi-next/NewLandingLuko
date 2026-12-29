@@ -63,6 +63,23 @@ const COVERFLOW = {
 };
 
 const SPRING = { type: "spring", stiffness: 230, damping: 28, mass: 0.9 };
+
+/* حرکت نرم تغییر دستی کارت (کلیک/درگ/نقطه/کلید): توییین با easeInOutCubic */
+const easeInOutCubic = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+
+/*
+ * نگاشت پیشرفت خام (۰..۱) به پیشرفت نمایشی با مکث روی هر کارت:
+ * در هر گام، حدود ۲۲٪ اول و آخرِ بازه کارت ثابت و خوانا می‌ماند و گذار فقط در میانه رخ می‌دهد.
+ * اسکرول سریع دیگر از روی کارت‌ها رد نمی‌شود و جای هر کارت فهمیده می‌شود.
+ */
+function holdRemap(p) {
+  const x = Math.min(1, Math.max(0, p)) * 2;
+  const seg = Math.min(1, Math.floor(x));
+  const f = x - seg;
+  const t = Math.min(1, Math.max(0, (f - 0.22) / 0.56));
+  const e = t * t * t * (t * (t * 6 - 15) + 10);
+  return (seg + e) / 2;
+}
 const INSTANT = { duration: 0 };
 
 /*
@@ -98,7 +115,8 @@ function measureCoverflow(containerWidth, viewportHeight) {
   }
 
   const wide = width >= 520;
-  const compact = viewportHeight < 720;
+  /* compact فقط از روی عرض کانتینر: ارتفاع لحظه‌ای مرورگر موبایل هنگام اسکرول عوض می‌شود و نباید سایز کارت‌ها را تغییر دهد */
+  const compact = width < 400;
   /* موبایل: دسته‌کارت عمودی مثل نمونه — همه کارت‌ها هم‌اندازه، پشت‌ها پلکانی راست و پایین */
   const centerW = Math.round(Math.min(300, Math.max(220, width - 124)));
   const imageH = Math.round((centerW - inner) * (wide ? 0.62 : compact ? 0.55 : 0.66));
@@ -200,8 +218,8 @@ function ExpertCoverCard({ card, index, activeIndex, crossingIndex, metrics, ins
     : isCenter
       ? -centerH / 2
       : -sideH / 2;
-  const width = (isCenter ? centerW : sideW) * (isStack ? deckScale : 1);
-  const height = (isCenter ? centerH : sideH) * (isStack ? deckScale : 1);
+  const width = (isStack || isCenter ? centerW : sideW) * (isStack ? deckScale : 1);
+  const height = (isStack || isCenter ? centerH : sideH) * (isStack ? deckScale : 1);
   const tilt = isStack ? 0 : COVERFLOW.tilt;
   const rotateY = isCenter ? 0 : isNext ? -tilt : tilt;
   /* کارتی که از یک سمت به سمت دیگر رد می‌شود، از پشت کارت‌های دیگر می‌گذرد */
@@ -306,7 +324,18 @@ function ExpertCoverflow({ trackRef }) {
   const metricsRef = useRef(DEFAULT_METRICS);
   const previousIndexRef = useRef(0);
   const ignoreTapRef = useRef(false);
+  /* سیستم حرکت نرم: هدف اسکرول، مقدار نمایشی نرم‌شده و توییین تغییر دستی */
+  const targetRef = useRef(0);
+  const displayRef = useRef(0);
+  const tweenRef = useRef(null);
+  const rafRef = useRef(0);
+  const lastTickRef = useRef(0);
+  const inViewRef = useRef(false);
+  const scheduleRef = useRef(null);
+  const lastSizeRef = useRef(null);
   const reduceMotion = useReducedMotion();
+  const reduceMotionRef = useRef(reduceMotion);
+  reduceMotionRef.current = reduceMotion;
 
   /* هندسه بر اساس عرض واقعی کانتینر؛ تغییر اندازه بدون انیمیشن اعمال می‌شود */
   useIsomorphicLayoutEffect(() => {
@@ -314,7 +343,14 @@ function ExpertCoverflow({ trackRef }) {
     if (!wrap) return undefined;
 
     const update = () => {
-      const next = measureCoverflow(wrap.clientWidth, window.innerHeight);
+      const w = wrap.clientWidth;
+      const h = window.innerHeight;
+      const last = lastSizeRef.current;
+      const orientationChanged = last ? (last.w > last.h) !== (w > h) : true;
+      /* تغییر ارتفاع لحظه‌ای مرورگر موبایل (مخفی‌شدن نوار آدرس) نباید سنجه‌ها و سایز کارت‌ها را عوض کند */
+      if (last && Math.abs(w - last.w) < 2 && !orientationChanged) return;
+      lastSizeRef.current = { w, h };
+      const next = measureCoverflow(w, h);
       /* فقط وقتی هندسه واقعاً عوض شده حالت «بدون انیمیشن» فعال می‌شود */
       if (sameMetrics(metricsRef.current, next)) return;
       metricsRef.current = next;
@@ -351,53 +387,150 @@ function ExpertCoverflow({ trackRef }) {
     return () => window.clearTimeout(timer);
   }, [activeIndex]);
 
-  /* اسکرول صفحه در باندِ بخش، منبعِ حقیقتِ activeIndex است (رو به پایین: بعدی، رو به بالا: قبلی) */
+  /*
+   * سیستم حرکت نرم اسکرول:
+   * - هدف خام از موقعیت اسکرول می‌آید (targetRef)؛ مقدار نمایشی (displayRef) با لرپ نرم به سمتش حرکت می‌کند.
+   * - خروجی نمایشی از holdRemap رد می‌شود تا روی هر کارت مکث خوانا باشد و اسکرول سریع از کارت‌ها رد نشود.
+   * - تغییر دستی (کلیک/درگ/نقطه/کلید) یک توییین انیمیشن‌دار روی همین مقدار نمایشی است؛
+   *   هم‌زمان اسکرول صفحه هم قدم‌به‌قدم به جای هدف می‌رسد تا بعد از توییین همان‌جا بماند.
+   * - ورودی کاربر (ویل/لمس اسکرول) توییین را لغو و کنترل را به دست کاربر برمی‌گرداند.
+   */
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return undefined;
-    let frame = 0;
-    const sync = () => {
-      frame = 0;
+
+    const clamp01 = (v) => Math.min(1, Math.max(0, v));
+
+    const scrollYForProgress = (progress) => {
+      const rect = track.getBoundingClientRect();
+      const runway = rect.height - window.innerHeight;
+      if (runway <= 0) return null;
+      return rect.top + window.scrollY + progress * runway;
+    };
+
+    const syncFromScroll = () => {
       const rect = track.getBoundingClientRect();
       const runway = rect.height - window.innerHeight;
       if (runway <= 0) return;
-      const progress = Math.min(Math.max(-rect.top / runway, 0), 1);
-      const next = Math.min(EXPERT_CARDS.length - 1, Math.floor(progress * EXPERT_CARDS.length));
-      setActiveIndex((current) => (current === next ? current : next));
-      setScrollProgress((current) => (Math.abs(current - progress) > 0.001 ? progress : current));
+      const raw = clamp01(-rect.top / runway);
+      if (tweenRef.current) {
+        const tw = tweenRef.current;
+        const k = Math.min(1, (performance.now() - tw.t0) / tw.dur);
+        const expected = tw.from + (tw.to - tw.from) * easeInOutCubic(k);
+        /* اسکرول واقعی از مسیر توییین منحرف شده = کاربر دخالت کرده؛ توییین لغو شود */
+        if (Math.abs(raw - expected) > 0.03) tweenRef.current = null;
+      }
+      targetRef.current = raw;
     };
-    const requestSync = () => {
-      if (!frame) frame = window.requestAnimationFrame(sync);
+
+    function tick(now) {
+      rafRef.current = 0;
+      const dt = Math.min(50, Math.max(1, now - lastTickRef.current));
+      lastTickRef.current = now;
+
+      let target = targetRef.current;
+      if (tweenRef.current) {
+        const tw = tweenRef.current;
+        const k = Math.min(1, (now - tw.t0) / tw.dur);
+        target = tw.from + (tw.to - tw.from) * easeInOutCubic(k);
+        const y = scrollYForProgress(target);
+        if (y !== null && Math.abs(window.scrollY - y) > 1) {
+          window.scrollTo({ top: y, behavior: "instant" });
+        }
+        if (k >= 1) {
+          tweenRef.current = null;
+          targetRef.current = tw.to;
+          target = tw.to;
+        }
+      }
+
+      const reduce = reduceMotionRef.current;
+      const factor = metricsRef.current.mode === "stack" ? 0.16 : 0.22;
+      const alpha = 1 - Math.pow(1 - factor, dt / 16.7);
+      const previous = displayRef.current;
+      const nextValue = reduce ? target : previous + (target - previous) * alpha;
+      const settled = Math.abs(nextValue - previous) <= 0.0004 && !tweenRef.current;
+
+      if (!settled) {
+        displayRef.current = nextValue;
+        const held = holdRemap(nextValue);
+        setScrollProgress((current) => (Math.abs(current - held) > 0.0004 ? held : current));
+        const nextIndex = Math.min(2, Math.max(0, Math.round(held * 2)));
+        setActiveIndex((current) => (current === nextIndex ? current : nextIndex));
+      }
+
+      if (!settled || inViewRef.current) schedule();
+    }
+
+    const schedule = () => {
+      if (!rafRef.current) rafRef.current = window.requestAnimationFrame(tick);
     };
-    sync();
-    window.addEventListener("scroll", requestSync, { passive: true });
-    window.addEventListener("resize", requestSync);
+    scheduleRef.current = schedule;
+
+    const cancelTween = () => { tweenRef.current = null; };
+    const onScrollOrResize = () => {
+      syncFromScroll();
+      schedule();
+    };
+
+    syncFromScroll();
+    displayRef.current = targetRef.current;
+    lastTickRef.current = performance.now();
+    schedule();
+
+    let observer;
+    if ("IntersectionObserver" in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          inViewRef.current = entries[0].isIntersecting;
+          if (inViewRef.current) schedule();
+        },
+        { threshold: 0 }
+      );
+      observer.observe(track);
+    } else {
+      inViewRef.current = true;
+    }
+
+    window.addEventListener("scroll", onScrollOrResize, { passive: true });
+    window.addEventListener("resize", onScrollOrResize);
+    window.addEventListener("wheel", cancelTween, { passive: true });
+    window.addEventListener("touchmove", cancelTween, { passive: true });
     return () => {
-      window.removeEventListener("scroll", requestSync);
-      window.removeEventListener("resize", requestSync);
-      if (frame) window.cancelAnimationFrame(frame);
+      if (observer) observer.disconnect();
+      window.removeEventListener("scroll", onScrollOrResize);
+      window.removeEventListener("resize", onScrollOrResize);
+      window.removeEventListener("wheel", cancelTween);
+      window.removeEventListener("touchmove", cancelTween);
+      if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+      scheduleRef.current = null;
     };
   }, [trackRef]);
 
-  /* رفتن به یک کارت: صفحه به میانه‌ی باندِ همان کارت می‌رود تا اسکرول و activeIndex همیشه یکی باشند */
+  /* رفتن انیمیشن‌دار به یک کارت: توییین نرم روی پیشرفت نمایشی (کلیک کارت کناری، نقطه‌ها، درگ و کلیدها) */
   const goTo = (index) => {
-    const target = Math.min(Math.max(index, 0), EXPERT_CARDS.length - 1);
-    const track = trackRef.current;
-    if (!track) {
-      setActiveIndex(target);
+    const target = Math.min(Math.max(index, 0), EXPERT_CARDS.length - 1) / (EXPERT_CARDS.length - 1);
+    const from = displayRef.current;
+    if (reduceMotion || Math.abs(target - from) < 0.001) {
+      tweenRef.current = null;
+      targetRef.current = target;
+      displayRef.current = target;
+      setScrollProgress(holdRemap(target));
+      setActiveIndex(Math.round(target * (EXPERT_CARDS.length - 1)));
+      const track = trackRef.current;
+      if (track) {
+        const rect = track.getBoundingClientRect();
+        const runway = rect.height - window.innerHeight;
+        if (runway > 0) {
+          window.scrollTo({ top: rect.top + window.scrollY + target * runway, behavior: "instant" });
+        }
+      }
       return;
     }
-    const rect = track.getBoundingClientRect();
-    const runway = rect.height - window.innerHeight;
-    const top = rect.top + window.scrollY + ((target + 0.5) / EXPERT_CARDS.length) * runway;
-    const stuck = rect.top <= 0 && rect.bottom >= window.innerHeight;
-    if (stuck) {
-      /* بخش چسبان است و جابه‌جاییِ صفحه دیده نمی‌شود؛ کارت بلافاصله عوض می‌شود */
-      window.scrollTo({ top, behavior: "instant" });
-      setActiveIndex(target);
-      return;
-    }
-    window.scrollTo({ top, behavior: reduceMotion ? "instant" : "smooth" });
+    const steps = Math.max(1, Math.abs(target - from) * (EXPERT_CARDS.length - 1));
+    tweenRef.current = { from, to: target, t0: performance.now(), dur: 620 * steps };
+    if (scheduleRef.current) scheduleRef.current();
   };
 
   const handleKeyDown = (event) => {

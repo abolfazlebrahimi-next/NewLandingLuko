@@ -1298,7 +1298,7 @@ body {
    این بخش فقط ظاهر، لایه‌بندی و کانتینر شفاف را تعریف می‌کند. */
 /* باند اسکرول: یک صفحه + دو گام (هر گام = یک تعویض کارت با اسکرول) */
 .expert-track {
-  --expert-step: 55svh;
+  --expert-step: 80svh;
   position: relative;
   height: calc(100svh + var(--expert-step) * 2);
 }
@@ -1548,7 +1548,7 @@ body {
   .proof-eyebrow { margin-bottom: 8px; font-size: 11px; }
   .proof-heading h2 { max-width: 16ch; font-size: clamp(29px, 7.8vw, 38px); }
   .proof-heading > p { margin-top: 9px; font-size: 13px; line-height: 1.65; }
-  .expert-track { --expert-step: 55svh; }
+  .expert-track { --expert-step: 72svh; }
   .expert-stage { --stage-pad: 14px; gap: 14px; padding: 20px var(--stage-pad); }
   /* موبایل: تصویر بالا و متن پایین در یک کارت؛ از کارت‌های کناری فقط نوکشان پیداست */
   .expert-cover-text-inner { padding: 16px 18px 18px; }
