@@ -18,8 +18,8 @@ const STUDENT_PLACEHOLDERS = [
 /*
  * «صدای متخصصان آموزش» — با اسکرول، ردیف کارت‌ها می‌لغزد تا کارت سوم:
  * کارت اول → اسکرول → کارت دوم → اسکرول → کارت سوم (و بعد می‌ماند روی سومی).
- * هر کارت = کارت شیشه‌ای متن (چپ) + کارت مربع عکس (راست، نسبت ۱:۱)؛
- * کارت‌های کناری مثل کاروسل کمی از لبه‌های صفحه پیداهستند.
+ * هر کارت = کارت سفید متن (چپ) + کارت عکس (راست، کمی باریک‌تر)؛
+ * کارت‌های کناری با فاصله‌ی زیاد، فقط نوکشان از لبه‌های صفحه پیداهستند.
  */
 const EXPERT_CARDS = [
   {
@@ -259,11 +259,8 @@ export default function SocialProof() {
                         index === expertStep ? "is-active" : "is-neighbor",
                       ].join(" ")}
                     >
-                      {/* کارت شیشه‌ای متن — مثل پنل‌های گلاس سایت */}
+                      {/* کارت سفید متن — مثل تصویر مرجع */}
                       <article className="expert-card-story" dir="rtl">
-                        <span className="expert-card-badge" aria-hidden="true">
-                          <i />{EXPERT_STEP_LABELS[index]}
-                        </span>
                         <p className="expert-card-stat">
                           <b>{card.stat}</b>
                           <span>{card.statLabel}</span>
@@ -277,7 +274,7 @@ export default function SocialProof() {
                         </div>
                       </article>
 
-                      {/* کارت مربع عکس — کوچک‌تر از کارت متن */}
+                      {/* کارت عکس — کمی باریک‌تر از کارت متن، مثل تصویر مرجع */}
                       <figure className="expert-card-photo" aria-hidden="true">
                         <img src={card.character} alt="" draggable="false" loading="lazy" decoding="async" />
                         <span className="expert-card-logo">
