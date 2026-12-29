@@ -84,12 +84,19 @@
 .floorGlow {
   position: absolute;
   left: 50%;
-  bottom: 7%;
-  width: 56vmin;
-  height: 15vmin;
+  bottom: 5%;
+  width: 48vmin;
+  height: 13vmin;
   transform: translateX(-50%);
   border-radius: 50%;
   filter: blur(6px);
+  animation: floorPulse 6s ease-in-out infinite alternate;
+}
+
+/* هم‌گام با شناورشدن کاراکتر: سایه/نور زیرش نفس می‌کشد */
+@keyframes floorPulse {
+  from { transform: translateX(-50%) scaleX(.9); }
+  to { transform: translateX(-50%) scaleX(1.1); }
 }
 
 .floorGlow.warmOnly {
@@ -302,15 +309,19 @@
   transform: translate3d(calc((1 - var(--w, 0)) * 80px), calc((1 - var(--w, 0)) * -30px), 0);
 }
 .planetCoolNear {
-  left: 5.5%; top: 12%;
+  left: 5%; bottom: 16%;
   width: 88px; height: 88px;
   transform: translate3d(calc((1 - var(--w, 0)) * -64px), calc((1 - var(--w, 0)) * 24px), 0);
 }
 .planetCoolMoon {
-  left: 25%; bottom: 13%;
+  left: 26%; bottom: 34%;
   width: 52px; height: 52px;
   transform: translate3d(calc((1 - var(--w, 0)) * -48px), calc((1 - var(--w, 0)) * 36px), 0);
 }
+
+/* محوِ جدا برای سیاره‌ها: گرم‌ها زودتر خارج، سردها دیرتر وارد (بدون تداخل دوتایی) */
+.planetWarmFade { opacity: var(--pw, 1); }
+.planetCoolFade { opacity: var(--pc, 0); }
 
 @keyframes planetBob {
   from { transform: translate3d(0, -7px, 0); }
@@ -448,7 +459,7 @@
 /* کارت دور: کوچک‌تر و کم‌رنگ‌تر (بدون Blur روی متن) */
 .cardDeep {
   opacity: calc(var(--o, 1) * .68);
-  transform: translate3d(0, calc((1 - var(--o, 1)) * 36px), 0) scale(.9);
+  transform: translate3d(0, calc((1 - var(--o, 1)) * 54px), 0) scale(.88);
 }
 
 .card[data-kind="students"].cardDeep {
@@ -588,23 +599,25 @@
   z-index: 5;
   display: grid;
   place-items: center;
-  padding-top: 6vh;
+  /* پایین‌تر از مرکز: زیر عنوان، با فضای تنفس بالای سر */
+  padding-top: 17vh;
   pointer-events: none;
   /* بزرگ‌شدن و بالا کشیده‌شدن بسیار ملایم کاراکتر در طول سفر */
-  transform: scale(calc(1 + var(--p, 0) * .035)) translateY(calc(var(--p, 0) * -8px));
+  transform: scale(calc(1 + var(--p, 0) * .03)) translateY(calc(var(--p, 0) * -8px));
 }
 
 .charFloat {
-  width: clamp(240px, 25vw, 335px);
-  animation: charFloat 7.5s ease-in-out infinite alternate;
+  width: clamp(205px, 20vw, 278px);
+  /* شناورشدن دائمی (حتی هنگام توقف اسکرول) — دامنه‌ی محسوس ولی آرام */
+  animation: charFloat 6s ease-in-out infinite alternate;
   transform: translateZ(0);
   /* سایه‌ی نرم زیر کاراکتر برای اتصال به هاله‌ی کف صحنه */
   filter: drop-shadow(0 26px 28px rgba(42, 14, 48, .30));
 }
 
 @keyframes charFloat {
-  from { transform: translate3d(0, 7px, 0) rotate(-.8deg); }
-  to { transform: translate3d(0, -10px, 0) rotate(.8deg); }
+  from { transform: translate3d(0, 13px, 0) rotate(-1.5deg); }
+  to { transform: translate3d(0, -15px, 0) rotate(1.5deg); }
 }
 
 .frames {
@@ -820,7 +833,7 @@
   .cardLayer .card:nth-child(1) {
     right: 3.5%;
     left: auto;
-    top: 39%;
+    top: 42%;
     bottom: auto;
   }
 

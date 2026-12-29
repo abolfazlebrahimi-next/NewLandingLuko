@@ -3,7 +3,7 @@
 /*
  * «داستان شناور والدین و دانش‌آموزان» — تجربه‌ی اسکرول‌محور سینمایی
  * ---------------------------------------------------------------
- * یک باند اسکرول ۳۰۰svh با صحنه‌ی چسبان ۱۰۰svh. پیشرفت اسکرول، تک‌منبعِ صحنه است:
+ * یک باند اسکرول بلند ۳۸۰svh با صحنه‌ی چسبان ۱۰۰svh. پیشرفت اسکرول، تک‌منبعِ صحنه است:
  *   ۰ تا ۲۵٪   → دنیای کهربایی «از نگاه والدین»؛ اولین فریم ویدیو و نظرات والدین.
  *   ۲۵ تا ۷۵٪ → انتقال سینمایی؛ فریم‌های واقعی ویدیو با اسکرول جلو/عقب می‌روند،
  *              دنیا از نارنجی به بنفش می‌گرید و نظرات دانش‌آموزان وارد مدار می‌شوند.
@@ -264,9 +264,9 @@ function Asteroid({ className, style, tone }) {
       <svg viewBox="0 0 120 90" role="presentation">
         <defs>
           <radialGradient id={`as-${tone}`} cx="35%" cy="28%" r="80%">
-            <stop offset="0%" stopColor="#b7a8cf" />
-            <stop offset="55%" stopColor="#6d5b8e" />
-            <stop offset="100%" stopColor="#33234f" />
+            <stop offset="0%" stopColor="#9a8bb8" />
+            <stop offset="55%" stopColor="#5d4b80" />
+            <stop offset="100%" stopColor="#281a42" />
           </radialGradient>
         </defs>
         <path
@@ -328,18 +328,18 @@ function SpaceBackground() {
         </div>
 
         <SpacePlanet uid="warmFar" c1="#ffe7bd" c2="#f2a65e" c3="#b85c38" ring="#ffd9a8" band
-          className={`${styles.planetWarmFar} ${styles.warmOnly}`} style={{ "--bd": "13s", "--bdel": "-4s" }} />
+          className={`${styles.planetWarmFar} ${styles.planetWarmFade}`} style={{ "--bd": "13s", "--bdel": "-4s" }} />
         <SpacePlanet uid="warmNear" c1="#ffdcc4" c2="#fb9273" c3="#c2534b" crater
-          className={`${styles.planetWarmNear} ${styles.warmOnly}`} style={{ "--bd": "9s", "--bdel": "-1.5s" }} />
+          className={`${styles.planetWarmNear} ${styles.planetWarmFade}`} style={{ "--bd": "9s", "--bdel": "-1.5s" }} />
         <SpacePlanet uid="warmMoon" c1="#fff0d8" c2="#f7c489" c3="#c9834e"
-          className={`${styles.planetWarmMoon} ${styles.warmOnly}`} style={{ "--bd": "10.5s", "--bdel": "-5s" }} />
+          className={`${styles.planetWarmMoon} ${styles.planetWarmFade}`} style={{ "--bd": "10.5s", "--bdel": "-5s" }} />
 
         <SpacePlanet uid="coolFar" c1="#f0e6ff" c2="#a98cf2" c3="#5d3fae" ring="#cdb4ff" band
-          className={`${styles.planetCoolFar} ${styles.coolOnly}`} style={{ "--bd": "14s", "--bdel": "-2s" }} />
+          className={`${styles.planetCoolFar} ${styles.planetCoolFade}`} style={{ "--bd": "14s", "--bdel": "-2s" }} />
         <SpacePlanet uid="coolNear" c1="#d9ecff" c2="#8fb0f2" c3="#4f68b8" crater
-          className={`${styles.planetCoolNear} ${styles.coolOnly}`} style={{ "--bd": "9.5s", "--bdel": "-3.5s" }} />
+          className={`${styles.planetCoolNear} ${styles.planetCoolFade}`} style={{ "--bd": "9.5s", "--bdel": "-3.5s" }} />
         <SpacePlanet uid="coolMoon" c1="#ffe3f2" c2="#c9a0e8" c3="#7c4fb4" ring="#e3c8ff"
-          className={`${styles.planetCoolMoon} ${styles.coolOnly}`} style={{ "--bd": "11s", "--bdel": "-6s" }} />
+          className={`${styles.planetCoolMoon} ${styles.planetCoolFade}`} style={{ "--bd": "11s", "--bdel": "-6s" }} />
 
         <Asteroid tone="a1" className={styles.asteroidFar} />
         <Asteroid tone="a2" className={styles.asteroidNear} />
@@ -599,6 +599,8 @@ function ScrollTestimonialsScene() {
       stage.style.setProperty("--w", scene.world.toFixed(4));
       stage.style.setProperty("--h1", scene.headingWarm.toFixed(3));
       stage.style.setProperty("--h2", scene.headingCool.toFixed(3));
+      stage.style.setProperty("--pw", scene.planetWarm.toFixed(3));
+      stage.style.setProperty("--pc", scene.planetCool.toFixed(3));
 
       for (const entry of cardRegistry.current.values()) {
         const opacity = entry.kind === "parents"
