@@ -100,9 +100,9 @@ function measureCoverflow(containerWidth, viewportHeight) {
   const wide = width >= 520;
   const compact = viewportHeight < 720;
   /* موبایل: دسته‌کارت عمودی مثل نمونه — همه کارت‌ها هم‌اندازه، پشت‌ها پلکانی راست و پایین */
-  const centerW = Math.round(Math.min(330, Math.max(220, width - 96)));
-  const imageH = Math.round((centerW - inner) * (wide ? 0.66 : compact ? 0.58 : 0.72));
-  const textH = wide ? 200 : compact ? 212 : 228;
+  const centerW = Math.round(Math.min(300, Math.max(220, width - 124)));
+  const imageH = Math.round((centerW - inner) * (wide ? 0.62 : compact ? 0.55 : 0.66));
+  const textH = wide ? 190 : compact ? 200 : 205;
   const centerH = inner + imageH + textH;
   return {
     mode: "stack",
@@ -159,11 +159,12 @@ function ExpertCoverCard({ card, index, activeIndex, crossingIndex, metrics, ins
 
   const { centerW, centerH, sideW, sideH, overlap } = metrics;
   const isStack = metrics.mode === "stack";
-  /* موبایل (دسته‌کارت): کارت جلو کمی چپ و بالاتر؛ دو کارت پشت پلکانی به راست و پایین */
-  const deckShift = isCenter ? 0 : isNext ? 46 : 88;
-  const deckDrop = isCenter ? 0 : isNext ? 24 : 46;
+  /* موبایل (دسته‌کارت مرجع): جلو چپ و بزرگ‌ترین؛ پشت‌ها کمی کوچک‌تر و پلکانی راست و پایین */
+  const deckScale = isCenter ? 1 : isNext ? 0.9 : 0.81;
+  const deckShift = isCenter ? 0 : isNext ? 48 : 88;
+  const deckDrop = isCenter ? 0 : isNext ? 12 : 22;
   const x = isStack
-    ? -centerW / 2 - 16 + deckShift
+    ? -centerW / 2 - 10 + deckShift
     : isCenter
       ? -centerW / 2
       : isNext
@@ -174,8 +175,8 @@ function ExpertCoverCard({ card, index, activeIndex, crossingIndex, metrics, ins
     : isCenter
       ? -centerH / 2
       : -sideH / 2;
-  const width = isCenter ? centerW : sideW;
-  const height = isCenter ? centerH : sideH;
+  const width = (isCenter ? centerW : sideW) * (isStack ? deckScale : 1);
+  const height = (isCenter ? centerH : sideH) * (isStack ? deckScale : 1);
   const tilt = isStack ? 0 : COVERFLOW.tilt;
   const rotateY = isCenter ? 0 : isNext ? -tilt : tilt;
   /* کارتی که از یک سمت به سمت دیگر رد می‌شود، از پشت کارت‌های دیگر می‌گذرد */
@@ -185,7 +186,11 @@ function ExpertCoverCard({ card, index, activeIndex, crossingIndex, metrics, ins
   const fade = instant || reduceMotion
     ? INSTANT
     : { opacity: { delay: isCenter ? 0.24 : 0, duration: 0.32, ease: "easeOut" } };
-  const image = isCenter ? metrics.centerImage : metrics.sideImage;
+  const image = isStack
+    ? { w: metrics.centerImage.w * deckScale, h: metrics.centerImage.h * deckScale }
+    : isCenter
+      ? metrics.centerImage
+      : metrics.sideImage;
   const text = isCenter ? metrics.centerText : metrics.sideText;
 
   return (
@@ -401,7 +406,7 @@ function ExpertCoverflow({ trackRef }) {
         <motion.div
           className="expert-deck"
           data-mode={metrics.mode}
-          style={{ height: metrics.mode === "stack" ? metrics.centerH + 54 : metrics.centerH, perspective: 1600 }}
+          style={{ height: metrics.mode === "stack" ? metrics.centerH + 16 : metrics.centerH, perspective: 1600 }}
           drag="x"
           dragConstraints={{ left: 0, right: 0 }}
           dragElastic={0.08}
