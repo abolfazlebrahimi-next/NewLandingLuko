@@ -198,32 +198,26 @@ function SpacePlanetImg({ src, className, style }) {
 function SpaceBackground() {
   return (
     <div className={styles.space} aria-hidden="true">
-      {/* دوردست: سحابی آبی والدین ← سحابی بنفش دانش‌آموزان؛ حرکت دوربین با --w */}
+      {/* لایه‌ی دور: هاله‌های نور پشت کاراکتر (همان زبان سکشن‌های معرفی کاراکتر) + گوی‌های ریز */}
       <div className={`${styles.layer} ${styles.parallaxFar}`}>
-        <img className={`${styles.nebulaImg} ${styles.nebulaBlue}`} src="/space/nebula-blue.webp" alt="" decoding="async" draggable={false} />
-        <img className={`${styles.nebulaImg} ${styles.nebulaPurple}`} src="/space/nebula-purple.webp" alt="" loading="lazy" decoding="async" draggable={false} />
+        <div className={styles.haloGroup}>
+          <span className={`${styles.haloRing} ${styles.haloOne}`} />
+          <span className={`${styles.haloRing} ${styles.haloTwo}`} />
+          <span className={styles.orbitRing} />
+        </div>
+        <SpacePlanetImg src="/space/orb-pale.webp" className={`${styles.orbPaleTR} ${styles.warmOnly}`} style={{ "--bd": "15s", "--bdel": "-4s" }} />
+        <SpacePlanetImg src="/space/orb-pale.webp" className={`${styles.orbPaleBL} ${styles.coolOnly}`} style={{ "--bd": "16s", "--bdel": "-1s" }} />
       </div>
 
-      {/* ستاره‌های دور (هزاران ستاره‌ی ریز) */}
-      <div className={`${styles.layer} ${styles.parallaxMid}`}>
-        <img className={`${styles.starImg} ${styles.starFar}`} src="/space/stars-far.webp" alt="" loading="lazy" decoding="async" draggable={false} />
-      </div>
-
-      {/* ستاره‌های میانی + سیاره‌ها: غول عظیم برش‌خورده، حلقه‌دار دوردست، یخی مشترک */}
+      {/* لایه‌ی نزدیک: گوی‌های مات بزرگ گوشه‌ها + گوی مشترک سیار میان دو منطقه */}
       <div className={`${styles.layer} ${styles.parallaxNear}`}>
-        <img className={`${styles.starImg} ${styles.starMid}`} src="/space/stars-mid.webp" alt="" loading="lazy" decoding="async" draggable={false} />
-        <SpacePlanetImg src="/space/planet-giant-blue.webp" className={`${styles.planetGiantBlue} ${styles.planetWarmFade}`} style={{ "--bd": "19s", "--bdel": "-5s" }} />
-        <SpacePlanetImg src="/space/planet-ringed-blue.webp" className={`${styles.planetRingedBlue} ${styles.planetWarmFade}`} style={{ "--bd": "16s", "--bdel": "-2s" }} />
-        <SpacePlanetImg src="/space/planet-icy.webp" className={styles.planetIcy} style={{ "--bd": "14s", "--bdel": "-7s" }} />
-        <SpacePlanetImg src="/space/planet-ringed-purple.webp" className={`${styles.planetRingedPurple} ${styles.planetCoolFade}`} style={{ "--bd": "17s", "--bdel": "-3s" }} />
-        <SpacePlanetImg src="/space/planet-giant-purple.webp" className={`${styles.planetGiantPurple} ${styles.planetCoolFade}`} style={{ "--bd": "20s", "--bdel": "-8s" }} />
+        <SpacePlanetImg src="/space/orb-slate.webp" className={`${styles.orbBigBlue} ${styles.planetWarmFade}`} style={{ "--bd": "18s", "--bdel": "-6s" }} />
+        <SpacePlanetImg src="/space/orb-lilac.webp" className={`${styles.orbBigPurple} ${styles.planetCoolFade}`} style={{ "--bd": "19s", "--bdel": "-3s" }} />
+        <SpacePlanetImg src="/space/orb-pale.webp" className={styles.orbShared} style={{ "--bd": "13s", "--bdel": "-8s" }} />
       </div>
 
-      {/* پیش‌زمینه: ستاره‌های نزدیک، غبار کیهانی، شهاب گذرا و وینیت سینمایی */}
+      {/* پیش‌زمینه: وینیت سینمایی برای تیره‌شدن تدریجی لبه‌ها */}
       <div className={`${styles.layer} ${styles.parallaxFront}`}>
-        <img className={`${styles.starImg} ${styles.starNear}`} src="/space/stars-near.webp" alt="" loading="lazy" decoding="async" draggable={false} />
-        <img className={styles.dustImg} src="/space/dust.webp" alt="" loading="lazy" decoding="async" draggable={false} />
-        <span className={styles.shootWrap}><span className={styles.shootStar} /></span>
         <span className={styles.vignette} />
       </div>
     </div>
@@ -235,6 +229,8 @@ function SpaceBackground() {
 function SceneTransition() {
   return (
     <div className={styles.transition} aria-hidden="true">
+      <div className={styles.skyParents} />
+      <div className={styles.skyStudents} />
       <div className={`${styles.glow} ${styles.glowWarm}`} />
       <div className={`${styles.glow} ${styles.glowCool}`} />
     </div>

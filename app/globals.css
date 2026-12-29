@@ -1298,7 +1298,7 @@ body {
    این بخش فقط ظاهر، لایه‌بندی و کانتینر شفاف را تعریف می‌کند. */
 /* باند اسکرول: یک صفحه + دو گام (هر گام = یک تعویض کارت با اسکرول) */
 .expert-track {
-  --expert-step: 65svh;
+  --expert-step: 55svh;
   position: relative;
   height: calc(100svh + var(--expert-step) * 2);
 }
@@ -1309,7 +1309,6 @@ body {
   display: flex;
   height: 100vh;
   height: 100svh;
-  height: 100dvh;
   flex-direction: column;
   justify-content: center;
   gap: clamp(18px, 2.6vh, 26px);
