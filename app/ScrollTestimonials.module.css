@@ -23,6 +23,7 @@
 .stage {
   position: sticky;
   top: 0;
+  background: #03050c;
   display: block;
   height: 100vh;
   height: 100svh;
@@ -32,7 +33,7 @@
   direction: rtl;
 }
 
-/* ---------- انتقال دنیا: آسمان و هاله‌ی نور (SceneTransition) ---------- */
+/* ---------- انتقال دنیا: هاله‌ی نور پشت کاراکتر (SceneTransition) ---------- */
 .transition {
   position: absolute;
   inset: 0;
@@ -40,73 +41,24 @@
   pointer-events: none;
 }
 
-.skyWarm,
-.skyCool,
+/* هاله‌ی سینمایی بسیار ظریف پشت کاراکتر — هم‌رنگ هر منطقه‌ی کهکشان */
 .glow {
   position: absolute;
-  inset: 0;
-}
-
-.skyWarm {
-  background:
-    radial-gradient(90% 62% at 50% 108%, rgba(255, 150, 84, .55), transparent 62%),
-    radial-gradient(120% 92% at 50% 12%, #ffdfae 0%, #ffba7d 26%, #fb9162 46%, #de6a67 68%, #9c5171 88%, #67385f 100%);
-  opacity: calc(1 - var(--w, 0));
-}
-
-.skyCool {
-  background:
-    radial-gradient(90% 62% at 50% 108%, rgba(120, 92, 240, .5), transparent 62%),
-    radial-gradient(120% 92% at 50% 12%, #e9dbff 0%, #c2a4f7 26%, #9570df 48%, #6947b8 70%, #402986 88%, #281958 100%);
-  opacity: var(--w, 0);
-}
-
-/* هاله‌ی سینمایی پشت کاراکتر — هم‌رنگ هر دنیا، بدون Glow اغراق‌آمیز */
-.glow {
-  inset: auto;
   left: 50%;
   top: 55%;
   width: 82vmin;
   height: 82vmin;
   transform: translate(calc(-50% + var(--mx, 0) * -26px), calc(-50% + var(--my, 0) * -16px));
+  mix-blend-mode: screen;
 }
 
 .glowWarm {
-  background: radial-gradient(closest-side, rgba(255, 196, 128, .52), rgba(255, 176, 108, .18) 46%, transparent 72%);
+  background: radial-gradient(closest-side, rgba(125, 170, 255, .30), rgba(90, 135, 235, .12) 46%, transparent 74%);
   opacity: calc(1 - var(--w, 0));
 }
 
 .glowCool {
-  background: radial-gradient(closest-side, rgba(168, 134, 255, .5), rgba(140, 110, 250, .17) 46%, transparent 72%);
-  opacity: var(--w, 0);
-}
-
-/* نور کف صحنه زیر پای کاراکتر برای نشستن او در محیط */
-.floorGlow {
-  position: absolute;
-  left: 50%;
-  bottom: 5%;
-  width: 48vmin;
-  height: 13vmin;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  filter: blur(6px);
-  animation: floorPulse 6s ease-in-out infinite alternate;
-}
-
-/* هم‌گام با شناورشدن کاراکتر: سایه/نور زیرش نفس می‌کشد */
-@keyframes floorPulse {
-  from { transform: translateX(-50%) scaleX(.9); }
-  to { transform: translateX(-50%) scaleX(1.1); }
-}
-
-.floorGlow.warmOnly {
-  background: radial-gradient(closest-side, rgba(255, 183, 110, .5), transparent 74%);
-  opacity: calc(1 - var(--w, 0));
-}
-
-.floorGlow.coolOnly {
-  background: radial-gradient(closest-side, rgba(156, 120, 255, .48), transparent 74%);
+  background: radial-gradient(closest-side, rgba(165, 140, 255, .28), rgba(130, 105, 240, .11) 46%, transparent 74%);
   opacity: var(--w, 0);
 }
 
@@ -133,113 +85,60 @@
 .parallaxNear { --par: -110px; --mxp: 20px; --myp: 13px; }
 .parallaxFront { --par: -150px; --mxp: 30px; --myp: 18px; }
 
-/* پرتوهای حجمی نور از بالای صحنه */
-.beam {
+/* سحابی‌های تصویری: کراس‌فید و دالی دوربین با پیشرفت اسکرول (--w) */
+.nebulaImg {
   position: absolute;
-  top: -18%;
-  width: 26vmin;
-  height: 78%;
-  transform-origin: top center;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 78%);
-  filter: blur(10px);
-  mix-blend-mode: screen;
+  left: -7%;
+  top: -7%;
+  width: 114%;
+  height: 114%;
+  object-fit: cover;
+  pointer-events: none;
+  will-change: transform, opacity;
 }
 
-.beamWarm { left: 16%; transform: rotate(13deg); opacity: calc(.8 * (1 - var(--w, 0))); }
-.beamWarm2 { right: 22%; transform: rotate(-10deg); width: 18vmin; opacity: calc(.55 * (1 - var(--w, 0))); }
-.beamCool { left: 18%; transform: rotate(12deg); opacity: calc(.8 * var(--w, 0)); }
-.beamCool2 { right: 20%; transform: rotate(-11deg); width: 18vmin; opacity: calc(.55 * var(--w, 0)); }
-
-/* سحابی‌های حجمی: چند هسته‌ی نور نرم روی هم، با دریفت آرام */
-.nebula {
-  position: absolute;
-  border-radius: 50%;
-  mix-blend-mode: screen;
+.nebulaBlue {
+  opacity: min(1, calc((1 - var(--w, 0)) * 1.35));
+  transform: translate3d(calc(var(--w, 0) * -2.6%), calc(var(--w, 0) * 2.2%), 0) scale(calc(1.05 + var(--w, 0) * .12));
 }
 
-.nebulaWarmA {
-  left: -10%; top: -2%;
-  width: 58vmin; height: 58vmin;
-  background: radial-gradient(closest-side, rgba(255, 166, 96, .55), rgba(255, 140, 90, .18) 52%, transparent 74%);
-  opacity: calc(1 - var(--w, 0));
-  animation: nebulaDrift 17s ease-in-out infinite alternate;
-}
-.nebulaWarmB {
-  right: -12%; top: 22%;
-  width: 64vmin; height: 64vmin;
-  background: radial-gradient(closest-side, rgba(255, 122, 110, .44), rgba(255, 110, 110, .14) 52%, transparent 74%);
-  opacity: calc(.9 * (1 - var(--w, 0)));
-  animation: nebulaDrift 21s ease-in-out -6s infinite alternate-reverse;
-}
-.nebulaWarmC {
-  left: 12%; bottom: -20%;
-  width: 70vmin; height: 70vmin;
-  background: radial-gradient(closest-side, rgba(255, 202, 132, .46), rgba(255, 176, 110, .15) 52%, transparent 74%);
-  opacity: calc(.95 * (1 - var(--w, 0)));
-  animation: nebulaDrift 19s ease-in-out -11s infinite alternate;
-}
-.nebulaWarmD {
-  right: 22%; top: -14%;
-  width: 44vmin; height: 44vmin;
-  background: radial-gradient(closest-side, rgba(255, 219, 160, .5), transparent 72%);
-  opacity: calc(.8 * (1 - var(--w, 0)));
-  animation: nebulaDrift 23s ease-in-out -3s infinite alternate-reverse;
-}
-.nebulaCoolA {
-  left: -10%; top: -2%;
-  width: 58vmin; height: 58vmin;
-  background: radial-gradient(closest-side, rgba(158, 118, 244, .54), rgba(132, 104, 240, .18) 52%, transparent 74%);
-  opacity: var(--w, 0);
-  animation: nebulaDrift 17s ease-in-out -4s infinite alternate;
-}
-.nebulaCoolB {
-  right: -12%; top: 22%;
-  width: 64vmin; height: 64vmin;
-  background: radial-gradient(closest-side, rgba(102, 128, 255, .44), rgba(120, 110, 250, .14) 52%, transparent 74%);
-  opacity: calc(.9 * var(--w, 0));
-  animation: nebulaDrift 21s ease-in-out -9s infinite alternate-reverse;
-}
-.nebulaCoolC {
-  left: 12%; bottom: -20%;
-  width: 70vmin; height: 70vmin;
-  background: radial-gradient(closest-side, rgba(196, 152, 255, .46), rgba(160, 120, 250, .15) 52%, transparent 74%);
-  opacity: calc(.95 * var(--w, 0));
-  animation: nebulaDrift 19s ease-in-out -14s infinite alternate;
-}
-.nebulaCoolD {
-  right: 22%; top: -14%;
-  width: 44vmin; height: 44vmin;
-  background: radial-gradient(closest-side, rgba(214, 196, 255, .48), transparent 72%);
-  opacity: calc(.8 * var(--w, 0));
-  animation: nebulaDrift 23s ease-in-out -7s infinite alternate-reverse;
+.nebulaPurple {
+  opacity: min(1, calc(var(--w, 0) * 1.35));
+  transform: translate3d(calc((1 - var(--w, 0)) * 3.2%), calc((1 - var(--w, 0)) * -2.4%), 0) scale(calc(1.17 - var(--w, 0) * .12));
 }
 
-@keyframes nebulaDrift {
-  from { transform: translate3d(-18px, 10px, 0) scale(1); }
-  to { transform: translate3d(22px, -16px, 0) scale(1.07); }
-}
-
-/* ستاره‌ها */
-.starWorld {
+/* ستاره‌های تصویری: سه لایه با سرعت متفاوت (پارالاکس + حرکت دوربین) */
+.starImg {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.starFar {
+  transform: translate3d(calc(var(--w, 0) * -3%), calc(var(--w, 0) * 2%), 0) scale(calc(1.04 + var(--w, 0) * .05));
+}
+
+.starMid {
+  transform: translate3d(calc(var(--w, 0) * -5.5%), calc(var(--w, 0) * 3.4%), 0) scale(calc(1.07 + var(--w, 0) * .08));
+  animation: starTwinkle 9s ease-in-out infinite alternate;
+}
+
+.starNear {
+  transform: translate3d(calc(var(--w, 0) * -9%), calc(var(--w, 0) * 5.5%), 0) scale(calc(1.10 + var(--w, 0) * .12));
+  animation: starTwinkle 7s ease-in-out -3s infinite alternate;
+}
+
+@keyframes starTwinkle {
+  from { opacity: .78; }
+  to { opacity: 1; }
 }
 
 .warmOnly { opacity: calc(1 - var(--w, 0)); }
 .coolOnly { opacity: var(--w, 0); }
-
-.stars {
-  position: absolute;
-  inset: 0;
-  animation: starTwinkle 5s ease-in-out infinite alternate;
-}
-
-.starsNear { animation-duration: 3.4s; }
-
-@keyframes starTwinkle {
-  from { opacity: .66; }
-  to { opacity: 1; }
-}
 
 /* شهاب گذرا (قاب بیرونی: محوِ دنیا؛ درونی: خود شهاب) */
 .shootWrap {
@@ -278,157 +177,87 @@
   74%, 100% { opacity: 0; transform: translate3d(-240px, 150px, 0) rotate(32deg); }
 }
 
-/* سیاره‌های SVG: قاب بیرونی (موقعیت/پارالاکس/محو دنیا) + شناوری درونی */
+/* سیاره‌های تصویری سه‌بعدی: قاب بیرونی (موقعیت/حرکت دوربین/محو دنیا) + شناوری درونی */
 .planetWrap {
   position: absolute;
   display: block;
   pointer-events: none;
+  will-change: transform, opacity;
 }
 
 .planetBob {
   display: block;
-  animation: planetBob var(--bd, 9s) ease-in-out var(--bdel, 0s) infinite alternate;
-  filter: drop-shadow(0 14px 22px rgba(24, 8, 44, .32));
+  animation: planetBob var(--bd, 12s) ease-in-out var(--bdel, 0s) infinite alternate;
 }
 
-.planetBob svg { display: block; width: 100%; height: 100%; }
+.planetImg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 
-.planetWarmFar {
+/* غول عظیم آبی: بخش بزرگی از کادر پایین-چپ را می‌گیرد (برش‌خورده) و با سفر دوربین خارج می‌شود */
+.planetGiantBlue {
+  left: -350px; bottom: -500px;
+  width: 1120px;
+  transform: translate3d(calc(var(--w, 0) * -170px), calc(var(--w, 0) * 120px), 0) scale(calc(1 - var(--w, 0) * .05));
+}
+
+/* حلقه‌دار آبی دوردست — بالا-راست */
+.planetRingedBlue {
+  right: 5%; top: 8%;
+  width: 350px;
+  transform: translate3d(calc(var(--w, 0) * 150px), calc(var(--w, 0) * -80px), 0);
+}
+
+/* سیاره‌ی یخی مشترک هر دو منطقه: با دوربین به‌آرامی عقب می‌ماند */
+.planetIcy {
+  right: 19%; top: 36%;
+  width: 175px;
+  transform: translate3d(calc(var(--w, 0) * -230px), calc(var(--w, 0) * -70px), 0);
+  opacity: .95;
+}
+
+/* حلقه‌دار بنفش دوردست — بالا-چپ */
+.planetRingedPurple {
   left: 4%; top: 9%;
-  width: 150px; height: 150px;
-  transform: translate3d(calc(var(--w, 0) * -70px), calc(var(--w, 0) * 34px), 0);
-}
-.planetWarmNear {
-  right: 5%; top: 13%;
-  width: 84px; height: 84px;
-  transform: translate3d(calc(var(--w, 0) * 60px), calc(var(--w, 0) * -26px), 0);
-}
-.planetWarmMoon {
-  right: 26%; bottom: 11%;
-  width: 40px; height: 40px;
-  transform: translate3d(calc(var(--w, 0) * 44px), calc(var(--w, 0) * 30px), 0);
-}
-.planetCoolFar {
-  right: 3.5%; top: 7%;
-  width: 158px; height: 158px;
-  transform: translate3d(calc((1 - var(--w, 0)) * 80px), calc((1 - var(--w, 0)) * -30px), 0);
-}
-.planetCoolNear {
-  left: 5%; bottom: 16%;
-  width: 88px; height: 88px;
-  transform: translate3d(calc((1 - var(--w, 0)) * -64px), calc((1 - var(--w, 0)) * 24px), 0);
-}
-.planetCoolMoon {
-  left: 26%; bottom: 34%;
-  width: 52px; height: 52px;
-  transform: translate3d(calc((1 - var(--w, 0)) * -48px), calc((1 - var(--w, 0)) * 36px), 0);
+  width: 335px;
+  transform: translate3d(calc((1 - var(--w, 0)) * 170px), calc((1 - var(--w, 0)) * -70px), 0);
 }
 
-/* محوِ جدا برای سیاره‌ها: گرم‌ها زودتر خارج، سردها دیرتر وارد (بدون تداخل دوتایی) */
+/* غول عظیم بنفش: از بالا-راست وارد کادر می‌شود (برش‌خورده) */
+.planetGiantPurple {
+  right: -350px; top: -450px;
+  width: 1140px;
+  transform: translate3d(calc((1 - var(--w, 0)) * 210px), calc((1 - var(--w, 0)) * -130px), 0) scale(calc(.95 + var(--w, 0) * .05));
+}
+
+/* محوِ جدا برای سیاره‌ها: آبی‌ها زودتر خارج، بنفش‌ها دیرتر وارد */
 .planetWarmFade { opacity: var(--pw, 1); }
 .planetCoolFade { opacity: var(--pc, 0); }
 
 @keyframes planetBob {
-  from { transform: translate3d(0, -7px, 0); }
-  to { transform: translate3d(0, 7px, 0); }
+  from { transform: translate3d(0, -6px, 0); }
+  to { transform: translate3d(0, 6px, 0); }
 }
 
-/* سیارک‌های سنگی گوشه‌های پایین */
-.asteroidWrap {
+/* غبار کیهانی پیش‌زمینه + وینیت سینمایی */
+.dustImg {
   position: absolute;
-  display: block;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: screen;
+  opacity: .85;
   pointer-events: none;
+  transform: translate3d(calc(var(--w, 0) * -60px), calc(var(--w, 0) * -36px), 0) scale(calc(1.05 + var(--w, 0) * .09));
 }
 
-.asteroidWrap svg { display: block; width: 100%; height: 100%; }
-
-.asteroidFar {
-  left: 2%; bottom: 6%;
-  width: 84px; height: 63px;
-  opacity: .72;
-  filter: blur(.6px);
-  animation: asteroidDrift 16s ease-in-out infinite alternate;
-}
-
-.asteroidNear {
-  right: 1.5%; bottom: 3%;
-  width: 128px; height: 96px;
-  opacity: .92;
-  animation: asteroidDrift 13s ease-in-out -5s infinite alternate-reverse;
-}
-
-@keyframes asteroidDrift {
-  from { transform: translate3d(0, -6px, 0) rotate(-2deg); }
-  to { transform: translate3d(10px, 8px, 0) rotate(2.5deg); }
-}
-
-/* مسیرهای مداری حول کاراکتر (با پیشرفت اسکرول می‌چرخند) */
-.orbits {
+.vignette {
   position: absolute;
-  left: 50%;
-  top: 55%;
-  width: 0;
-  height: 0;
-  perspective: 900px;
-}
-
-.orbit {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  border: 1px dashed rgba(255, 255, 255, .24);
-  border-radius: 50%;
-  transform: translate(-50%, -50%) rotateX(66deg) rotateZ(calc(var(--p, 0) * 46deg + 12deg));
-}
-
-.orbitA {
-  width: 62vmin;
-  height: 62vmin;
-}
-
-.orbitB {
-  width: 90vmin;
-  height: 90vmin;
-  border-color: rgba(255, 255, 255, .13);
-  transform: translate(-50%, -50%) rotateX(70deg) rotateZ(calc(var(--p, 0) * -34deg + 40deg));
-}
-
-/* غبار کیهانی و بوکه‌ی پیش‌زمینه */
-.dustCloud {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(26px);
-  mix-blend-mode: screen;
-}
-
-.dustWarm {
-  left: -6%; bottom: -10%;
-  width: 52vmin; height: 30vmin;
-  background: rgba(255, 176, 110, .4);
-  opacity: calc(1 - var(--w, 0));
-}
-
-.dustCool {
-  right: -6%; bottom: -10%;
-  width: 52vmin; height: 30vmin;
-  background: rgba(146, 116, 248, .42);
-  opacity: var(--w, 0);
-}
-
-.bokeh {
-  position: absolute;
-  right: 12%;
-  top: 62%;
-  width: 90px;
-  height: 90px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 230, 190, .30), transparent 72%);
-  filter: blur(3px);
-  opacity: calc(1 - var(--w, 0));
-}
-
-.parallaxFront .bokeh {
-  mix-blend-mode: screen;
+  inset: 0;
+  background: radial-gradient(115% 92% at 50% 42%, transparent 56%, rgba(1, 2, 6, .52) 100%);
 }
 
 /* ---------- کارت‌های شناور (مدار نزدیک کاراکتر) ---------- */
@@ -437,6 +266,7 @@
   inset: 0;
   z-index: 6;
   pointer-events: none;
+  perspective: 1000px;
   transform: translate3d(calc(var(--mx, 0) * 11px), calc(var(--my, 0) * 8px), 0);
 }
 
@@ -453,20 +283,20 @@
   top: var(--top, auto);
   bottom: var(--bottom, auto);
   opacity: var(--o, 1);
-  transform: translate3d(0, calc((1 - var(--o, 1)) * 36px), 0) scale(calc(.94 + var(--o, 1) * .06));
+  transform: translate3d(0, calc((1 - var(--o, 1)) * 36px), 0) scale(calc(.94 + var(--o, 1) * .06)) rotateX(calc((1 - var(--o, 1)) * 9deg));
   pointer-events: auto;
 }
 
 /* در اولین رندر (قبل از اجرای جاوااسکریپت) نظرات دانش‌آموزان پنهان‌اند */
 .card[data-kind="students"] {
   opacity: var(--o, 0);
-  transform: translate3d(0, calc((1 - var(--o, 0)) * 36px), 0) scale(calc(.94 + var(--o, 0) * .06));
+  transform: translate3d(0, calc((1 - var(--o, 0)) * 36px), 0) scale(calc(.94 + var(--o, 0) * .06)) rotateX(calc((1 - var(--o, 0)) * 9deg));
 }
 
 /* کارت دور: کوچک‌تر و کم‌رنگ‌تر (بدون Blur روی متن) */
 .cardDeep {
   opacity: calc(var(--o, 1) * .68);
-  transform: translate3d(0, calc((1 - var(--o, 1)) * 54px), 0) scale(.88);
+  transform: translate3d(0, calc((1 - var(--o, 1)) * 54px), 0) scale(.88) rotateX(calc((1 - var(--o, 1)) * 9deg));
 }
 
 .card[data-kind="students"].cardDeep {
@@ -622,7 +452,7 @@
   animation: charFloat 6s ease-in-out infinite alternate;
   transform: translateZ(0);
   /* سایه‌ی نرم زیر کاراکتر برای اتصال به هاله‌ی کف صحنه */
-  filter: drop-shadow(0 26px 28px rgba(42, 14, 48, .30));
+  filter: drop-shadow(0 26px 28px rgba(1, 2, 8, .5));
 }
 
 @keyframes charFloat {
@@ -724,12 +554,12 @@
   height: 8px;
   flex: none;
   border-radius: 50%;
-  background: #ffd27f;
+  background: #8fb6ff;
   box-shadow: 0 0 0 5px rgba(255, 255, 255, .14);
 }
 
 .headingCool .eyebrow i {
-  background: #b18cff;
+  background: #a78bfa;
 }
 
 .heading h2 {
@@ -802,7 +632,7 @@
   width: 100%;
   height: 100%;
   border-radius: 3px;
-  background: linear-gradient(180deg, #ffc98a, #b18cff);
+  background: linear-gradient(180deg, #7fb0ff, #a78bfa);
   transform-origin: top;
   transform: scaleY(var(--p, 0));
 }
@@ -817,8 +647,11 @@
     width: min(30vw, 225px);
   }
 
-  .planetWarmFar { width: 118px; height: 118px; }
-  .planetCoolFar { width: 124px; height: 124px; }
+  .planetGiantBlue { width: 820px; left: -260px; bottom: -360px; }
+  .planetGiantPurple { width: 840px; right: -270px; top: -340px; }
+  .planetRingedBlue { width: 270px; }
+  .planetRingedPurple { width: 260px; }
+  .planetIcy { width: 140px; }
 
   .charFloat {
     width: clamp(220px, 34vw, 290px);
@@ -925,12 +758,12 @@
     display: none;
   }
 
-  .planetWarmFar { width: 92px; height: 92px; left: 2%; }
-  .planetCoolFar { width: 96px; height: 96px; right: 2%; }
-  .planetWarmNear { width: 60px; height: 60px; }
-  .planetCoolNear { width: 62px; height: 62px; }
-  .asteroidNear { width: 92px; height: 69px; }
-  .asteroidFar { width: 60px; height: 45px; }
+  .planetGiantBlue { width: 560px; left: -220px; bottom: -260px; }
+  .planetGiantPurple { width: 580px; right: -230px; top: -270px; }
+  .planetRingedBlue { width: 200px; right: 2%; top: 11%; }
+  .planetRingedPurple { width: 190px; left: 2%; top: 11%; }
+  .planetIcy { display: none; }
+  .starNear, .dustImg { display: none; }
 
   .progressRail {
     display: none;
@@ -952,9 +785,8 @@
   .cardFloat,
   .particle,
   .planetBob,
-  .stars,
-  .nebula,
-  .asteroidWrap,
+  .starMid,
+  .starNear,
   .shootStar,
   .scrollHint i {
     animation: none !important;

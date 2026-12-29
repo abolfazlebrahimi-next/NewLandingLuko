@@ -148,23 +148,6 @@ function mulberry32(seed) {
   };
 }
 
-function starField(count, seed, color, maxRadius) {
-  const random = mulberry32(seed);
-  const dots = [];
-  for (let i = 0; i < count; i++) {
-    const size = 0.8 + random() * 1.7;
-    dots.push(
-      `radial-gradient(circle at ${(random() * 100).toFixed(2)}% ${(random() * 100).toFixed(2)}%, ` +
-      `rgba(${color} / ${0.25 + random() * 0.65}) 0 ${size.toFixed(2)}px, transparent ${maxRadius}px)`,
-    );
-  }
-  return dots.join(", ");
-}
-
-const WARM_STARS_FAR = starField(70, 5150, "255 238 214", 2.2);
-const WARM_STARS_NEAR = starField(34, 1207, "255 246 224", 3);
-const COOL_STARS_FAR = starField(72, 7711, "224 217 255", 2.2);
-const COOL_STARS_NEAR = starField(36, 9021, "238 230 255", 3);
 
 function particleField(count, seed, colors) {
   const random = mulberry32(seed);
@@ -174,7 +157,7 @@ function particleField(count, seed, colors) {
       id: `pt-${seed}-${i}`,
       left: `${(3 + random() * 94).toFixed(1)}%`,
       top: `${(4 + random() * 88).toFixed(1)}%`,
-      size: 3 + random() * 4.5,
+      size: 1.8 + random() * 3,
       dur: 6 + random() * 6,
       delay: -(random() * 8).toFixed(2),
       dx: `${((random() - 0.5) * 44).toFixed(0)}px`,
@@ -185,8 +168,8 @@ function particleField(count, seed, colors) {
   return items;
 }
 
-const WARM_PARTICLES = particleField(20, 3311, ["#ffd9a1", "#ffb37a", "#fff3d6", "#ffc9b0"]);
-const COOL_PARTICLES = particleField(18, 7742, ["#c9b0ff", "#8fb6ff", "#e6d6ff", "#a58cf5"]);
+const WARM_PARTICLES = particleField(20, 3311, ["#edf4ff", "#b9d4ff", "#ffffff", "#7fb0ff"]);
+const COOL_PARTICLES = particleField(18, 7742, ["#e4dcff", "#b9cfff", "#ffffff", "#a78bfa"]);
 
 function PersonGlyph() {
   return (
@@ -198,87 +181,14 @@ function PersonGlyph() {
   );
 }
 
-/* ---------- SpacePlanet: سیاره‌ی SVG با حجم، باند، دهانه، حلقه و سمت تاریک ---------- */
+/* ---------- SpacePlanetImg: سیاره‌ی تصویری سه‌بعدی (دارایی WebP در ‎/space‎) ---------- */
 
-function SpacePlanet({ uid, c1, c2, c3, ring, band, crater, className, style }) {
+function SpacePlanetImg({ src, className, style }) {
   return (
     <span className={`${styles.planetWrap} ${className || ""}`} style={style} aria-hidden="true">
       <span className={styles.planetBob}>
-        <svg viewBox="0 0 200 200" role="presentation">
-          <defs>
-            <radialGradient id={`pg-${uid}`} cx="34%" cy="28%" r="78%">
-              <stop offset="0%" stopColor={c1} />
-              <stop offset="52%" stopColor={c2} />
-              <stop offset="100%" stopColor={c3} />
-            </radialGradient>
-            <linearGradient id={`pt-${uid}`} x1="0" y1="0" x2="1" y2="0.25">
-              <stop offset="50%" stopColor="#120826" stopOpacity="0" />
-              <stop offset="100%" stopColor="#120826" stopOpacity="0.52" />
-            </linearGradient>
-            <radialGradient id={`ph-${uid}`} cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.55" />
-              <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
-            </radialGradient>
-            <clipPath id={`pc-${uid}`}><circle cx="100" cy="100" r="82" /></clipPath>
-          </defs>
-          {ring ? (
-            <g transform="rotate(-14 100 108)">
-              <ellipse cx="100" cy="108" rx="94" ry="24" fill="none" stroke={ring} strokeWidth="11" opacity="0.55" />
-              <ellipse cx="100" cy="108" rx="94" ry="24" fill="none" stroke="#ffffff" strokeWidth="3" opacity="0.35" />
-            </g>
-          ) : null}
-          <circle cx="100" cy="100" r="82" fill={`url(#pg-${uid})`} />
-          <g clipPath={`url(#pc-${uid})`}>
-            {band ? (
-              <>
-                <path d="M14 74 Q100 56 186 74 L186 94 Q100 78 14 94 Z" fill="#ffffff" opacity="0.16" />
-                <path d="M14 112 Q100 96 186 112 L186 130 Q100 116 14 130 Z" fill="#1b0f33" opacity="0.18" />
-                <path d="M14 146 Q100 132 186 146 L186 160 Q100 148 14 160 Z" fill="#ffffff" opacity="0.12" />
-              </>
-            ) : null}
-            {crater ? (
-              <>
-                <circle cx="70" cy="122" r="13" fill="#000000" opacity="0.16" />
-                <circle cx="70" cy="122" r="13" fill="none" stroke="#ffffff" strokeOpacity="0.22" strokeWidth="2" />
-                <circle cx="126" cy="88" r="8" fill="#000000" opacity="0.15" />
-                <circle cx="112" cy="142" r="6" fill="#000000" opacity="0.14" />
-              </>
-            ) : null}
-            <rect x="14" y="14" width="172" height="172" fill={`url(#pt-${uid})`} />
-            <ellipse cx="66" cy="60" rx="42" ry="26" fill={`url(#ph-${uid})`} />
-          </g>
-          {ring ? (
-            <g transform="rotate(-14 100 108)">
-              <path d="M6 108 A94 24 0 0 0 194 108" fill="none" stroke={ring} strokeWidth="11" opacity="0.85" />
-              <path d="M6 108 A94 24 0 0 0 194 108" fill="none" stroke="#ffffff" strokeWidth="3" opacity="0.45" />
-            </g>
-          ) : null}
-        </svg>
+        <img className={styles.planetImg} src={src} alt="" loading="lazy" decoding="async" draggable={false} />
       </span>
-    </span>
-  );
-}
-
-/* صخره‌ی شناور (سیارک) با گرادیان سنگی — مشترک هر دو دنیا */
-function Asteroid({ className, style, tone }) {
-  return (
-    <span className={`${styles.asteroidWrap} ${className || ""}`} style={style} aria-hidden="true">
-      <svg viewBox="0 0 120 90" role="presentation">
-        <defs>
-          <radialGradient id={`as-${tone}`} cx="35%" cy="28%" r="80%">
-            <stop offset="0%" stopColor="#9a8bb8" />
-            <stop offset="55%" stopColor="#5d4b80" />
-            <stop offset="100%" stopColor="#281a42" />
-          </radialGradient>
-        </defs>
-        <path
-          d="M14 52 L30 20 L58 8 L92 16 L110 40 L104 70 L72 84 L34 78 Z"
-          fill={`url(#as-${tone})`}
-        />
-        <circle cx="48" cy="38" r="8" fill="#000" opacity="0.18" />
-        <circle cx="78" cy="58" r="6" fill="#000" opacity="0.16" />
-        <circle cx="62" cy="66" r="4" fill="#fff" opacity="0.14" />
-      </svg>
     </span>
   );
 }
@@ -288,70 +198,33 @@ function Asteroid({ className, style, tone }) {
 function SpaceBackground() {
   return (
     <div className={styles.space} aria-hidden="true">
-      {/* لایه‌ی دوردست: سحابی‌های حجمی + پرتوهای نور محیطی */}
+      {/* دوردست: سحابی آبی والدین ← سحابی بنفش دانش‌آموزان؛ حرکت دوربین با --w */}
       <div className={`${styles.layer} ${styles.parallaxFar}`}>
-        <span className={`${styles.beam} ${styles.beamWarm}`} />
-        <span className={`${styles.beam} ${styles.beamWarm2}`} />
-        <span className={`${styles.beam} ${styles.beamCool}`} />
-        <span className={`${styles.beam} ${styles.beamCool2}`} />
-        <div className={`${styles.nebula} ${styles.nebulaWarmA}`} />
-        <div className={`${styles.nebula} ${styles.nebulaWarmB}`} />
-        <div className={`${styles.nebula} ${styles.nebulaWarmC}`} />
-        <div className={`${styles.nebula} ${styles.nebulaWarmD}`} />
-        <div className={`${styles.nebula} ${styles.nebulaCoolA}`} />
-        <div className={`${styles.nebula} ${styles.nebulaCoolB}`} />
-        <div className={`${styles.nebula} ${styles.nebulaCoolC}`} />
-        <div className={`${styles.nebula} ${styles.nebulaCoolD}`} />
+        <img className={`${styles.nebulaImg} ${styles.nebulaBlue}`} src="/space/nebula-blue.webp" alt="" decoding="async" draggable={false} />
+        <img className={`${styles.nebulaImg} ${styles.nebulaPurple}`} src="/space/nebula-purple.webp" alt="" loading="lazy" decoding="async" draggable={false} />
       </div>
 
-      {/* ستاره‌های دور و نزدیک */}
+      {/* ستاره‌های دور (هزاران ستاره‌ی ریز) */}
       <div className={`${styles.layer} ${styles.parallaxMid}`}>
-        <span className={`${styles.starWorld} ${styles.warmOnly}`}>
-          <span className={styles.stars} style={{ backgroundImage: WARM_STARS_FAR }} />
-        </span>
-        <span className={`${styles.starWorld} ${styles.coolOnly}`}>
-          <span className={styles.stars} style={{ backgroundImage: COOL_STARS_FAR }} />
-        </span>
-        <span className={`${styles.starWorld} ${styles.warmOnly}`}>
-          <span className={`${styles.stars} ${styles.starsNear}`} style={{ backgroundImage: WARM_STARS_NEAR }} />
-        </span>
-        <span className={`${styles.starWorld} ${styles.coolOnly}`}>
-          <span className={`${styles.stars} ${styles.starsNear}`} style={{ backgroundImage: COOL_STARS_NEAR }} />
-        </span>
-        <span className={`${styles.shootWrap} ${styles.warmOnly}`}><span className={styles.shootStar} /></span>
-        <span className={`${styles.shootWrap} ${styles.coolOnly} ${styles.shootWrap2}`}><span className={`${styles.shootStar} ${styles.shootStar2}`} /></span>
+        <img className={`${styles.starImg} ${styles.starFar}`} src="/space/stars-far.webp" alt="" loading="lazy" decoding="async" draggable={false} />
       </div>
 
-      {/* سیاره‌ها و سیارک‌ها: لایه‌ی نزدیک با پارالاکس بیشتر */}
+      {/* ستاره‌های میانی + سیاره‌ها: غول عظیم برش‌خورده، حلقه‌دار دوردست، یخی مشترک */}
       <div className={`${styles.layer} ${styles.parallaxNear}`}>
-        <div className={styles.orbits}>
-          <span className={`${styles.orbit} ${styles.orbitA}`} />
-          <span className={`${styles.orbit} ${styles.orbitB}`} />
-        </div>
-
-        <SpacePlanet uid="warmFar" c1="#ffe7bd" c2="#f2a65e" c3="#b85c38" ring="#ffd9a8" band
-          className={`${styles.planetWarmFar} ${styles.planetWarmFade}`} style={{ "--bd": "13s", "--bdel": "-4s" }} />
-        <SpacePlanet uid="warmNear" c1="#ffdcc4" c2="#fb9273" c3="#c2534b" crater
-          className={`${styles.planetWarmNear} ${styles.planetWarmFade}`} style={{ "--bd": "9s", "--bdel": "-1.5s" }} />
-        <SpacePlanet uid="warmMoon" c1="#fff0d8" c2="#f7c489" c3="#c9834e"
-          className={`${styles.planetWarmMoon} ${styles.planetWarmFade}`} style={{ "--bd": "10.5s", "--bdel": "-5s" }} />
-
-        <SpacePlanet uid="coolFar" c1="#f0e6ff" c2="#a98cf2" c3="#5d3fae" ring="#cdb4ff" band
-          className={`${styles.planetCoolFar} ${styles.planetCoolFade}`} style={{ "--bd": "14s", "--bdel": "-2s" }} />
-        <SpacePlanet uid="coolNear" c1="#d9ecff" c2="#8fb0f2" c3="#4f68b8" crater
-          className={`${styles.planetCoolNear} ${styles.planetCoolFade}`} style={{ "--bd": "9.5s", "--bdel": "-3.5s" }} />
-        <SpacePlanet uid="coolMoon" c1="#ffe3f2" c2="#c9a0e8" c3="#7c4fb4" ring="#e3c8ff"
-          className={`${styles.planetCoolMoon} ${styles.planetCoolFade}`} style={{ "--bd": "11s", "--bdel": "-6s" }} />
-
-        <Asteroid tone="a1" className={styles.asteroidFar} />
-        <Asteroid tone="a2" className={styles.asteroidNear} />
+        <img className={`${styles.starImg} ${styles.starMid}`} src="/space/stars-mid.webp" alt="" loading="lazy" decoding="async" draggable={false} />
+        <SpacePlanetImg src="/space/planet-giant-blue.webp" className={`${styles.planetGiantBlue} ${styles.planetWarmFade}`} style={{ "--bd": "19s", "--bdel": "-5s" }} />
+        <SpacePlanetImg src="/space/planet-ringed-blue.webp" className={`${styles.planetRingedBlue} ${styles.planetWarmFade}`} style={{ "--bd": "16s", "--bdel": "-2s" }} />
+        <SpacePlanetImg src="/space/planet-icy.webp" className={styles.planetIcy} style={{ "--bd": "14s", "--bdel": "-7s" }} />
+        <SpacePlanetImg src="/space/planet-ringed-purple.webp" className={`${styles.planetRingedPurple} ${styles.planetCoolFade}`} style={{ "--bd": "17s", "--bdel": "-3s" }} />
+        <SpacePlanetImg src="/space/planet-giant-purple.webp" className={`${styles.planetGiantPurple} ${styles.planetCoolFade}`} style={{ "--bd": "20s", "--bdel": "-8s" }} />
       </div>
 
-      {/* غبار کیهانی پایین صحنه (بوکه‌ی لایه‌ی پیش‌زمینه) */}
+      {/* پیش‌زمینه: ستاره‌های نزدیک، غبار کیهانی، شهاب گذرا و وینیت سینمایی */}
       <div className={`${styles.layer} ${styles.parallaxFront}`}>
-        <span className={`${styles.dustCloud} ${styles.dustWarm}`} />
-        <span className={`${styles.dustCloud} ${styles.dustCool}`} />
-        <span className={styles.bokeh} />
+        <img className={`${styles.starImg} ${styles.starNear}`} src="/space/stars-near.webp" alt="" loading="lazy" decoding="async" draggable={false} />
+        <img className={styles.dustImg} src="/space/dust.webp" alt="" loading="lazy" decoding="async" draggable={false} />
+        <span className={styles.shootWrap}><span className={styles.shootStar} /></span>
+        <span className={styles.vignette} />
       </div>
     </div>
   );
@@ -362,12 +235,8 @@ function SpaceBackground() {
 function SceneTransition() {
   return (
     <div className={styles.transition} aria-hidden="true">
-      <div className={styles.skyWarm} />
-      <div className={styles.skyCool} />
       <div className={`${styles.glow} ${styles.glowWarm}`} />
       <div className={`${styles.glow} ${styles.glowCool}`} />
-      <div className={`${styles.floorGlow} ${styles.warmOnly}`} />
-      <div className={`${styles.floorGlow} ${styles.coolOnly}`} />
     </div>
   );
 }
@@ -384,6 +253,7 @@ function SpaceParticles() {
           style={{
             left: p.left, top: p.top, width: p.size, height: p.size,
             background: p.color,
+            boxShadow: `0 0 7px 1px ${p.color}66`,
             "--pdur": `${p.dur}s`, "--pdel": `${p.delay}s`, "--pdx": p.dx, "--pdy": p.dy,
           }}
         />
