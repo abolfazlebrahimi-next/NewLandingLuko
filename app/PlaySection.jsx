@@ -12,7 +12,7 @@
  */
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import styles from "./PlaySection.module.css";
 
 const GAMES = [
@@ -83,34 +83,44 @@ const GAMES = [
     preferredHeight: 720,
     layoutMode: "wide",
   },
-  {
-    /* بازی هنوز تعریف نشده؛ بعد از افزودن فایل بازی در public، gameUrl را تعیین کنید */
-    id: "g6",
-    title: "کارگاه رنگ‌ها",
-    category: "هنر و خلاقیت",
-    description: "رنگ‌ها را قاطی کن، نقاشی بکش و اثر هنری خودت را بساز!",
-    fullDescription: "رنگ‌ها را قاطی کن، نقاشی بکش و اثر هنری خودت را بساز!",
-    characterImage: "/characters/play-g6.webp",
-    gradient: "linear-gradient(160deg, #5BA8FF 0%, #2F6FDE 100%)",
-    gameUrl: null,
-    comingSoon: true,
-    preferredWidth: 1280,
-    preferredHeight: 720,
-    layoutMode: "wide",
-  },
 ];
 
-/* هندسه‌ی بادبزن شش‌کارته (محاسبه‌شده با شبیه‌سازی رستری: عنوان/چیپ/دکمه هیچ‌وقت زیر همسایه نمی‌روند) */
-const FAN_DESIGN_W = 1560; // عرض طراحی صحنه؛ کارت‌ها زیر این عرض با --fs مقیاس می‌شوند
-const FAN_SPREAD = 240; // فاصله‌ی مراکز کارت‌های مجاور در مقیاس طراحی
-const FAN_ROT_STEP = 5; // چرخش هر کارت نسبت به مرکز (مجموع ‎±12.5 درجه)
-const FAN_DROP = 54; // افت کارت‌های کناری نسبت به میانی‌ها (قوس بادبزن)
+/*
+ * هندسه‌ی بادبزن پنج‌کارته (با شبیه‌سازی رستری تنظیم شده: عنوان/چیپ/دکمه/توضیح هیچ‌کارت زیر همسایه نمی‌رود).
+ * کارت مرکزی Scale 1 و بدون چرخش، مجاورها 0.88 با چرخش ۵ درجه، انتهایی‌ها 0.76 با چرخش ۱۰ درجه؛ پلکان عمودی DY1/DY2.
+ * win: بازه‌ی Timeline اسکرول هر کارت — اول مرکز، بعد مجاورها از پشت مرکز، و در پایان انتهایی‌ها با تأخیر.
+ */
+const FAN_DESIGN_W = 1560;
+const FAN_DESIGN_H = 560;
+const FAN_S1 = 228;
+const FAN_DY1 = 36;
+const FAN_DY2 = 68;
+const FAN_DECK_DY = 14;
+const FAN_DECK_SCALE = 0.92;
+const FAN_TIERS = [
+  { scale: 0.76, rot: -10, off: -2, win: [0.58, 0.94], z: 31 },
+  { scale: 0.88, rot: -5, off: -1, win: [0.36, 0.68], z: 41 },
+  { scale: 1, rot: 0, off: 0, win: [0.03, 0.38], z: 50 },
+  { scale: 0.88, rot: 5, off: 1, win: [0.36, 0.68], z: 42 },
+  { scale: 0.76, rot: 10, off: 2, win: [0.58, 0.94], z: 32 },
+];
+
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const smootherstep = (t) => {
   const x = clamp01(t);
   return x * x * x * (x * (x * 6 - 15) + 10);
 };
+
+/* مسیر حرکتی یک کارت در Timeline: ۷ کلیدفریم با easing منحنی نرم روی بازه‌ی win */
+const EASE_KEYS = [0, 0.15, 0.32, 0.5, 0.68, 0.85, 1];
+function easeTrack(win, from, to) {
+  const [a, b] = win;
+  return {
+    input: EASE_KEYS.map((f) => a + (b - a) * f),
+    output: EASE_KEYS.map((f) => lerp(from, to, smootherstep(f))),
+  };
+}
 
 /* ---------- آیکن‌ها ---------- */
 
@@ -158,18 +168,21 @@ function CloseGlyph() {
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 /* هوک عرض کانتینر (برای محاسبه‌ی فاصله‌ی بادبزن) */
-function useMeasureWidth(ref) {
-  const [width, setWidth] = useState(0);
+function useMeasureSize(ref) {
+  const [size, setSize] = useState({ w: 0, h: 0 });
   useIsoLayoutEffect(() => {
     const el = ref.current;
     if (!el) return undefined;
-    setWidth(el.clientWidth);
+    setSize({ w: el.clientWidth, h: el.clientHeight });
     if (!("ResizeObserver" in window)) return undefined;
-    const ro = new ResizeObserver((entries) => setWidth(entries[0].contentRect.width));
+    const ro = new ResizeObserver((entries) => {
+      const r = entries[0].contentRect;
+      setSize({ w: r.width, h: r.height });
+    });
     ro.observe(el);
     return () => ro.disconnect();
   }, [ref]);
-  return width;
+  return size;
 }
 
 /* هوک تشخیص موبایل (برای انتخاب چیدمان بادبزنی/کاروسل) */
@@ -275,93 +288,75 @@ function GameCardFace({ game, hidden, onOpen }) {
 
 /* ---------- دسکتاپ: دسته‌کارت بادبزنی وابسته به اسکرول ---------- */
 
-function FanCards({ scrollYProgress, hiddenId, onOpen, reduceMotion }) {
-  const stageRef = useRef(null);
-  const stageW = useMeasureWidth(stageRef);
-  const fs = stageW > 0 ? Math.min(1, stageW / FAN_DESIGN_W) : 1;
-  const elRefs = useRef([]);
-  const fanRef = useRef(reduceMotion ? 1 : 0);
-  const hoverRef = useRef(null);
-  const writeRef = useRef(null);
+function FanCardItem({ game, tier, progress, fs, isHover, isDim, settled, onHover, hidden, onOpen }) {
+  const finalX = tier.off * FAN_S1 * fs;
+  const finalY = (tier.off === 0 ? 0 : Math.abs(tier.off) === 1 ? FAN_DY1 : FAN_DY2) * fs;
 
-  /*
-   * ترنسفورم کارت‌ها مستقیم روی DOM نوشته می‌شود (بدون re-render هنگام اسکرول).
-   * حالت نهایی: فاصله‌ی مراکز FAN_SPREAD، قوس FAN_DROP و چرخش پلکانی —
-   * با مقیاس --fs در عرض‌های کمتر از طرح، هندسه دقیقاً حفظ می‌شود و عنوان هیچ کارت زیر همسایه نمی‌رود.
-   */
-  const write = (fanVal) => {
-    const fan = reduceMotion ? 1 : fanVal;
-    const settled = reduceMotion || fan >= 0.99;
-    const hoveredId = settled ? hoverRef.current : null;
-    const hoverIdx = hoveredId ? GAMES.findIndex((g) => g.id === hoveredId) : -1;
-    const mid = (GAMES.length - 1) / 2;
+  /* مسیر هر کارت در Timeline واحد اسکرول: دسته‌ی مرکز → موقعیت نهایی (با easing نرم) */
+  const xTr = easeTrack(tier.win, 0, finalX);
+  const yTr = easeTrack(tier.win, FAN_DECK_DY * fs, finalY);
+  const rTr = easeTrack(tier.win, 0, tier.rot);
+  const sTr = easeTrack(tier.win, tier.scale * FAN_DECK_SCALE, tier.scale);
+  const x = useTransform(progress, xTr.input, xTr.output);
+  const y = useTransform(progress, yTr.input, yTr.output);
+  const r = useTransform(progress, rTr.input, rTr.output);
+  const sc = useTransform(progress, sTr.input, sTr.output);
+  const transform = useTransform([x, y, r, sc], ([xv, yv, rv, sv]) =>
+    `translate3d(${xv.toFixed(2)}px, ${yv.toFixed(2)}px, 0) rotate(${rv.toFixed(2)}deg) scale(${sv.toFixed(4)})`
+  );
 
-    GAMES.forEach((game, i) => {
-      const el = elRefs.current[i];
-      if (!el) return;
-      const off = i - mid;
-      const t = smootherstep((fan - (0.03 + i * 0.055)) / 0.5);
-      let x = lerp(off * 12 * fs, off * FAN_SPREAD * fs, t);
-      let y = lerp(-6 * Math.abs(off) * fs, FAN_DROP * (off / mid) ** 2 * fs, t);
-      let rot = lerp(off * 1.8, off * FAN_ROT_STEP, t);
-      let scale = lerp(0.94, 1, t);
-      let opacity = 1;
-      let zIndex = 10 + (GAMES.length - 1 - i);
-
-      if (hoveredId) {
-        if (hoveredId === game.id) {
-          rot = off * FAN_ROT_STEP * 0.12;
-          y -= 26 * fs;
-          scale *= 1.05;
-          zIndex = 200;
-        } else {
-          x += Math.sign(i - hoverIdx) * 16 * fs;
-          scale *= 0.97;
-          opacity = 0.94;
-        }
-      }
-
-      el.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${rot}deg) scale(${scale})`;
-      el.style.opacity = String(opacity);
-      el.style.zIndex = String(zIndex);
-      el.style.transition = settled ? "transform .55s cubic-bezier(.22,1.15,.36,1), opacity .35s ease" : "none";
-    });
-  };
-  useIsoLayoutEffect(() => {
-    writeRef.current = write;
-  });
-
-  useMotionValueEvent(scrollYProgress, "change", (v) => {
-    fanRef.current = v;
-    if (!reduceMotion) writeRef.current?.(v);
-  });
-
-  /* رسم اولیه و پس از تغییر اندازه — قبل از Paint */
-  useIsoLayoutEffect(() => {
-    fanRef.current = scrollYProgress.get();
-    writeRef.current?.(fanRef.current);
-  }, [fs, reduceMotion, scrollYProgress]);
+  const hoverActive = settled && isHover;
+  const hoverTransform = hoverActive
+    ? `translateY(${(-14 * fs).toFixed(2)}px) rotate(${-tier.rot}deg) scale(1.045)`
+    : settled && isDim
+      ? "scale(0.97)"
+      : undefined;
 
   return (
-    <div className={styles.fanStage} ref={stageRef} style={{ "--fs": fs }}>
+    <motion.div
+      className={styles.fanCard}
+      style={{ transform, zIndex: hoverActive ? 300 : tier.z }}
+      onMouseEnter={() => onHover(game.id)}
+      onMouseLeave={() => onHover(null)}
+    >
+      <div
+        className={styles.fanHover}
+        style={{ transform: hoverTransform, opacity: settled && isDim && !isHover ? 0.93 : 1 }}
+      >
+        <GameCardFace game={game} hidden={hidden} onOpen={onOpen} />
+      </div>
+    </motion.div>
+  );
+}
+
+function FanCards({ progress, hiddenId, onOpen, reduceMotion }) {
+  const areaRef = useRef(null);
+  const { w, h } = useMeasureSize(areaRef);
+  const fs = w > 0 && h > 0 ? Math.min(1, w / FAN_DESIGN_W, h / FAN_DESIGN_H) : 1;
+  const [hoveredId, setHoveredId] = useState(null);
+  const [settled, setSettled] = useState(Boolean(reduceMotion));
+
+  useMotionValueEvent(progress, "change", (v) => {
+    const s = reduceMotion || v >= 0.98;
+    setSettled((cur) => (cur === s ? cur : s));
+  });
+
+  return (
+    <div className={styles.fanArea} ref={areaRef} style={{ "--fs": fs }}>
       {GAMES.map((game, i) => (
-        <div
+        <FanCardItem
           key={game.id}
-          ref={(el) => {
-            elRefs.current[i] = el;
-          }}
-          className={styles.fanCard}
-          onMouseEnter={() => {
-            hoverRef.current = game.id;
-            writeRef.current?.(fanRef.current);
-          }}
-          onMouseLeave={() => {
-            hoverRef.current = null;
-            writeRef.current?.(fanRef.current);
-          }}
-        >
-          <GameCardFace game={game} hidden={hiddenId === game.id} onOpen={onOpen} />
-        </div>
+          game={game}
+          tier={FAN_TIERS[i]}
+          progress={progress}
+          fs={fs}
+          isHover={hoveredId === game.id}
+          isDim={Boolean(hoveredId) && hoveredId !== game.id}
+          settled={settled}
+          onHover={setHoveredId}
+          hidden={hiddenId === game.id}
+          onOpen={onOpen}
+        />
       ))}
     </div>
   );
@@ -728,10 +723,13 @@ export default function PlaySection() {
   const isMobile = useIsMobile();
   const modalCloseRef = useRef(null);
 
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start end", "center center"] });
+  /* Timeline واحد: پیشرفت اسکرول در مسیر Pin‌شده‌ی سکشن (start-start تا end-end) */
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
+  const finalProgress = useMotionValue(1);
+  const progress = reduceMotion ? finalProgress : scrollYProgress;
   /* هدر سکشن مستقیم از MotionValue تغذیه می‌شود (بدون re-render هنگام اسکرول) */
-  const headOpacity = useTransform(scrollYProgress, [0, 0.45], [0.12, 1]);
-  const headY = useTransform(scrollYProgress, [0, 0.45], [26, 0]);
+  const headOpacity = useTransform(progress, [0, 0.2], [0.15, 1]);
+  const headY = useTransform(progress, [0, 0.2], [18, 0]);
 
   const openGame = GAMES.find((g) => g.id === openId) || null;
 
@@ -767,20 +765,26 @@ export default function PlaySection() {
   };
 
   return (
-    <section className={styles.playSection} ref={sectionRef} aria-label="بازی‌های آموزشی لوکو برای بازی مستقیم">
-      <motion.div
-        className={styles.playHead}
-        style={{ opacity: reduceMotion ? 1 : headOpacity, y: reduceMotion ? 0 : headY }}
-      >
-        <h2 className={styles.playTitle}>این بار خودت بازی کن!</h2>
-        <p className={styles.playSub}>چهار بازی، چهار دنیای متفاوت؛ آماده‌ای با بازی کردن چیزهای تازه‌ای کشف کنی؟</p>
-      </motion.div>
+    <section
+      className={`${styles.playSection}${reduceMotion ? ` ${styles.playSectionStatic}` : ""}`}
+      ref={sectionRef}
+      aria-label="بازی‌های آموزشی لوکو برای بازی مستقیم"
+    >
+      <div className={`${styles.playSticky}${reduceMotion ? ` ${styles.playStickyStatic}` : ""}`}>
+        <motion.div
+          className={styles.playHead}
+          style={{ opacity: reduceMotion ? 1 : headOpacity, y: reduceMotion ? 0 : headY }}
+        >
+          <h2 className={styles.playTitle}>این بار خودت بازی کن!</h2>
+          <p className={styles.playSub}>دنیای بازی‌های لوکو؛ آماده‌ای چیزهای تازه‌ای کشف کنی؟</p>
+        </motion.div>
 
-      {isMobile ? (
-        <MobileCarousel openId={openId} hiddenId={hiddenId} onOpen={handleOpen} reduceMotion={reduceMotion} />
-      ) : (
-        <FanCards scrollYProgress={scrollYProgress} hiddenId={hiddenId} onOpen={handleOpen} reduceMotion={reduceMotion} />
-      )}
+        {isMobile ? (
+          <MobileCarousel openId={openId} hiddenId={hiddenId} onOpen={handleOpen} reduceMotion={reduceMotion} />
+        ) : (
+          <FanCards progress={progress} hiddenId={hiddenId} onOpen={handleOpen} reduceMotion={reduceMotion} />
+        )}
+      </div>
 
       <AnimatePresence>
         {openGame && (
