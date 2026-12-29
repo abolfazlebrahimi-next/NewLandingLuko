@@ -20,8 +20,10 @@ const STUDENT_PLACEHOLDERS = [
  * «صدای متخصصان آموزش» — کاروسل Coverflow با دقیقاً سه کارت مستقل:
  * کارت فعال در مرکز (کارت سفید یکپارچه‌ی تصویر + متن) و دو کارت غیرفعال در چپ و راست
  * که فقط تصویر دارند و کمی پشت کارت مرکزی‌اند.
- * حرکت مبتنی بر activeIndex است (نه اسکرول افقی): با کلیک روی کارت کناری، نشانگرها،
- * کشیدن لمسی یا کلیدهای جهت، هر کارت با انیمیشن فنری به موقعیت Left / Center / Right می‌رود.
+ * حرکت مبتنی بر activeIndex است (نه اسکرول افقی): اسکرول صفحه در باند این بخش کارت را
+ * عوض می‌کند (رو به پایین: کارت بعدی، رو به بالا: کارت قبلی)؛ کلیک روی کارت کناری، نشانگرها،
+ * کشیدن لمسی و کلیدهای جهت هم همین activeIndex را عوض می‌کنند و هر کارت با انیمیشن فنری
+ * به موقعیت Left / Center / Right می‌رود.
  * محتوای کارت‌ها فعلاً نمونه است و باید پس از تأیید رسمی با اطلاعات واقعی جایگزین شود.
  */
 const EXPERT_CARDS = [
@@ -69,6 +71,7 @@ const COVERFLOW = {
   overlap: 32,
   inset: 8,
   tilt: 18,
+  stackTilt: 34,
 };
 
 const SPRING = { type: "spring", stiffness: 230, damping: 28, mass: 0.9 };
@@ -106,10 +109,13 @@ function measureCoverflow(containerWidth, viewportHeight) {
     };
   }
 
-  const peek = width >= 520 ? sideWidth - overlap : 20;
-  const centerW = Math.round(Math.min(centerWidth, width - 2 * (peek + 6)));
-  const imageH = Math.round((centerW - inner) * (width >= 520 ? 0.72 : 0.8));
-  const textH = width >= 520 ? 208 : 236;
+  const wide = width >= 520;
+  const compact = viewportHeight < 720;
+  /* در موبایل از کارت‌های کناری بیشتر پیداست (۵۴px) تا با چرخش‌شان دیده شوند؛ کارت مرکزی همان عرض را می‌ماند */
+  const peek = wide ? sideWidth - overlap : 54;
+  const centerW = Math.round(Math.min(centerWidth, width - 2 * (wide ? peek + 6 : 44)));
+  const imageH = Math.round((centerW - inner) * (wide ? 0.72 : compact ? 0.62 : 0.8));
+  const textH = wide ? 208 : compact ? 220 : 236;
   const centerH = inner + imageH + textH;
   const sideH = Math.round((centerH * sideHeight) / centerHeight);
   return {
@@ -184,7 +190,8 @@ function ExpertCoverCard({ card, index, activeIndex, crossingIndex, metrics, ins
   const y = isCenter ? -centerH / 2 : -sideH / 2;
   const width = isCenter ? centerW : sideW;
   const height = isCenter ? centerH : sideH;
-  const rotateY = isCenter ? 0 : isNext ? -COVERFLOW.tilt : COVERFLOW.tilt;
+  const tilt = metrics.mode === "stack" ? COVERFLOW.stackTilt : COVERFLOW.tilt;
+  const rotateY = isCenter ? 0 : isNext ? -tilt : tilt;
   /* کارتی که از یک سمت به سمت دیگر رد می‌شود، از پشت کارت‌های دیگر می‌گذرد */
   const zIndex = isCenter ? 3 : isCrossing ? 1 : 2;
 
@@ -267,7 +274,7 @@ function ExpertCoverCard({ card, index, activeIndex, crossingIndex, metrics, ins
   );
 }
 
-function ExpertCoverflow() {
+function ExpertCoverflow({ trackRef }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [metrics, setMetrics] = useState(DEFAULT_METRICS);
   const [instant, setInstant] = useState(true);
@@ -321,18 +328,62 @@ function ExpertCoverflow() {
     return () => window.clearTimeout(timer);
   }, [activeIndex]);
 
-  const step = (delta) => {
-    setActiveIndex((current) => (current + delta + EXPERT_CARDS.length) % EXPERT_CARDS.length);
+  /* اسکرول صفحه در باندِ بخش، منبعِ حقیقتِ activeIndex است (رو به پایین: بعدی، رو به بالا: قبلی) */
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return undefined;
+    let frame = 0;
+    const sync = () => {
+      frame = 0;
+      const rect = track.getBoundingClientRect();
+      const runway = rect.height - window.innerHeight;
+      if (runway <= 0) return;
+      const progress = Math.min(Math.max(-rect.top / runway, 0), 1);
+      const next = Math.min(EXPERT_CARDS.length - 1, Math.floor(progress * EXPERT_CARDS.length));
+      setActiveIndex((current) => (current === next ? current : next));
+    };
+    const requestSync = () => {
+      if (!frame) frame = window.requestAnimationFrame(sync);
+    };
+    sync();
+    window.addEventListener("scroll", requestSync, { passive: true });
+    window.addEventListener("resize", requestSync);
+    return () => {
+      window.removeEventListener("scroll", requestSync);
+      window.removeEventListener("resize", requestSync);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [trackRef]);
+
+  /* رفتن به یک کارت: صفحه به میانه‌ی باندِ همان کارت می‌رود تا اسکرول و activeIndex همیشه یکی باشند */
+  const goTo = (index) => {
+    const target = Math.min(Math.max(index, 0), EXPERT_CARDS.length - 1);
+    const track = trackRef.current;
+    if (!track) {
+      setActiveIndex(target);
+      return;
+    }
+    const rect = track.getBoundingClientRect();
+    const runway = rect.height - window.innerHeight;
+    const top = rect.top + window.scrollY + ((target + 0.5) / EXPERT_CARDS.length) * runway;
+    const stuck = rect.top <= 0 && rect.bottom >= window.innerHeight;
+    if (stuck) {
+      /* بخش چسبان است و جابه‌جاییِ صفحه دیده نمی‌شود؛ کارت بلافاصله عوض می‌شود */
+      window.scrollTo({ top, behavior: "instant" });
+      setActiveIndex(target);
+      return;
+    }
+    window.scrollTo({ top, behavior: reduceMotion ? "instant" : "smooth" });
   };
 
   const handleKeyDown = (event) => {
     /* RTL: کارت بعدی سمت چپ است */
     if (event.key === "ArrowLeft") {
       event.preventDefault();
-      step(1);
+      goTo(activeIndex + 1);
     } else if (event.key === "ArrowRight") {
       event.preventDefault();
-      step(-1);
+      goTo(activeIndex - 1);
     }
   };
 
@@ -340,14 +391,14 @@ function ExpertCoverflow() {
     const { offset, velocity } = info;
     if (Math.abs(offset.x) > 4) ignoreTapRef.current = true;
     /* کشیدن به راست → کارت بعدی (سمت چپ) وسط می‌آید؛ کشیدن به چپ → کارت قبلی */
-    if (offset.x > 50 || velocity.x > 400) step(1);
-    else if (offset.x < -50 || velocity.x < -400) step(-1);
+    if (offset.x > 50 || velocity.x > 400) goTo(activeIndex + 1);
+    else if (offset.x < -50 || velocity.x < -400) goTo(activeIndex - 1);
     window.setTimeout(() => { ignoreTapRef.current = false; }, 80);
   };
 
   const selectCard = (index) => {
     if (ignoreTapRef.current) return;
-    setActiveIndex(index);
+    goTo(index);
   };
 
   return (
@@ -394,7 +445,7 @@ function ExpertCoverflow() {
               className={`expert-dot${index === activeIndex ? " is-on" : ""}`}
               aria-label={`نمایش کارت ${EXPERT_STEP_LABELS[index]}`}
               aria-current={index === activeIndex ? "true" : undefined}
-              onClick={() => setActiveIndex(index)}
+              onClick={() => goTo(index)}
             >
               <i aria-hidden="true" />
             </button>
@@ -489,6 +540,7 @@ function ProofMarquee({ items, type, label }) {
 
 export default function SocialProof() {
   const rootRef = useRef(null);
+  const expertTrackRef = useRef(null);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -528,16 +580,18 @@ export default function SocialProof() {
         {/* ============ صدای متخصصان آموزش — کاروسل Coverflow سه‌کارته ============ */}
         <section className="proof-experts" aria-labelledby="proof-experts-title">
           <div className="proof-expert-backdrop" aria-hidden="true" />
-          <div className="expert-stage">
-            <div className="proof-expert-topline">
-              <ProofHeading
-                light
-                eyebrow="دیدگاه تخصصی، با منبع معتبر"
-                title="صدای متخصصان آموزش"
-                description="نام، تصویر و توصیه فقط پس از دریافت و تأیید رسمی منتشر می‌شود."
-              />
+          <div className="expert-track" ref={expertTrackRef}>
+            <div className="expert-stage">
+              <div className="proof-expert-topline">
+                <ProofHeading
+                  light
+                  eyebrow="دیدگاه تخصصی، با منبع معتبر"
+                  title="صدای متخصصان آموزش"
+                  description="نام، تصویر و توصیه فقط پس از دریافت و تأیید رسمی منتشر می‌شود."
+                />
+              </div>
+              <ExpertCoverflow trackRef={expertTrackRef} />
             </div>
-            <ExpertCoverflow />
           </div>
         </section>
 

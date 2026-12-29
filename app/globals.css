@@ -1211,7 +1211,7 @@ body {
     linear-gradient(115deg, rgba(20, 12, 38, .09), transparent 52%, rgba(255, 255, 255, .07));
   pointer-events: none;
 }
-/* بخش «صدای متخصصان آموزش»: یک صفحه با کاروسل Coverflow سه‌کارته */
+/* بخش «صدای متخصصان آموزش»: باند اسکرول با stage چسبان؛ اسکرول رو به پایین/بالا کارت‌ها را عوض می‌کند */
 .proof-experts {
   --proof-accent: #ffe17a;
   position: relative;
@@ -1358,13 +1358,20 @@ body {
 /* دقیقاً سه کارت: چپ (غیرفعال) · مرکز (فعال) · راست (غیرفعال).
    موقعیت و ابعاد کارت‌ها با framer-motion و بر اساس activeIndex انیمیت می‌شود؛
    این بخش فقط ظاهر، لایه‌بندی و کانتینر شفاف را تعریف می‌کند. */
+/* باند اسکرول: یک صفحه + دو گام (هر گام = یک تعویض کارت با اسکرول) */
+.expert-track {
+  --expert-step: 65svh;
+  position: relative;
+  height: calc(100svh + var(--expert-step) * 2);
+}
 .expert-stage {
   --stage-pad: clamp(20px, 4.6vw, 60px);
-  position: relative;
+  position: sticky;
+  top: 0;
   display: flex;
-  min-height: 100vh;
-  min-height: 100svh;
-  min-height: 100dvh;
+  height: 100vh;
+  height: 100svh;
+  height: 100dvh;
   flex-direction: column;
   justify-content: center;
   gap: clamp(18px, 2.6vh, 26px);
@@ -1864,6 +1871,7 @@ body {
   .proof-heading > p { margin-top: 9px; font-size: 13px; line-height: 1.65; }
   .proof-review-note,
   .proof-student-note { min-height: 38px; max-width: 100%; padding: 8px 11px; font-size: 9px; white-space: normal; }
+  .expert-track { --expert-step: 55svh; }
   .expert-stage { --stage-pad: 14px; gap: 14px; padding: 20px var(--stage-pad); }
   /* موبایل: تصویر بالا و متن پایین در یک کارت؛ از کارت‌های کناری فقط نوکشان پیداست */
   .expert-cover-text-inner { padding: 16px 18px 18px; }
