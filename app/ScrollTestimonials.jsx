@@ -514,6 +514,9 @@ function ScrollTestimonialsScene() {
     let raf = 0;
     const progress = { value: 0, started: false };
     const anim = { current: 0, started: false };
+    /* پارالاکس موس: هدف و مقدار جاریِ نرم‌شده (۱- تا ۱+) */
+    const mouseTarget = { x: 0, y: 0 };
+    const mouseCurrent = { x: 0, y: 0 };
     let lastDrawn = -1;
     let lastDesired = -1;
 
@@ -613,6 +616,11 @@ function ScrollTestimonialsScene() {
       stage.style.setProperty("--h2", scene.headingCool.toFixed(3));
       stage.style.setProperty("--pw", scene.planetWarm.toFixed(3));
       stage.style.setProperty("--pc", scene.planetCool.toFixed(3));
+      /* موس نرم به سمت هدف حرکت می‌کند تا کاراکتر و صحنه «زنده» تعقیبش کنند */
+      mouseCurrent.x += (mouseTarget.x - mouseCurrent.x) * (reduced ? 1 : 0.09);
+      mouseCurrent.y += (mouseTarget.y - mouseCurrent.y) * (reduced ? 1 : 0.09);
+      stage.style.setProperty("--mx", mouseCurrent.x.toFixed(3));
+      stage.style.setProperty("--my", mouseCurrent.y.toFixed(3));
 
       for (const entry of cardRegistry.current.values()) {
         const opacity = entry.kind === "parents"
@@ -638,8 +646,11 @@ function ScrollTestimonialsScene() {
       drawNearest(frameIdx);
 
       const frameSettled = Math.abs(scene.frame - anim.current) < 0.03;
+      const mouseSettled =
+        Math.abs(mouseTarget.x - mouseCurrent.x) < 0.002 &&
+        Math.abs(mouseTarget.y - mouseCurrent.y) < 0.002;
       /* فریم در حال لود: حلقه متوقف می‌شود و onload دوباره tick را بیدار می‌کند */
-      if (!settled || !frameSettled) raf = requestAnimationFrame(tick);
+      if (!settled || !frameSettled || !mouseSettled) raf = requestAnimationFrame(tick);
     }
 
     const onResize = () => {
@@ -654,10 +665,29 @@ function ScrollTestimonialsScene() {
       schedule();
     };
 
+    /* حرکت موس روی صحنه: کاراکتر به سمت اشاره‌گر خم می‌شود و لایه‌ها پارالاکس می‌گیرند */
+    const onPointerMove = (e) => {
+      if (reduced) return;
+      const r = stage.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      mouseTarget.x = Math.min(1, Math.max(-1, ((e.clientX - r.left) / r.width - 0.5) * 2));
+      mouseTarget.y = Math.min(1, Math.max(-1, ((e.clientY - r.top) / r.height - 0.5) * 2));
+      schedule();
+    };
+    const onPointerLeave = () => {
+      mouseTarget.x = 0;
+      mouseTarget.y = 0;
+      schedule();
+    };
+    stage.addEventListener("pointermove", onPointerMove);
+    stage.addEventListener("pointerleave", onPointerLeave);
+
     schedule();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", onResize);
     return () => {
+      stage.removeEventListener("pointermove", onPointerMove);
+      stage.removeEventListener("pointerleave", onPointerLeave);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", onResize);
       if (raf) cancelAnimationFrame(raf);

@@ -67,7 +67,7 @@
   top: 55%;
   width: 82vmin;
   height: 82vmin;
-  transform: translate(-50%, -50%);
+  transform: translate(calc(-50% + var(--mx, 0) * -26px), calc(-50% + var(--my, 0) * -16px));
 }
 
 .glowWarm {
@@ -120,13 +120,17 @@
 .layer {
   position: absolute;
   inset: -6% 0;
-  transform: translate3d(0, calc(var(--p, 0) * var(--par, 0px)), 0);
+  transform: translate3d(
+    calc(var(--mx, 0) * var(--mxp, 0px)),
+    calc(var(--p, 0) * var(--par, 0px) + var(--my, 0) * var(--myp, 0px)),
+    0
+  );
 }
 
-.parallaxFar { --par: -30px; }
-.parallaxMid { --par: -66px; }
-.parallaxNear { --par: -110px; }
-.parallaxFront { --par: -150px; }
+.parallaxFar { --par: -30px; --mxp: 6px; --myp: 4px; }
+.parallaxMid { --par: -66px; --mxp: 12px; --myp: 8px; }
+.parallaxNear { --par: -110px; --mxp: 20px; --myp: 13px; }
+.parallaxFront { --par: -150px; --mxp: 30px; --myp: 18px; }
 
 /* پرتوهای حجمی نور از بالای صحنه */
 .beam {
@@ -432,10 +436,12 @@
   inset: 0;
   z-index: 6;
   pointer-events: none;
+  transform: translate3d(calc(var(--mx, 0) * 11px), calc(var(--my, 0) * 8px), 0);
 }
 
 .cardLayerDeep {
   z-index: 3;
+  transform: translate3d(calc(var(--mx, 0) * 5px), calc(var(--my, 0) * 4px), 0);
 }
 
 .card {
@@ -602,8 +608,11 @@
   /* پایین‌تر از مرکز: زیر عنوان، با فضای تنفس بالای سر */
   padding-top: 17vh;
   pointer-events: none;
-  /* بزرگ‌شدن و بالا کشیده‌شدن بسیار ملایم کاراکتر در طول سفر */
-  transform: scale(calc(1 + var(--p, 0) * .03)) translateY(calc(var(--p, 0) * -8px));
+  /* بزرگ‌شدن ملایم در طول سفر + تعقیب موس: جابه‌جایی و خم‌شدن به سمت اشاره‌گر */
+  transform:
+    translate3d(calc(var(--mx, 0) * 22px), calc(var(--my, 0) * 12px - var(--p, 0) * 8px), 0)
+    rotate(calc(var(--mx, 0) * 1.8deg))
+    scale(calc(1 + var(--p, 0) * .03));
 }
 
 .charFloat {
@@ -654,6 +663,7 @@
   inset: 0;
   z-index: 7;
   pointer-events: none;
+  transform: translate3d(calc(var(--mx, 0) * 17px), calc(var(--my, 0) * 11px), 0);
 }
 
 .particle {
@@ -677,6 +687,7 @@
   display: grid;
   place-items: center;
   pointer-events: none;
+  transform: translate3d(calc(var(--mx, 0) * -8px), calc(var(--my, 0) * -5px), 0);
 }
 
 .heading {
