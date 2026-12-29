@@ -150,7 +150,7 @@ function ProofHeading({ eyebrow, title, description, light = false }) {
  *   جایگاه  ۰ → Center · جایگاه ۱ → Left (کارت بعدی) · جایگاه ۱- → Right (کارت قبلی)
  * موقعیت (x, y)، ابعاد (width, height) و چرخش (rotateY) هر کارت با انیمیشن فنری تغییر می‌کند.
  */
-function ExpertCoverCard({ card, index, activeIndex, crossingIndex, metrics, instant, reduceMotion, onSelect }) {
+function ExpertCoverCard({ card, index, activeIndex, crossingIndex, metrics, instant, reduceMotion, progress = 0, onSelect }) {
   const total = EXPERT_CARDS.length;
   const slot = ((index - activeIndex + 1 + total) % total) - 1;
   const isCenter = slot === 0;
@@ -159,10 +159,34 @@ function ExpertCoverCard({ card, index, activeIndex, crossingIndex, metrics, ins
 
   const { centerW, centerH, sideW, sideH, overlap } = metrics;
   const isStack = metrics.mode === "stack";
-  /* موبایل (دسته‌کارت مرجع): جلو چپ و بزرگ‌ترین؛ پشت‌ها کمی کوچک‌تر و پلکانی راست و پایین */
-  const deckScale = isCenter ? 1 : isNext ? 0.9 : 0.81;
-  const deckShift = isCenter ? 0 : isNext ? 48 : 88;
-  const deckDrop = isCenter ? 0 : isNext ? 12 : 22;
+  /* موبایل (دسته‌کارت): جایگاه از پیشرفت پیوسته‌ی اسکرول می‌آید تا کارت‌ها لایو با اسکرول سر بخورند.
+     rel: فاصله از کارت فعال (۰=جلو، ±۱=پشت)؛ بین کلیدها خطی درون‌یابی می‌شود. */
+  const totalCards = EXPERT_CARDS.length;
+  let rel = (((index - progress * (totalCards - 1)) % totalCards) + totalCards) % totalCards;
+  if (rel > totalCards / 2) rel -= totalCards;
+  const DECK_KEYS = [
+    [-1.5, 88, 46, 0.81],
+    [-1, 88, 46, 0.81],
+    [0, 0, 0, 1],
+    [1, 48, 12, 0.9],
+    [1.5, 88, 46, 0.81],
+  ];
+  let deckShift = 0;
+  let deckDrop = 0;
+  let deckScale = 1;
+  if (isStack) {
+    for (let k = 0; k < DECK_KEYS.length - 1; k++) {
+      const [r0, s0, d0, sc0] = DECK_KEYS[k];
+      const [r1, s1, d1, sc1] = DECK_KEYS[k + 1];
+      if (rel >= r0 && rel <= r1) {
+        const t = r1 === r0 ? 0 : (rel - r0) / (r1 - r0);
+        deckShift = s0 + (s1 - s0) * t;
+        deckDrop = d0 + (d1 - d0) * t;
+        deckScale = sc0 + (sc1 - sc0) * t;
+        break;
+      }
+    }
+  }
   const x = isStack
     ? -centerW / 2 - 10 + deckShift
     : isCenter
@@ -180,9 +204,15 @@ function ExpertCoverCard({ card, index, activeIndex, crossingIndex, metrics, ins
   const tilt = isStack ? 0 : COVERFLOW.tilt;
   const rotateY = isCenter ? 0 : isNext ? -tilt : tilt;
   /* کارتی که از یک سمت به سمت دیگر رد می‌شود، از پشت کارت‌های دیگر می‌گذرد */
-  const zIndex = isCenter ? 3 : isCrossing ? 1 : 2;
+  const zIndex = isStack
+    ? Math.round(30 - Math.abs(rel) * 10) + (rel > 0 ? 2 : 0)
+    : isCenter
+      ? 3
+      : isCrossing
+        ? 1
+        : 2;
 
-  const shape = instant || reduceMotion ? INSTANT : SPRING;
+  const shape = instant || reduceMotion || isStack ? INSTANT : SPRING;
   const fade = instant || reduceMotion
     ? INSTANT
     : { opacity: { delay: isCenter ? 0.24 : 0, duration: 0.32, ease: "easeOut" } };
@@ -267,6 +297,7 @@ function ExpertCoverCard({ card, index, activeIndex, crossingIndex, metrics, ins
 
 function ExpertCoverflow({ trackRef }) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [scrollProgress, setScrollProgress] = useState(0);
   const [metrics, setMetrics] = useState(DEFAULT_METRICS);
   const [instant, setInstant] = useState(true);
   const [crossingIndex, setCrossingIndex] = useState(-1);
@@ -332,6 +363,7 @@ function ExpertCoverflow({ trackRef }) {
       const progress = Math.min(Math.max(-rect.top / runway, 0), 1);
       const next = Math.min(EXPERT_CARDS.length - 1, Math.floor(progress * EXPERT_CARDS.length));
       setActiveIndex((current) => (current === next ? current : next));
+      setScrollProgress((current) => (Math.abs(current - progress) > 0.001 ? progress : current));
     };
     const requestSync = () => {
       if (!frame) frame = window.requestAnimationFrame(sync);
@@ -421,6 +453,7 @@ function ExpertCoverflow({ trackRef }) {
               activeIndex={activeIndex}
               crossingIndex={crossingIndex}
               metrics={metrics}
+              progress={scrollProgress}
               instant={instant}
               reduceMotion={reduceMotion}
               onSelect={() => selectCard(index)}

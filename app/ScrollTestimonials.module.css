@@ -828,41 +828,52 @@
 /* ---------- موبایل ---------- */
 @media (max-width: 640px) {
   .track {
-    height: 280vh;
-    height: 280svh;
+    height: 340vh;
+    height: 340svh;
   }
 
   .cardLayerDeep {
     display: none;
   }
 
-  /* فقط سه کارت؛ کنار تنه‌ی کاراکتر، دور از صورت */
-  .cardLayer:not(.cardLayerDeep) .card:nth-child(n + 4) {
+  /* هر چهار کارت اصلی در موبایل؛ در گوشه‌های خالی صحنه، دور از کاراکتر */
+  .cardLayer:not(.cardLayerDeep) .card:nth-child(n + 5) {
     display: none;
   }
 
   .card {
-    width: min(37vw, 188px);
+    width: min(38vw, 185px);
   }
 
+  /* گوشه‌ی بالا-راست */
   .cardLayer .card:nth-child(1) {
     right: 3.5%;
     left: auto;
-    top: 42%;
+    top: 23.5%;
     bottom: auto;
   }
 
+  /* گوشه‌ی بالا-چپ */
   .cardLayer .card:nth-child(2) {
     left: 3.5%;
     right: auto;
-    top: 47%;
+    top: 26%;
     bottom: auto;
   }
 
+  /* گوشه‌ی پایین-چپ */
   .cardLayer .card:nth-child(3) {
-    right: 5%;
+    left: 3.5%;
+    right: auto;
+    bottom: 4.5%;
+    top: auto;
+  }
+
+  /* گوشه‌ی پایین-راست */
+  .cardLayer .card:nth-child(4) {
+    right: 3.5%;
     left: auto;
-    bottom: 6%;
+    bottom: 4.5%;
     top: auto;
   }
 
@@ -901,12 +912,13 @@
     line-height: 1.6;
   }
 
+  /* کاراکتر کوچک‌تر و پایین‌تر تا گوشه‌های بالا و پایین آزاد شوند */
   .character {
-    padding-top: 10vh;
+    padding-top: 15vh;
   }
 
   .charFloat {
-    width: min(50vw, 230px);
+    width: min(40vw, 185px);
   }
 
   .particle:nth-child(n + 9) {
