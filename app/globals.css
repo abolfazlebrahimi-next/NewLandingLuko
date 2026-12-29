@@ -1182,26 +1182,7 @@ body {
 .social-proof::after { content: none; }
 .proof-shell { width: 100%; margin: 0; }
 
-.proof-parents,
-.proof-students {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  height: 100vh;
-  height: 100svh;
-  height: 100dvh;
-  min-height: 0;
-  flex-direction: column;
-  justify-content: center;
-  overflow: clip;
-  padding: clamp(30px, 5.2vw, 76px);
-  color: var(--proof-white);
-  scroll-snap-align: start;
-  scroll-snap-stop: normal;
-}
-.proof-experts::before,
-.proof-parents::before,
-.proof-students::before {
+.proof-experts::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -1225,22 +1206,12 @@ body {
   background: linear-gradient(128deg, #146f80 0%, #168b99 48%, #26a9b3 100%);
   scroll-snap-align: start;
 }
-.proof-parents {
-  --proof-accent: #fff078;
-  background: linear-gradient(128deg, #a94e29 0%, #c86430 48%, #dc783c 100%);
-}
-.proof-students {
-  --proof-accent: #fff07b;
-  background: linear-gradient(128deg, #6351c7 0%, #7059d4 50%, #8770df 100%);
-}
 .expert-stage,
-.proof-expert-topline,
-.proof-parents-heading,
-.proof-marquee,
-.proof-students-heading { position: relative; z-index: 1; }
+.proof-expert-topline {
+  position: relative;
+  z-index: 1;
+}
 
-.proof-parents-heading,
-.proof-students-heading,
 .proof-expert-topline {
   display: flex;
   width: min(100%, 1320px);
@@ -1291,37 +1262,6 @@ body {
 .proof-heading--light .proof-eyebrow i { background: var(--proof-accent); }
 .proof-heading { min-width: 0; }
 
-.proof-review-note,
-.proof-student-note {
-  display: inline-flex;
-  min-height: 42px;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  flex: none;
-  padding: 9px 14px;
-  border: 1px solid rgba(255, 255, 255, .34);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, .14);
-  box-shadow: 0 10px 24px rgba(24, 15, 47, .08), inset 0 1px 0 rgba(255, 255, 255, .12);
-  color: rgba(255, 255, 255, .96);
-  font-size: 11px;
-  font-weight: 800;
-  line-height: 1.45;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
-.proof-student-note svg { color: var(--proof-accent); }
-.proof-review-note i,
-.proof-pending i {
-  width: 7px;
-  height: 7px;
-  flex: none;
-  border-radius: 50%;
-  background: var(--proof-accent, #ffe46a);
-  box-shadow: 0 0 0 4px rgba(255, 255, 255, .13);
-}
-
 .proof-sr-only {
   position: absolute;
   width: 1px;
@@ -1351,9 +1291,7 @@ body {
 .proof-experts .proof-heading h2,
 .proof-experts .proof-heading > p { max-width: none; margin-inline: auto; }
 .proof-experts .proof-eyebrow { margin-bottom: 0; }
-.proof-expert-topline .proof-heading,
-.proof-parents-heading .proof-heading,
-.proof-students-heading .proof-heading { flex: 1; }
+.proof-expert-topline .proof-heading { flex: 1; }
 /* ============ صدای متخصصان آموزش — کاروسل Coverflow سه‌کارته ============ */
 /* دقیقاً سه کارت: چپ (غیرفعال) · مرکز (فعال) · راست (غیرفعال).
    موقعیت و ابعاد کارت‌ها با framer-motion و بر اساس activeIndex انیمیت می‌شود؛
@@ -1578,281 +1516,27 @@ body {
 .expert-dot.is-on i { width: 24px; background: var(--proof-accent, #ffe17a); }
 .expert-dot:focus-visible { outline: 2px solid var(--proof-accent, #ffe17a); outline-offset: 4px; }
 
-/* Parent voices: frosted glass cards over a warm, unchanging stage. */
-.proof-parents-heading { margin-bottom: clamp(18px, 3vh, 28px); }
-.proof-review-note { max-width: 280px; }
-.proof-review-note i { background: var(--proof-accent); }
-.proof-marquee {
-  position: relative;
-  z-index: 1;
-  width: min(100%, 1320px);
-  direction: ltr;
-  margin: 0 auto;
-  overflow: hidden;
-  outline: none;
-  mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
-}
-.proof-marquee:focus-visible { outline: 2px solid var(--proof-accent); outline-offset: 7px; border-radius: 28px; }
-.proof-marquee-track {
-  display: flex;
-  width: max-content;
-  direction: ltr;
-  animation: proof-marquee 46s linear infinite;
-  will-change: transform;
-}
-.proof-marquee--students .proof-marquee-track { animation-duration: 42s; animation-direction: reverse; }
-.proof-marquee:hover .proof-marquee-track,
-.proof-marquee:focus-within .proof-marquee-track { animation-play-state: paused; }
-.proof-marquee-group {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: stretch;
-  gap: clamp(13px, 1.7vw, 20px);
-  width: max-content;
-  margin: 0;
-  padding: 8px 0 20px;
-  padding-inline-end: clamp(13px, 1.7vw, 20px);
-  list-style: none;
-  direction: rtl;
-}
-.proof-marquee-item { display: flex; flex: 0 0 auto; list-style: none; }
-.proof-testimonial-card {
-  position: relative;
-  display: flex;
-  width: clamp(286px, 29vw, 356px);
-  min-height: clamp(264px, 31vh, 320px);
-  flex-direction: column;
-  overflow: hidden;
-  padding: clamp(20px, 2.4vw, 28px);
-  border: 1px solid rgba(255, 255, 255, .32);
-  border-radius: 27px;
-  background: rgba(255, 255, 255, .14);
-  box-shadow: 0 16px 36px rgba(27, 16, 43, .14), inset 0 1px 0 rgba(255, 255, 255, .18);
-  color: #fff;
-  transition: transform .28s cubic-bezier(.2, .75, .25, 1), box-shadow .28s ease;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
-.proof-testimonial-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 22px 40px rgba(27, 16, 43, .2), inset 0 1px 0 rgba(255, 255, 255, .22);
-}
-.proof-tone-lilac,
-.proof-tone-mint,
-.proof-tone-peach { background: rgba(255, 255, 255, .14); }
-.proof-tone-lime,
-.proof-tone-sky { background: rgba(255, 255, 255, .86); }
-.proof-testimonial-head { display: flex; align-items: center; gap: 11px; }
-.proof-avatar-placeholder,
-.proof-student-person-icon {
-  display: grid;
-  width: 43px;
-  height: 43px;
-  flex: none;
-  place-items: center;
-  border: 1px dashed rgba(255, 255, 255, .5);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, .16);
-  color: #fff;
-}
-.proof-testimonial-person { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
-.proof-testimonial-person b,
-.proof-student-footer b { color: #fff; font-size: 13px; font-weight: 800; }
-.proof-testimonial-person small,
-.proof-student-footer small { color: rgba(255, 255, 255, .8); font-size: 10px; line-height: 1.5; }
-.proof-testimonial-index {
-  display: grid;
-  width: 31px;
-  height: 31px;
-  flex: none;
-  place-items: center;
-  border: 1px solid rgba(255, 255, 255, .3);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, .14);
-  color: #fff;
-  font-size: 10px;
-  font-weight: 800;
-}
-.proof-placeholder-quote {
-  position: relative;
-  display: flex;
-  min-height: 120px;
-  flex: 1;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 5px;
-  margin: 18px 0 15px;
-  padding: 15px 18px;
-  border: 1px solid rgba(255, 255, 255, .66);
-  border-radius: 20px 20px 20px 5px;
-  background: rgba(255, 255, 255, .82);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .68);
-  color: var(--proof-ink);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-.proof-quote-glyph {
-  display: block;
-  height: 25px;
-  color: #8d72ca;
-  font-family: Georgia, serif;
-  font-size: 45px;
-  line-height: .9;
-}
-.proof-placeholder-quote p {
-  color: #413b4b;
-  font-family: var(--display);
-  font-size: 16px;
-  font-weight: 800;
-  line-height: 1.5;
-}
-.proof-placeholder-quote small { color: #6e6878; font-size: 10px; line-height: 1.5; }
-.proof-testimonial-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: rgba(255, 255, 255, .82); font-size: 9px; line-height: 1.5; }
-.proof-pending { display: inline-flex; align-items: center; gap: 7px; flex: none; color: rgba(255, 255, 255, .88); font-size: 9px; }
-.proof-pending i { width: 6px; height: 6px; box-shadow: none; }
-
-/* Students: keep Luko's own characters in bright, softly frosted cards. */
-.proof-students-heading { margin-bottom: clamp(18px, 3vh, 30px); }
-.proof-student-glow {
-  position: absolute;
-  z-index: -1;
-  top: -28%;
-  left: 12%;
-  width: min(58%, 640px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, .2), transparent 70%);
-  pointer-events: none;
-}
-.proof-student-note svg { color: var(--proof-accent); }
-.proof-marquee--students { z-index: 2; }
-.proof-student-card {
-  width: clamp(270px, 27vw, 330px);
-  min-height: 312px;
-  border-color: rgba(255, 255, 255, .85);
-  border-radius: 29px 29px 29px 8px;
-  background: rgba(255, 255, 255, .84);
-  box-shadow: 0 18px 38px rgba(34, 25, 75, .16), inset 0 1px 0 rgba(255, 255, 255, .82);
-  color: var(--proof-ink);
-}
-.proof-student-card::after {
-  content: "";
-  position: absolute;
-  bottom: -1px;
-  left: 22px;
-  width: 23px;
-  height: 24px;
-  background: inherit;
-  clip-path: polygon(100% 0, 0 100%, 100% 75%);
-}
-.proof-student-card-top { display: flex; min-height: 84px; align-items: flex-start; justify-content: space-between; }
-.proof-student-slot {
-  display: inline-flex;
-  align-items: center;
-  min-height: 28px;
-  padding: 5px 10px;
-  border: 1px solid rgba(46, 39, 66, .12);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, .68);
-  color: #514865;
-  font-size: 10px;
-  font-weight: 800;
-  backdrop-filter: blur(8px);
-}
-.proof-student-card-top img {
-  width: auto;
-  height: 104px;
-  max-width: 94px;
-  margin-top: -12px;
-  object-fit: contain;
-  object-position: top center;
-  filter: drop-shadow(0 8px 7px rgba(56, 42, 78, .16));
-  animation: proof-float 6.2s ease-in-out infinite;
-}
-.proof-marquee-item:nth-child(2) .proof-student-card-top img { animation-delay: -2s; }
-.proof-marquee-item:nth-child(3) .proof-student-card-top img { animation-delay: -3.5s; }
-.proof-student-speech {
-  position: relative;
-  display: flex;
-  min-height: 122px;
-  flex: 1;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 5px;
-  padding: 14px 18px;
-  border: 1px solid rgba(255, 255, 255, .8);
-  border-radius: 21px 21px 21px 6px;
-  background: rgba(255, 255, 255, .74);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8);
-  color: #383145;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-.proof-student-speech::after {
-  content: "";
-  position: absolute;
-  bottom: -10px;
-  left: 24px;
-  width: 19px;
-  height: 19px;
-  border-left: 1px solid rgba(255, 255, 255, .7);
-  background: inherit;
-  transform: skewY(-38deg);
-}
-.proof-student-speech .proof-quote-glyph { color: #8c78cf; }
-.proof-student-speech p { color: #373044; font-family: var(--display); font-size: 16px; font-weight: 800; line-height: 1.55; }
-.proof-student-speech small { color: #746e80; font-size: 10px; line-height: 1.55; }
-.proof-student-footer { display: flex; align-items: center; gap: 9px; margin-top: 17px; }
-.proof-student-person-icon { width: 36px; height: 36px; border-color: rgba(78, 63, 111, .2); background: rgba(255, 255, 255, .68); color: #8066c5; }
-.proof-student-footer > span:last-child { display: flex; flex-direction: column; gap: 2px; }
-.proof-student-footer b { color: #373142; }
-.proof-student-footer small { color: #746e80; }
-
 /* Scroll entrances mirror FeatureSections: copy and companion move in opposite directions, while the main visuals rise softly. */
-.social-proof.is-motion-ready .proof-expert-topline .proof-heading,
-.social-proof.is-motion-ready .proof-parents-heading .proof-heading,
-.social-proof.is-motion-ready .proof-students-heading .proof-heading {
+.social-proof.is-motion-ready .proof-expert-topline .proof-heading {
   opacity: 0;
   transform: translate3d(30px, 0, 0);
   transition: opacity .62s ease, transform .7s cubic-bezier(.2, .75, .25, 1);
 }
-.social-proof.is-motion-ready .proof-experts.is-visible .proof-expert-topline .proof-heading,
-.social-proof.is-motion-ready .proof-parents.is-visible .proof-parents-heading .proof-heading,
-.social-proof.is-motion-ready .proof-students.is-visible .proof-students-heading .proof-heading {
+.social-proof.is-motion-ready .proof-experts.is-visible .proof-expert-topline .proof-heading {
   opacity: 1;
   transform: translate3d(0, 0, 0);
 }
-.social-proof.is-motion-ready .proof-review-note,
-.social-proof.is-motion-ready .proof-student-note {
-  opacity: 0;
-  transform: translate3d(-26px, 0, 0);
-  transition: opacity .62s .08s ease, transform .7s .08s cubic-bezier(.2, .75, .25, 1);
-}
-.social-proof.is-motion-ready .proof-parents.is-visible .proof-review-note,
-.social-proof.is-motion-ready .proof-students.is-visible .proof-student-note {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-}
-.social-proof.is-motion-ready .expert-coverflow,
-.social-proof.is-motion-ready .proof-parents .proof-marquee,
-.social-proof.is-motion-ready .proof-students .proof-marquee {
+.social-proof.is-motion-ready .expert-coverflow {
   opacity: 0;
   transform: translate3d(0, 28px, 0) scale(.985);
   transition: opacity .68s .06s ease, transform .78s .06s cubic-bezier(.18, .8, .24, 1);
 }
 .social-proof.is-motion-ready .expert-progress { opacity: 0; transition: opacity .6s .18s ease; }
-.social-proof.is-motion-ready .proof-experts.is-visible .expert-coverflow,
-.social-proof.is-motion-ready .proof-parents.is-visible .proof-marquee,
-.social-proof.is-motion-ready .proof-students.is-visible .proof-marquee {
+.social-proof.is-motion-ready .proof-experts.is-visible .expert-coverflow {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
 }
 .social-proof.is-motion-ready .proof-experts.is-visible .expert-progress { opacity: 1; }
-@keyframes proof-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-
 @media (max-width: 900px) {
   .expert-cover-text-inner { padding: 20px 22px; }
   .expert-card-title { font-size: clamp(16px, 2vw, 20px); }
@@ -1861,16 +1545,10 @@ body {
 }
 
 @media (max-width: 600px) {
-  .proof-parents,
-  .proof-students { padding: 26px 14px; }
-  .proof-parents-heading,
-  .proof-students-heading,
   .proof-expert-topline { align-items: flex-start; flex-direction: column; gap: 13px; }
   .proof-eyebrow { margin-bottom: 8px; font-size: 11px; }
   .proof-heading h2 { max-width: 16ch; font-size: clamp(29px, 7.8vw, 38px); }
   .proof-heading > p { margin-top: 9px; font-size: 13px; line-height: 1.65; }
-  .proof-review-note,
-  .proof-student-note { min-height: 38px; max-width: 100%; padding: 8px 11px; font-size: 9px; white-space: normal; }
   .expert-track { --expert-step: 55svh; }
   .expert-stage { --stage-pad: 14px; gap: 14px; padding: 20px var(--stage-pad); }
   /* موبایل: تصویر بالا و متن پایین در یک کارت؛ از کارت‌های کناری فقط نوکشان پیداست */
@@ -1881,39 +1559,12 @@ body {
   .expert-card-person { padding-top: 10px; }
   .expert-card-logo { bottom: 10px; inset-inline-start: 10px; padding: 6px 10px; font-size: 10px; }
   .expert-card-logo img { width: 15px; height: 15px; }
-  .proof-parents-heading,
-  .proof-students-heading { margin-bottom: 16px; }
-  .proof-marquee { mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%); }
-  .proof-marquee-track { animation-duration: 56s; }
-  .proof-marquee--students .proof-marquee-track { animation-duration: 50s; }
-  .proof-marquee-group { gap: 12px; padding-inline-end: 12px; padding-bottom: 16px; }
-  .proof-testimonial-card { width: min(82vw, 316px); min-height: 252px; padding: 17px; border-radius: 22px; }
-  .proof-placeholder-quote { min-height: 102px; margin: 13px 0 11px; padding: 12px 14px; }
-  .proof-placeholder-quote p { font-size: 14px; }
-  .proof-testimonial-footer { flex-wrap: wrap; font-size: 8px; }
-  .proof-pending { font-size: 8px; }
-  .proof-students { padding: 26px 14px; }
-  .proof-students-heading .proof-heading { position: relative; z-index: 2; }
-  .proof-students-heading .proof-heading h2 { max-width: 13ch; padding-inline-end: 12px; }
-  .proof-student-note { position: relative; z-index: 2; }
-  .proof-student-card { width: min(78vw, 294px); min-height: 278px; padding: 15px; border-radius: 22px 22px 22px 7px; }
-  .proof-student-card-top { min-height: 70px; }
-  .proof-student-card-top img { height: 88px; max-width: 78px; }
-  .proof-student-speech { min-height: 106px; padding: 11px 13px; }
-  .proof-student-speech p { font-size: 13px; }
-  .proof-student-footer { margin-top: 12px; }
 }
 
 @media (max-width: 380px) {
-  .proof-parents,
-  .proof-students { padding-inline: 12px; }
   .proof-heading h2 { font-size: clamp(27px, 7.6vw, 32px); }
   .expert-stage { --stage-pad: 12px; }
-  .proof-testimonial-card { width: min(84vw, 286px); }
-  .proof-student-card { width: min(80vw, 278px); }
 }
-
-@keyframes proof-marquee { to { transform: translate3d(-50%, 0, 0); } }
 
 @media (prefers-reduced-motion: reduce) {
   .social-proof *,
@@ -1921,18 +1572,8 @@ body {
   .social-proof *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
   .social-proof.is-motion-ready .proof-expert-topline .proof-heading,
   .social-proof.is-motion-ready .expert-coverflow,
-  .social-proof.is-motion-ready .expert-progress,
-  .social-proof.is-motion-ready .proof-parents-heading .proof-heading,
-  .social-proof.is-motion-ready .proof-review-note,
-  .social-proof.is-motion-ready .proof-parents .proof-marquee,
-  .social-proof.is-motion-ready .proof-students-heading .proof-heading,
-  .social-proof.is-motion-ready .proof-student-note,
-  .social-proof.is-motion-ready .proof-students .proof-marquee {
+  .social-proof.is-motion-ready .expert-progress {
     opacity: 1 !important;
     transform: none !important;
   }
-  .proof-marquee { overflow-x: auto; scroll-snap-type: x mandatory; mask-image: none; -webkit-mask-image: none; }
-  .proof-marquee-track { width: max-content; transform: none !important; }
-  .proof-marquee-group[aria-hidden="true"] { display: none; }
-  .proof-marquee-item { scroll-snap-align: start; }
 }

@@ -2,19 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MotionConfig, motion, useReducedMotion } from "framer-motion";
-import { Sparkle } from "./icons.jsx";
-
-const PARENT_PLACEHOLDERS = [
-  { id: "parent-01", number: "۰۱", theme: "lilac" },
-  { id: "parent-02", number: "۰۲", theme: "mint" },
-  { id: "parent-03", number: "۰۳", theme: "peach" },
-];
-
-const STUDENT_PLACEHOLDERS = [
-  { id: "student-01", number: "۰۱", theme: "lime", character: "/characters/luko-learning-v2.png" },
-  { id: "student-02", number: "۰۲", theme: "sky", character: "/characters/luko-garden-v2.png" },
-  { id: "student-03", number: "۰۳", theme: "lilac", character: "/characters/luko-profile-v2.png" },
-];
+import ScrollTestimonials from "./ScrollTestimonials";
 
 /*
  * «صدای متخصصان آموزش» — کاروسل Coverflow با دقیقاً سه کارت مستقل:
@@ -148,16 +136,6 @@ function sameMetrics(a, b) {
 
 const DEFAULT_METRICS = measureCoverflow(COVERFLOW.maxWidth, 1000);
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
-
-function PersonPlaceholder({ size = 27 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
-      <circle cx="16" cy="10" r="5.5" stroke="currentColor" strokeWidth="1.8" />
-      <path d="M5.5 27c.9-5.2 4.8-8 10.5-8s9.6 2.8 10.5 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      <path d="M3.5 16a12.5 12.5 0 1 0 25 0 12.5 12.5 0 0 0-25 0Z" stroke="currentColor" strokeWidth="1.3" opacity=".36" />
-    </svg>
-  );
-}
 
 function ProofHeading({ eyebrow, title, description, light = false }) {
   return (
@@ -460,84 +438,6 @@ function ExpertCoverflow({ trackRef }) {
   );
 }
 
-function ParentFeedbackCard({ item }) {
-  return (
-    <article className={`proof-testimonial-card proof-parent-card proof-tone-${item.theme}`}>
-      <header className="proof-testimonial-head">
-        <span className="proof-avatar-placeholder" aria-hidden="true"><PersonPlaceholder size={25} /></span>
-        <span className="proof-testimonial-person">
-          <b>نام والد</b>
-          <small>جای‌نگهدار · در صورت رضایت</small>
-        </span>
-        <span className="proof-testimonial-index" aria-hidden="true">{item.number}</span>
-      </header>
-      <div className="proof-placeholder-quote">
-        <span className="proof-quote-glyph" aria-hidden="true">“</span>
-        <p>جای متن تجربه‌ی واقعی والد</p>
-        <small>پس از دریافت بازخورد و اجازه‌ی انتشار</small>
-      </div>
-      <footer className="proof-testimonial-footer">
-        <span>پایه‌ی تحصیلی کودک · در صورت ارائه</span>
-        <span className="proof-pending"><i aria-hidden="true" />در انتظار نظر واقعی</span>
-      </footer>
-    </article>
-  );
-}
-
-function StudentFeedbackCard({ item }) {
-  return (
-    <article className={`proof-testimonial-card proof-student-card proof-tone-${item.theme}`}>
-      <div className="proof-student-card-top">
-        <span className="proof-student-slot">جایگاه دانش‌آموز {item.number}</span>
-        <img src={item.character} alt="" aria-hidden="true" draggable="false" loading="lazy" decoding="async" />
-      </div>
-      <div className="proof-student-speech">
-        <span className="proof-quote-glyph" aria-hidden="true">“</span>
-        <p>جای متن بازخورد کوتاه دانش‌آموز</p>
-        <small>پس از دریافت اجازه‌ی انتشار</small>
-      </div>
-      <footer className="proof-student-footer">
-        <span className="proof-student-person-icon" aria-hidden="true"><PersonPlaceholder size={20} /></span>
-        <span>
-          <b>نام دانش‌آموز</b>
-          <small>اختیاری · پایه‌ی تحصیلی</small>
-        </span>
-      </footer>
-    </article>
-  );
-}
-
-function ProofMarquee({ items, type, label }) {
-  const Card = type === "students" ? StudentFeedbackCard : ParentFeedbackCard;
-  const groups = [false, true];
-
-  return (
-    <div
-      className={`proof-marquee proof-marquee--${type}`}
-      role="region"
-      aria-roledescription="چرخانه‌ی بازخوردها"
-      aria-label={label}
-      tabIndex={0}
-    >
-      <div className="proof-marquee-track">
-        {groups.map((isDuplicate) => (
-          <ul
-            className="proof-marquee-group"
-            key={isDuplicate ? "duplicate" : "original"}
-            aria-hidden={isDuplicate ? "true" : undefined}
-          >
-            {items.map((item, index) => (
-              <li className="proof-marquee-item" key={`${isDuplicate ? "copy-" : ""}${item.id}`}>
-                <Card item={item} index={index} />
-              </li>
-            ))}
-          </ul>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export default function SocialProof() {
   const rootRef = useRef(null);
   const expertTrackRef = useRef(null);
@@ -548,7 +448,7 @@ export default function SocialProof() {
 
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const stages = Array.from(root.querySelectorAll(
-      ".proof-experts, .proof-parents, .proof-students",
+      ".proof-experts",
     ));
 
     let stageObserver;
@@ -595,39 +495,9 @@ export default function SocialProof() {
           </div>
         </section>
 
-        <section className="proof-parents" aria-labelledby="proof-parents-title">
-          <div className="proof-parents-heading">
-            <ProofHeading
-              eyebrow="تجربه‌ی خانواده‌ها"
-              title="از نگاه والدین"
-              description="بازخوردهای واقعی، پس از دریافت اجازه‌ی انتشار در اینجا قرار می‌گیرند."
-            />
-            <span className="proof-review-note"><i aria-hidden="true" />بدون نام یا امتیاز ساختگی</span>
-          </div>
-          <ProofMarquee
-            items={PARENT_PLACEHOLDERS}
-            type="parents"
-            label="جایگاه‌های بازخورد والدین؛ حرکت با مکث هنگام تمرکز یا عبور نشانگر"
-          />
-        </section>
+        {/* ============ داستان شناور: والدین و دانش‌آموزان (اسکرول‌محور) ============ */}
+        <ScrollTestimonials />
 
-        <section className="proof-students" aria-labelledby="proof-students-title">
-          <div className="proof-student-glow" aria-hidden="true" />
-          <div className="proof-students-heading">
-            <ProofHeading
-              light
-              eyebrow="صدای کوچک، اهمیت بزرگ"
-              title="دانش‌آموزها هم لوکو را دوست دارند"
-              description="جای هر نظر فقط با بازخورد واقعی و اجازه‌ی انتشار تکمیل می‌شود."
-            />
-            <span className="proof-student-note"><Sparkle size={15} />جایگاه بازخورد دانش‌آموز</span>
-          </div>
-          <ProofMarquee
-            items={STUDENT_PLACEHOLDERS}
-            type="students"
-            label="جایگاه‌های بازخورد دانش‌آموزان؛ حرکت با مکث هنگام تمرکز یا عبور نشانگر"
-          />
-        </section>
       </div>
     </section>
   );
