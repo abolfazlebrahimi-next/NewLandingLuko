@@ -525,12 +525,11 @@ function ScrollTestimonialsScene() {
     /* ----- مدیریت پنجره‌ای فریم‌ها: لود نزدیک‌ها، نگه‌داشتن لنگرها، آزادسازی دورها ----- */
     const images = new Array(FRAME_COUNT).fill(null);
     const requested = new Set();
-    const failed = new Set();
 
     const schedule = () => { if (!raf) raf = requestAnimationFrame(tick); };
 
     function loadFrame(i) {
-      if (i < 0 || i >= FRAME_COUNT || images[i] || requested.has(i) || failed.has(i)) return;
+      if (i < 0 || i >= FRAME_COUNT || images[i] || requested.has(i)) return;
       requested.add(i);
       const img = new Image();
       img.decoding = "async";
@@ -539,10 +538,7 @@ function ScrollTestimonialsScene() {
         images[i] = img;
         schedule();
       };
-      img.onerror = () => {
-        requested.delete(i);
-        failed.add(i);
-      };
+      img.onerror = () => requested.delete(i);
       img.src = FRAME_SRC(i);
     }
 
@@ -556,6 +552,8 @@ function ScrollTestimonialsScene() {
         if (images[i] && Math.abs(i - center) > KEEP_WINDOW) {
           const old = images[i];
           images[i] = null;
+          old.onload = null;
+          old.onerror = null;
           old.src = "";
         }
       }
@@ -722,7 +720,11 @@ function ScrollTestimonialsScene() {
       window.removeEventListener("resize", onResize);
       if (raf) cancelAnimationFrame(raf);
       for (let i = 0; i < FRAME_COUNT; i++) {
-        if (images[i]) images[i].src = "";
+        if (images[i]) {
+          images[i].onload = null;
+          images[i].onerror = null;
+          images[i].src = "";
+        }
       }
     };
   }, []);
