@@ -16,6 +16,8 @@
  * Lerp نرم جابه‌جا می‌شوند و بین دو فریمِ متوالی ترکیب می‌شوند تا پرشی دیده نشود.
  * اسکرول مرورگر دست‌نخورده می‌ماند (بدون Scroll Hijacking) و با prefers-reduced-motion
  * حرکت‌های معلق خاموش و فریم‌ها بلافاصله تنظیم می‌شوند.
+ * اگر پوشه‌ی public/character-frames در دسترس نباشد، تصویر ثابت کاراکتر
+ * به‌عنوان جایگزین نمایش داده می‌شود.
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -388,6 +390,7 @@ function ScrollTestimonialsScene() {
   const framesRef = useRef(null);
   const cardRegistry = useRef(new Map());
   const charState = useRef({ current: 0, a: -1, b: -1 });
+  const fallbackRef = useRef(false);
   const [fallback, setFallback] = useState(false);
 
   useEffect(() => {
@@ -398,6 +401,18 @@ function ScrollTestimonialsScene() {
     let raf = 0;
     const progress = { value: 0, started: false };
     const frame = { current: 0 };
+
+    /* اگر فریم‌ها در دسترس نبودند (مثلاً پوشه‌ی character-frames خالی است)، تصویر ثابت کاراکتر نمایش داده می‌شود */
+    const checkFallback = () => {
+      if (fallbackRef.current) return;
+      const frames = framesRef.current;
+      const first = frames && frames.children[0];
+      if (first && first.complete && first.naturalWidth === 0) {
+        fallbackRef.current = true;
+        setFallback(true);
+        return;
+      }
+    };
 
     const renderCharacter = (value) => {
       const frames = framesRef.current;
@@ -426,6 +441,11 @@ function ScrollTestimonialsScene() {
         fa = 1;
       }
       if (ia === charState.current.a && ib === charState.current.b && Math.abs(fa - charState.current.fa) < 0.01) return;
+      if (charState.current.a < 0) {
+        /* اولین رندر: پیش‌فرض CSS (روشن‌بودن فریم اول) خاموش می‌شود تا در پرش مستقیم
+           به میانه‌ی صحنه، شبحِ فریم اول پشت فریم جاری دیده نشود */
+        frames.setAttribute("data-live", "1");
+      }
       const setOpacity = (index, opacity) => {
         const img = frames.children[index];
         if (img) img.style.opacity = opacity === 1 ? "1" : opacity.toFixed(3);
@@ -467,6 +487,7 @@ function ScrollTestimonialsScene() {
       }
       frame.current += (scene.frame - frame.current) * (reduced ? 1 : 0.24);
       renderCharacter(frame.current);
+      checkFallback();
       const frameSettled = Math.abs(scene.frame - frame.current) < 0.02;
       if (!settled || !frameSettled) raf = requestAnimationFrame(tick);
     };
@@ -480,6 +501,16 @@ function ScrollTestimonialsScene() {
     };
     prewarmTimer = window.setTimeout(() => prewarm(1), 900);
 
+    /* مهلت ۴ ثانیه‌ای: اگر تا این موقع هیچ فریمی آماده نشده بود، به تصویر ثابت برگرد */
+    const graceTimer = window.setTimeout(() => {
+      const frames = framesRef.current;
+      const anyReady = frames && Array.prototype.some.call(frames.children, (img) => img.complete && img.naturalWidth > 0);
+      if (!anyReady) {
+        fallbackRef.current = true;
+        setFallback(true);
+      }
+    }, 4000);
+
     const schedule = () => { if (!raf) raf = requestAnimationFrame(tick); };
     schedule();
     window.addEventListener("scroll", schedule, { passive: true });
@@ -488,6 +519,7 @@ function ScrollTestimonialsScene() {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       window.clearTimeout(prewarmTimer);
+      window.clearTimeout(graceTimer);
       if (raf) cancelAnimationFrame(raf);
     };
   }, []);

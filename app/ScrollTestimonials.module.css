@@ -451,6 +451,11 @@
   opacity: 1;
 }
 
+/* بعد از اولین رندرِ جاوااسکریپت، مدیریت شفافیت کامل در دست اسکراب است */
+.frames[data-live="1"] .frame:nth-child(1) {
+  opacity: 0;
+}
+
 .charFallback {
   display: block;
   width: 100%;
