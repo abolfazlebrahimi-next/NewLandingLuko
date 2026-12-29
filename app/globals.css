@@ -1172,7 +1172,7 @@ body {
   --proof-white: #fff;
   position: relative;
   isolation: isolate;
-  /* clip (نه hidden) تا position:sticky درون بخش «متخصصان» کار کند */
+  /* clip (نه hidden) تا کشیدنِ کاروسل کارت‌ها چیزی را بیرون نریزد و اسکرول افقی ایجاد نشود */
   overflow: clip;
   padding: 0;
   background: #191a1e;
@@ -1211,7 +1211,7 @@ body {
     linear-gradient(115deg, rgba(20, 12, 38, .09), transparent 52%, rgba(255, 255, 255, .07));
   pointer-events: none;
 }
-/* بخش «صدای متخصصان آموزش»: باند بلند برای تعویض کارت‌ها با اسکرول */
+/* بخش «صدای متخصصان آموزش»: یک صفحه با کاروسل Coverflow سه‌کارته */
 .proof-experts {
   --proof-accent: #ffe17a;
   position: relative;
@@ -1354,67 +1354,45 @@ body {
 .proof-expert-topline .proof-heading,
 .proof-parents-heading .proof-heading,
 .proof-students-heading .proof-heading { flex: 1; }
-/* ============ صدای متخصصان آموزش — کارت‌های تعویض‌شونده با اسکرول ============ */
-/* باند اسکرول: بلندتر از یک صفحه تا stage چسبان به مدت تعویض سه کارت بماند. */
-.expert-track {
-  position: relative;
-  height: 280vh;
-  height: 280svh;
-}
+/* ============ صدای متخصصان آموزش — کاروسل Coverflow سه‌کارته ============ */
+/* دقیقاً سه کارت: چپ (غیرفعال) · مرکز (فعال) · راست (غیرفعال).
+   موقعیت و ابعاد کارت‌ها با framer-motion و بر اساس activeIndex انیمیت می‌شود؛
+   این بخش فقط ظاهر، لایه‌بندی و کانتینر شفاف را تعریف می‌کند. */
 .expert-stage {
-  --stage-pad: clamp(24px, 4.6vw, 60px);
-  position: sticky;
-  top: 0;
+  --stage-pad: clamp(20px, 4.6vw, 60px);
+  position: relative;
   display: flex;
-  height: 100vh;
-  height: 100svh;
-  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
   flex-direction: column;
   justify-content: center;
-  gap: clamp(14px, 2.4vh, 24px);
-  overflow: clip;
+  gap: clamp(18px, 2.6vh, 26px);
   padding: var(--stage-pad);
 }
-/* دک لبه‌ها را می‌پوشاند تا کارت‌های کناری تا لبه‌ی صفحه پیداهستند */
+
+/* کانتینر کاروسل: شفاف، بدون پس‌زمینه، حداکثر ۱۲۰۰px و دقیقاً وسط صفحه */
+.expert-coverflow {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 1200px);
+  margin-inline: auto;
+  outline: none;
+}
+.expert-coverflow:focus-visible {
+  outline: 2px solid var(--proof-accent, #ffe17a);
+  outline-offset: 10px;
+  border-radius: 32px;
+}
+/* سنجه‌ی کارت‌ها؛ perspective برای حس عمقِ چرخش کارت‌های کناری */
 .expert-deck {
   position: relative;
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-inline: calc(var(--stage-pad) * -1);
-}
-.expert-row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  /* فاصله‌ی زیاد بین آیتم‌ها تا کارت‌های سایه‌ای فقط نوکشان از لبه‌ی صفحه پیداهستند */
-  gap: clamp(260px, 23.5vw, 455px);
-  width: max-content;
-  direction: ltr;
-  will-change: transform;
+  width: 100%;
+  perspective: 1600px;
+  touch-action: pan-y;
 }
 
-/* هر کارت = کارت سفید متن (چپ) + کارت عکس (راست) — مثل تصویر مرجع */
-.expert-pair {
-  display: flex;
-  align-items: center;
-  gap: clamp(14px, 1.3vw, 24px);
-  height: clamp(300px, 38.5vh, 430px);
-  transition: opacity .5s ease, transform .55s cubic-bezier(.2, .75, .25, 1);
-}
-.expert-pair.is-active { opacity: 1; }
-.expert-pair.is-neighbor { opacity: .85; transform: scale(.97); }
-
-/* کارت سایه‌ای: عکسِ کارت قبلی/بعدی که با فاصله‌ی زیاد، نوکش از لبه‌ی صفحه پیداست */
-.expert-ghost {
-  height: clamp(300px, 38.5vh, 430px);
-  flex: none;
-  opacity: .9;
-}
-
-/* صحنه‌ی روشن هر کارت عکس */
+/* صحنه‌ی روشن تصویر هر کارت (همان تُن‌های قبلی) */
 .expert-tone-violet {
   --expert-scene: linear-gradient(165deg, #efeefc 0%, #dbd8f6 62%, #cdc9ef 100%);
 }
@@ -1425,28 +1403,51 @@ body {
   --expert-scene: linear-gradient(165deg, #fdf0e4 0%, #f8ddc6 62%, #f0cfae 100%);
 }
 
-/* کارت عکس (راست) — کمی باریک‌تر از کارت متن */
-.expert-card-photo {
+/* کارت یکپارچه‌ی سفید: تصویر و متن درون همان قاب (۸px فاصله‌ی تصویر از لبه‌ها) */
+.expert-cover-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0;
+  overflow: hidden;
+  padding: 8px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 30px 60px -24px rgba(8, 36, 46, .38), 0 10px 24px -14px rgba(8, 36, 46, .22);
+  transform-origin: center;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.expert-cover-card[data-mode="stack"] { flex-direction: column; }
+.expert-cover-card.is-side {
+  cursor: pointer;
+  box-shadow: 0 22px 44px -22px rgba(8, 36, 46, .3), 0 8px 18px -12px rgba(8, 36, 46, .16);
+}
+.expert-cover-card.is-side:hover {
+  box-shadow: 0 26px 50px -22px rgba(8, 36, 46, .38), 0 8px 18px -12px rgba(8, 36, 46, .2);
+}
+
+/* ستون تصویر: در کارت مرکز نصف کارت (سمت راست)، در کارت‌های کناری تمام کارت */
+.expert-cover-image {
   position: relative;
-  height: 100%;
-  width: clamp(210px, 19.5vw, 370px);
   flex: none;
   overflow: hidden;
-  border-radius: clamp(18px, 1.6vw, 26px);
+  border-radius: 16px;
   background: var(--expert-scene);
-  box-shadow: 0 14px 34px rgba(12, 40, 52, .18);
 }
-.expert-card-photo img {
+/* ارتفاع تصویر با انیمیشن تنظیم می‌شود (هم‌اندازه‌ی ارتفاع قاب)؛ در قاب‌های باریک، دو طرفش بریده می‌شود */
+.expert-cover-image > img {
   position: absolute;
-  bottom: -2%;
+  bottom: 0;
   left: 50%;
-  height: 94%;
+  display: block;
   width: auto;
   max-width: none;
-  transform: translateX(-50%);
-  object-fit: contain;
   filter: drop-shadow(0 14px 18px rgba(40, 30, 70, .16));
-  user-select: none;
+  pointer-events: none;
 }
 .expert-card-logo {
   position: absolute;
@@ -1461,87 +1462,114 @@ body {
   color: #201d2b;
   font-size: 11px;
   font-weight: 800;
+  line-height: 1;
   box-shadow: 0 6px 14px rgba(30, 22, 60, .14);
 }
 .expert-card-logo img {
-  position: static;
-  height: 16px;
+  display: block;
   width: 16px;
-  transform: none;
+  height: 16px;
   object-fit: contain;
   border-radius: 5px;
-  filter: none;
 }
 
-/* کارت سفید متن (چپ) — مثل تصویر مرجع */
-.expert-card-story {
+/* ستون متن: فقط در کارت مرکز پیداست؛ عرض و شفافیت آن انیمیت می‌شود */
+.expert-cover-text {
+  flex: none;
   display: flex;
-  flex-direction: column;
-  gap: 13px;
-  width: clamp(250px, 23vw, 430px);
-  height: 100%;
-  padding: clamp(18px, 1.8vw, 30px);
-  border-radius: clamp(18px, 1.6vw, 26px);
-  background: #fff;
-  box-shadow: 0 14px 34px rgba(12, 40, 52, .18);
+  justify-content: flex-start;
+  overflow: hidden;
 }
-.expert-card-stat {
+.expert-cover-text-inner {
+  flex: none;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  padding: 24px 28px;
+  text-align: right;
+}
+.expert-card-title {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 2px 8px;
-}
-.expert-card-stat b {
   color: #221d33;
+  font-family: var(--sans);
+  font-size: clamp(17px, 1.4vw, 24px);
+  font-weight: 800;
+  line-height: 1.35;
+}
+.expert-card-title b {
+  color: #1c1630;
   font-family: var(--display);
-  font-size: clamp(17px, 1.4vw, 24px);
-  font-weight: 800;
-  line-height: 1.35;
+  font-size: clamp(20px, 1.7vw, 30px);
+  font-weight: 900;
+  line-height: 1.2;
 }
-.expert-card-stat span {
-  color: #221d33;
-  font-size: clamp(17px, 1.4vw, 24px);
-  font-weight: 800;
-  line-height: 1.35;
-}
-.expert-card-quote { display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
-.expert-card-quote p {
+.expert-card-quote {
+  margin-top: 10px;
   color: #6b6577;
   font-size: clamp(12.5px, 1.05vw, 15.5px);
   font-weight: 500;
   line-height: 1.75;
   text-wrap: pretty;
 }
-.expert-card-quote footer { display: flex; flex-direction: column; gap: 2px; }
-.expert-card-quote footer b { color: #221d33; font-size: clamp(12.5px, 1vw, 14px); font-weight: 800; }
-.expert-card-quote footer small { color: #9a94a8; font-size: clamp(10.5px, .85vw, 12px); font-weight: 500; }
-
-/* نشانگر پیشرفت کارت‌ها */
-.expert-progress {
+.expert-card-person {
   display: flex;
-  width: min(100%, 1240px);
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-inline: auto;
+  gap: 2px 10px;
+  margin-top: auto;
+  padding-top: 12px;
 }
-.expert-progress i {
+.expert-card-person b { color: #221d33; font-size: clamp(12.5px, 1vw, 14px); font-weight: 800; }
+.expert-card-person small { flex-basis: 100%; color: #9a94a8; font-size: clamp(10.5px, .85vw, 12px); font-weight: 500; }
+.expert-card-sample {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border: 1px solid #e6e2ee;
+  border-radius: 999px;
+  color: #8a8497;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* نشانگرها: دقیقاً سه عدد، وسط‌چین و حدود ۲۴px زیر مجموعه‌ی کارت‌ها */
+.expert-progress {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  height: 8px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 24px;
+}
+/* هر نشانگر یک جایگاه ثابت ۲۴px دارد تا ردیف همیشه دقیقاً وسط بماند */
+.expert-dot {
+  position: relative;
+  width: 24px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+/* ناحیه‌ی لمس بزرگ‌تر از خود نشانگر */
+.expert-dot::before { content: ""; position: absolute; inset: -10px -2px; }
+.expert-dot i {
+  display: block;
   width: 8px;
   height: 8px;
+  margin-inline: auto;
   border-radius: 999px;
-  background: rgba(255, 255, 255, .32);
+  background: rgba(255, 255, 255, .38);
   transition: width .35s cubic-bezier(.2, .75, .25, 1), background .35s ease;
 }
-.expert-progress i.is-on { width: 26px; background: var(--proof-accent, #ffe17a); }
-.expert-progress-count {
-  color: rgba(255, 255, 255, .9);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: .06em;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .expert-pair { transition: none; }
-}
+.expert-dot.is-on i { width: 24px; background: var(--proof-accent, #ffe17a); }
+.expert-dot:focus-visible { outline: 2px solid var(--proof-accent, #ffe17a); outline-offset: 4px; }
 
 /* Parent voices: frosted glass cards over a warm, unchanging stage. */
 .proof-parents-heading { margin-bottom: clamp(18px, 3vh, 28px); }
@@ -1801,7 +1829,7 @@ body {
   opacity: 1;
   transform: translate3d(0, 0, 0);
 }
-.social-proof.is-motion-ready .expert-deck,
+.social-proof.is-motion-ready .expert-coverflow,
 .social-proof.is-motion-ready .proof-parents .proof-marquee,
 .social-proof.is-motion-ready .proof-students .proof-marquee {
   opacity: 0;
@@ -1809,7 +1837,7 @@ body {
   transition: opacity .68s .06s ease, transform .78s .06s cubic-bezier(.18, .8, .24, 1);
 }
 .social-proof.is-motion-ready .expert-progress { opacity: 0; transition: opacity .6s .18s ease; }
-.social-proof.is-motion-ready .proof-experts.is-visible .expert-deck,
+.social-proof.is-motion-ready .proof-experts.is-visible .expert-coverflow,
 .social-proof.is-motion-ready .proof-parents.is-visible .proof-marquee,
 .social-proof.is-motion-ready .proof-students.is-visible .proof-marquee {
   opacity: 1;
@@ -1819,12 +1847,10 @@ body {
 @keyframes proof-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 
 @media (max-width: 900px) {
-  .expert-row { gap: clamp(180px, 16vw, 280px); }
-  .expert-pair { height: clamp(280px, 44vh, 400px); gap: 12px; }
-  .expert-ghost { height: clamp(280px, 44vh, 400px); }
-  .expert-card-story { width: clamp(240px, 30vw, 360px); padding: 18px 20px; }
-  .expert-card-photo { width: clamp(200px, 25vw, 310px); }
-  .expert-card-stat b, .expert-card-stat span { font-size: clamp(16px, 1.9vw, 21px); }
+  .expert-cover-text-inner { padding: 20px 22px; }
+  .expert-card-title { font-size: clamp(16px, 2vw, 20px); }
+  .expert-card-title b { font-size: clamp(18px, 2.4vw, 24px); }
+  .expert-card-quote { font-size: 14px; }
 }
 
 @media (max-width: 600px) {
@@ -1838,24 +1864,15 @@ body {
   .proof-heading > p { margin-top: 9px; font-size: 13px; line-height: 1.65; }
   .proof-review-note,
   .proof-student-note { min-height: 38px; max-width: 100%; padding: 8px 11px; font-size: 9px; white-space: normal; }
-  .expert-track { height: 250vh; height: 250svh; }
-  .expert-stage { --stage-pad: 14px; gap: 12px; padding: 20px var(--stage-pad); }
-  /* موبایل: کارت عکس بالا، کارت سفید متن پایین؛ کارت‌های کناری و سایه‌ای خارج از دید */
-  .expert-row { gap: 100vw; }
-  .expert-ghost { display: none; }
-  .expert-pair { flex-direction: column-reverse; width: min(80vw, 400px); height: auto; gap: 12px; }
-  .expert-card-story { width: 100%; height: auto; gap: 11px; padding: 16px; border-radius: 20px; }
-  .expert-card-photo { width: min(58vw, 260px); height: auto; aspect-ratio: 4 / 5; align-self: center; border-radius: 20px; }
-  .expert-card-photo img { height: 88%; }
+  .expert-stage { --stage-pad: 14px; gap: 14px; padding: 20px var(--stage-pad); }
+  /* موبایل: تصویر بالا و متن پایین در یک کارت؛ از کارت‌های کناری فقط نوکشان پیداست */
+  .expert-cover-text-inner { padding: 16px 18px 18px; }
+  .expert-card-title { font-size: 16px; }
+  .expert-card-title b { font-size: 20px; }
+  .expert-card-quote { margin-top: 8px; font-size: 13px; line-height: 1.7; }
+  .expert-card-person { padding-top: 10px; }
   .expert-card-logo { bottom: 10px; inset-inline-start: 10px; padding: 6px 10px; font-size: 10px; }
-  .expert-card-logo img { height: 15px; width: 15px; }
-  .expert-card-stat { gap: 2px 6px; }
-  .expert-card-stat b, .expert-card-stat span { font-size: clamp(16px, 4.6vw, 20px); }
-  .expert-card-quote { gap: 8px; }
-  .expert-card-quote p { font-size: 13px; line-height: 1.7; }
-  .expert-card-quote footer b { font-size: 12px; }
-  .expert-card-quote footer small { font-size: 10px; }
-  .expert-progress { gap: 6px; }
+  .expert-card-logo img { width: 15px; height: 15px; }
   .proof-parents-heading,
   .proof-students-heading { margin-bottom: 16px; }
   .proof-marquee { mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%); }
@@ -1895,7 +1912,7 @@ body {
   .social-proof *::before,
   .social-proof *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
   .social-proof.is-motion-ready .proof-expert-topline .proof-heading,
-  .social-proof.is-motion-ready .expert-deck,
+  .social-proof.is-motion-ready .expert-coverflow,
   .social-proof.is-motion-ready .expert-progress,
   .social-proof.is-motion-ready .proof-parents-heading .proof-heading,
   .social-proof.is-motion-ready .proof-review-note,
