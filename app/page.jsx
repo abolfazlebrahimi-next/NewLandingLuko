@@ -1,6 +1,7 @@
 import { Sparkle, Users, ArrowUpRight } from "./icons.jsx";
 import FeatureSections from "./FeatureSections.jsx";
 import SocialProof from "./SocialProof.jsx";
+import PlaySection from "./PlaySection.jsx";
 
 const HERO_CHARACTERS = [
   { src: "c7", alt: "هیولای سبز با موهای قرمز", z: 50, dy: 4, scale: 1 },
@@ -73,6 +74,7 @@ export default function Home() {
 
       <SocialProof />
       <FeatureSections />
+      <PlaySection />
     </main>
   );
 }
