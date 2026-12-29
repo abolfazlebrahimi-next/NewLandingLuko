@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Sparkle } from "./icons.jsx";
 
 const PARENT_PLACEHOLDERS = [
@@ -19,7 +19,8 @@ const STUDENT_PLACEHOLDERS = [
  * «صدای متخصصان آموزش» — با اسکرول، ردیف کارت‌ها می‌لغزد تا کارت سوم:
  * کارت اول → اسکرول → کارت دوم → اسکرول → کارت سوم (و بعد می‌ماند روی سومی).
  * هر کارت = کارت سفید متن (چپ) + کارت عکس (راست، کمی باریک‌تر)؛
- * کارت‌های کناری با فاصله‌ی زیاد، فقط نوکشان از لبه‌های صفحه پیداهستند.
+ * بین کارت‌ها، عکسِ کارت بعدی به‌صورت «کارت سایه‌ای» قرار دارد تا در هر حالت
+ * از هر دو لبه‌ی صفحه کمی از کارت‌های دیگر پیداست (مثل کاروسل مرجع).
  */
 const EXPERT_CARDS = [
   {
@@ -73,6 +74,19 @@ function ProofHeading({ eyebrow, title, description, light = false }) {
       <h2>{title}</h2>
       {description && <p>{description}</p>}
     </header>
+  );
+}
+
+/* کارت عکس متخصص — کمی باریک‌تر از کارت متن، مثل تصویر مرجع */
+function ExpertPhoto({ card }) {
+  return (
+    <figure className="expert-card-photo" aria-hidden="true">
+      <img src={card.character} alt="" draggable="false" loading="lazy" decoding="async" />
+      <span className="expert-card-logo">
+        <img src="/logo-mark.webp" alt="" width="18" height="18" loading="lazy" decoding="async" />
+        لوکو
+      </span>
+    </figure>
   );
 }
 
@@ -197,14 +211,19 @@ export default function SocialProof() {
       if (runway <= 0) return;
       const progress = Math.min(Math.max(-rect.top / runway, 0), 1);
 
-      /* لغزش پیوسته‌ی ردیف: هر یک‌سوم اسکرول، جفت‌کارت بعدی به مرکز می‌آید و کارت‌های کناری لبه‌ها پیداهستند */
+      /* لغزش پیوسته‌ی ردیف: مرکزِ جفت‌کارتِ فعال دقیقاً وسط صفحه می‌ماند و کارت‌های سایه‌ای دو طرف، نوکشان از لبه‌ها پیداست */
       const row = expertRowRef.current;
-      if (row && row.children.length) {
-        const gap = parseFloat(window.getComputedStyle(row).columnGap) || 0;
-        const pairStep = (row.children[0].offsetWidth || 0) + gap;
-        if (pairStep > 0) {
-          row.style.transform = `translateX(${((1 - progress * 2) * pairStep).toFixed(1)}px)`;
-        }
+      const pairs = row ? row.querySelectorAll(".expert-pair") : null;
+      if (pairs && pairs.length) {
+        const rowHalf = row.scrollWidth / 2;
+        const offsets = Array.from(pairs).map(
+          (pair) => rowHalf - (pair.offsetLeft + pair.offsetWidth / 2),
+        );
+        const position = progress * (offsets.length - 1);
+        const current = Math.min(Math.floor(position), offsets.length - 2);
+        const between = position - current;
+        const shift = offsets[current] + (offsets[current + 1] - offsets[current]) * between;
+        row.style.transform = `translateX(${shift.toFixed(1)}px)`;
       }
 
       const activeIndex = Math.min(EXPERT_CARDS.length - 1, Math.floor(progress * EXPERT_CARDS.length));
@@ -250,39 +269,43 @@ export default function SocialProof() {
 
               <div className="expert-deck">
                 <div className="expert-row" ref={expertRowRef}>
-                  {EXPERT_CARDS.map((card, index) => (
-                    <div
-                      key={card.id}
-                      className={[
-                        "expert-pair",
-                        `expert-tone-${card.tone}`,
-                        index === expertStep ? "is-active" : "is-neighbor",
-                      ].join(" ")}
-                    >
-                      {/* کارت سفید متن — مثل تصویر مرجع */}
-                      <article className="expert-card-story" dir="rtl">
-                        <p className="expert-card-stat">
-                          <b>{card.stat}</b>
-                          <span>{card.statLabel}</span>
-                        </p>
-                        <div className="expert-card-quote">
-                          <p>{card.quote}</p>
-                          <footer>
-                            <b>{card.name}</b>
-                            <small>{card.role}</small>
-                          </footer>
-                        </div>
-                      </article>
+                  {/* عکسِ کارت قبلی (حلقه‌ای) → همیشه سمت چپ یک کارت نیمه‌پیداست */}
+                  <div className="expert-ghost" aria-hidden="true">
+                    <ExpertPhoto card={EXPERT_CARDS[EXPERT_CARDS.length - 1]} />
+                  </div>
 
-                      {/* کارت عکس — کمی باریک‌تر از کارت متن، مثل تصویر مرجع */}
-                      <figure className="expert-card-photo" aria-hidden="true">
-                        <img src={card.character} alt="" draggable="false" loading="lazy" decoding="async" />
-                        <span className="expert-card-logo">
-                          <img src="/logo-mark.webp" alt="" width="18" height="18" loading="lazy" decoding="async" />
-                          لوکو
-                        </span>
-                      </figure>
-                    </div>
+                  {EXPERT_CARDS.map((card, index) => (
+                    <Fragment key={card.id}>
+                      <div
+                        className={[
+                          "expert-pair",
+                          `expert-tone-${card.tone}`,
+                          index === expertStep ? "is-active" : "is-neighbor",
+                        ].join(" ")}
+                      >
+                        {/* کارت سفید متن — مثل تصویر مرجع */}
+                        <article className="expert-card-story" dir="rtl">
+                          <p className="expert-card-stat">
+                            <b>{card.stat}</b>
+                            <span>{card.statLabel}</span>
+                          </p>
+                          <div className="expert-card-quote">
+                            <p>{card.quote}</p>
+                            <footer>
+                              <b>{card.name}</b>
+                              <small>{card.role}</small>
+                            </footer>
+                          </div>
+                        </article>
+
+                        <ExpertPhoto card={card} />
+                      </div>
+
+                      {/* عکسِ کارت بعدی (حلقه‌ای) → همیشه سمت راست یک کارت نیمه‌پیداست */}
+                      <div className="expert-ghost" aria-hidden="true">
+                        <ExpertPhoto card={EXPERT_CARDS[(index + 1) % EXPERT_CARDS.length]} />
+                      </div>
+                    </Fragment>
                   ))}
                 </div>
               </div>
