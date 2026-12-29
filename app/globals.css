@@ -1386,9 +1386,10 @@ body {
   margin-inline: calc(var(--stage-pad) * -1);
 }
 .expert-row {
+  position: relative;
   display: flex;
   align-items: center;
-  /* فاصله‌ی زیاد بین کارت‌ها تا کارت‌های کناری فقط نوکشان از لبه‌ی صفحه پیداهستند */
+  /* فاصله‌ی زیاد بین آیتم‌ها تا کارت‌های سایه‌ای فقط نوکشان از لبه‌ی صفحه پیداهستند */
   gap: clamp(260px, 23.5vw, 455px);
   width: max-content;
   direction: ltr;
@@ -1405,6 +1406,13 @@ body {
 }
 .expert-pair.is-active { opacity: 1; }
 .expert-pair.is-neighbor { opacity: .85; transform: scale(.97); }
+
+/* کارت سایه‌ای: عکسِ کارت قبلی/بعدی که با فاصله‌ی زیاد، نوکش از لبه‌ی صفحه پیداست */
+.expert-ghost {
+  height: clamp(300px, 38.5vh, 430px);
+  flex: none;
+  opacity: .9;
+}
 
 /* صحنه‌ی روشن هر کارت عکس */
 .expert-tone-violet {
@@ -1813,6 +1821,7 @@ body {
 @media (max-width: 900px) {
   .expert-row { gap: clamp(180px, 16vw, 280px); }
   .expert-pair { height: clamp(280px, 44vh, 400px); gap: 12px; }
+  .expert-ghost { height: clamp(280px, 44vh, 400px); }
   .expert-card-story { width: clamp(240px, 30vw, 360px); padding: 18px 20px; }
   .expert-card-photo { width: clamp(200px, 25vw, 310px); }
   .expert-card-stat b, .expert-card-stat span { font-size: clamp(16px, 1.9vw, 21px); }
@@ -1831,8 +1840,9 @@ body {
   .proof-student-note { min-height: 38px; max-width: 100%; padding: 8px 11px; font-size: 9px; white-space: normal; }
   .expert-track { height: 250vh; height: 250svh; }
   .expert-stage { --stage-pad: 14px; gap: 12px; padding: 20px var(--stage-pad); }
-  /* موبایل: کارت عکس بالا، کارت سفید متن پایین؛ کارت‌های کناری خارج از دید */
+  /* موبایل: کارت عکس بالا، کارت سفید متن پایین؛ کارت‌های کناری و سایه‌ای خارج از دید */
   .expert-row { gap: 100vw; }
+  .expert-ghost { display: none; }
   .expert-pair { flex-direction: column-reverse; width: min(80vw, 400px); height: auto; gap: 12px; }
   .expert-card-story { width: 100%; height: auto; gap: 11px; padding: 16px; border-radius: 20px; }
   .expert-card-photo { width: min(58vw, 260px); height: auto; aspect-ratio: 4 / 5; align-self: center; border-radius: 20px; }
