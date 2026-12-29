@@ -403,15 +403,23 @@ function SpaceParticles() {
 
 /* ---------- CharacterScrollCanvas: اسکراب فریم‌های ویدیو روی Canvas ---------- */
 
-function CharacterScrollCanvas({ canvasRef }) {
+function CharacterScrollCanvas({ canvasRef, posterRef }) {
   return (
     <div className={styles.character}>
       <div className={styles.charFloat}>
         <div className={styles.frames}>
+          {/* فریم اول واقعی ویدیو زیر Canvas است تا قبل از آماده‌شدن فریم‌ها
+              کاراکتر همیشه دیده شود؛ با اولین Draw روی Canvas پنهان می‌شود */}
+          <img
+            ref={posterRef}
+            className={styles.framePoster}
+            src={FRAME_SRC(0)}
+            alt=""
+            draggable={false}
+            decoding="async"
+            onError={(e) => { e.currentTarget.style.display = "none"; }}
+          />
           <canvas ref={canvasRef} className={styles.canvas} width={FRAME_W} height={FRAME_H} aria-hidden="true" />
-          <noscript>
-            <img className={styles.frameStatic} src={FRAME_SRC(0)} alt="" draggable="false" />
-          </noscript>
         </div>
       </div>
     </div>
@@ -487,6 +495,7 @@ function ScrollTestimonialsScene() {
   const trackRef = useRef(null);
   const stageRef = useRef(null);
   const canvasRef = useRef(null);
+  const posterRef = useRef(null);
   const cardRegistry = useRef(new Map());
 
   useEffect(() => {
@@ -553,6 +562,9 @@ function ScrollTestimonialsScene() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(images[i], 0, 0, canvas.width, canvas.height);
       lastDrawn = i;
+      /* اولین فریم کشیده شد؛ Poster (همان فریم اول) دیگر لازم نیست */
+      const poster = posterRef.current;
+      if (poster && poster.style.opacity !== "0") poster.style.opacity = "0";
     }
 
     function drawNearest(center) {
@@ -666,7 +678,7 @@ function ScrollTestimonialsScene() {
           <FloatingTestimonials cards={PARENT_CARDS} kind="parents" registry={cardRegistry} layer="deep" />
           <FloatingTestimonials cards={STUDENT_CARDS} kind="students" registry={cardRegistry} layer="deep" />
 
-          <CharacterScrollCanvas canvasRef={canvasRef} />
+          <CharacterScrollCanvas canvasRef={canvasRef} posterRef={posterRef} />
 
           <FloatingTestimonials cards={PARENT_CARDS} kind="parents" registry={cardRegistry} layer="main" />
           <FloatingTestimonials cards={STUDENT_CARDS} kind="students" registry={cardRegistry} layer="main" />
