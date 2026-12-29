@@ -1,0 +1,640 @@
+/* ============================================================
+   داستان شناور والدین و دانش‌آموزان — صحنه‌ی اسکرول‌محور
+   همه‌ی رنگ/موقعیت‌ها با متغیرهای --p (پیشرفت صحنه)، --w (ترکیب دنیا)،
+   --h1/--h2 (عنوان‌ها) و --o (نمایانی هر کارت) از حلقه‌ی rAF به‌روز می‌شوند.
+   ============================================================ */
+
+.section {
+  position: relative;
+  overflow: clip;
+  scroll-snap-align: start;
+}
+
+/* ---------- باند اسکرول و صحنه‌ی چسبان ---------- */
+.track {
+  position: relative;
+  height: 300vh;
+  height: 300svh;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  display: block;
+  height: 100vh;
+  height: 100svh;
+  height: 100dvh;
+  overflow: clip;
+  isolation: isolate;
+  direction: rtl;
+}
+
+/* ---------- انتقال دنیا: آسمان و هاله‌ی نور (SceneTransition) ---------- */
+.transition {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.skyWarm,
+.skyCool,
+.glow {
+  position: absolute;
+  inset: 0;
+}
+
+.skyWarm {
+  background: radial-gradient(120% 92% at 50% 14%, #ffe0b0 0%, #ffbc82 24%, #fb9364 44%, #e26a66 66%, #a44f70 86%, #6e3a62 100%);
+  opacity: calc(1 - var(--w, 0));
+}
+
+.skyCool {
+  background: radial-gradient(120% 92% at 50% 14%, #e7d9ff 0%, #c3a6f8 26%, #9670e2 48%, #6a48bb 70%, #432a86 88%, #2b1b5e 100%);
+  opacity: var(--w, 0);
+}
+
+.glow {
+  inset: auto;
+  left: 50%;
+  top: 54%;
+  width: 78vmin;
+  height: 78vmin;
+  transform: translate(-50%, -50%);
+}
+
+.glowWarm {
+  background: radial-gradient(closest-side, rgba(255, 190, 122, .5), rgba(255, 178, 110, .18) 46%, transparent 72%);
+  opacity: calc(1 - var(--w, 0));
+}
+
+.glowCool {
+  background: radial-gradient(closest-side, rgba(163, 128, 255, .5), rgba(140, 110, 250, .18) 46%, transparent 72%);
+  opacity: var(--w, 0);
+}
+
+/* ---------- SpaceBackground: سحابی‌ها، ستاره‌ها، سیاره‌ها و مدارها ---------- */
+.space {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.layer {
+  position: absolute;
+  inset: -6% 0;
+  transform: translate3d(0, calc(var(--p, 0) * var(--par, 0px)), 0);
+}
+
+.parallaxFar { --par: -34px; }
+.parallaxMid { --par: -74px; }
+.parallaxNear { --par: -118px; }
+
+.nebula {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.nebulaWarmA {
+  left: -10%; top: 0;
+  width: 54vmin; height: 54vmin;
+  background: radial-gradient(closest-side, rgba(255, 158, 96, .52), transparent 72%);
+  opacity: calc(1 - var(--w, 0));
+  animation: nebulaDrift 17s ease-in-out infinite alternate;
+}
+.nebulaWarmB {
+  right: -12%; top: 24%;
+  width: 62vmin; height: 62vmin;
+  background: radial-gradient(closest-side, rgba(255, 116, 116, .4), transparent 72%);
+  opacity: calc(.85 * (1 - var(--w, 0)));
+  animation: nebulaDrift 21s ease-in-out -6s infinite alternate-reverse;
+}
+.nebulaWarmC {
+  left: 14%; bottom: -18%;
+  width: 66vmin; height: 66vmin;
+  background: radial-gradient(closest-side, rgba(255, 198, 130, .42), transparent 72%);
+  opacity: calc(.9 * (1 - var(--w, 0)));
+  animation: nebulaDrift 19s ease-in-out -11s infinite alternate;
+}
+.nebulaCoolA {
+  left: -10%; top: 0;
+  width: 54vmin; height: 54vmin;
+  background: radial-gradient(closest-side, rgba(150, 110, 240, .5), transparent 72%);
+  opacity: var(--w, 0);
+  animation: nebulaDrift 17s ease-in-out -4s infinite alternate;
+}
+.nebulaCoolB {
+  right: -12%; top: 24%;
+  width: 62vmin; height: 62vmin;
+  background: radial-gradient(closest-side, rgba(92, 122, 255, .42), transparent 72%);
+  opacity: calc(.85 * var(--w, 0));
+  animation: nebulaDrift 21s ease-in-out -9s infinite alternate-reverse;
+}
+.nebulaCoolC {
+  left: 14%; bottom: -18%;
+  width: 66vmin; height: 66vmin;
+  background: radial-gradient(closest-side, rgba(198, 152, 255, .42), transparent 72%);
+  opacity: calc(.9 * var(--w, 0));
+  animation: nebulaDrift 19s ease-in-out -14s infinite alternate;
+}
+
+@keyframes nebulaDrift {
+  from { transform: translate3d(-18px, 10px, 0) scale(1); }
+  to { transform: translate3d(22px, -16px, 0) scale(1.06); }
+}
+
+/* ستاره‌ها: لایه‌ی بیرونی محوِ دنیا، لایه‌ی درونی چشمک */
+.starWorld {
+  position: absolute;
+  inset: 0;
+}
+
+.warmOnly { opacity: calc(1 - var(--w, 0)); }
+.coolOnly { opacity: var(--w, 0); }
+
+.stars {
+  position: absolute;
+  inset: 0;
+  animation: starTwinkle 5s ease-in-out infinite alternate;
+}
+
+@keyframes starTwinkle {
+  from { opacity: .68; }
+  to { opacity: 1; }
+}
+
+/* سیاره‌های کارتونی */
+.planet {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  animation: planetBob var(--bd, 9s) ease-in-out var(--bdel, 0s) infinite alternate;
+}
+
+.planet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-linear-gradient(104deg, rgba(255, 255, 255, .14) 0 7%, transparent 7% 16%);
+}
+
+.planetWarmA {
+  left: 7%; top: 20%;
+  width: 74px; height: 74px;
+  --bd: 11s; --bdel: -3s;
+  background: radial-gradient(circle at 30% 28%, #ffe3b3, #f7b25f 52%, #c97a3e 100%);
+  box-shadow: 0 0 26px rgba(255, 190, 120, .3);
+}
+.planetWarmB {
+  right: 11%; top: 12%;
+  width: 48px; height: 48px;
+  --bd: 8.5s; --bdel: -1.5s;
+  background: radial-gradient(circle at 32% 30%, #ffd7c2, #ff9d7e 55%, #d96a52 100%);
+  box-shadow: 0 0 20px rgba(255, 150, 120, .28);
+}
+.planetWarmC {
+  right: 25%; bottom: 14%;
+  width: 30px; height: 30px;
+  --bd: 10s; --bdel: -5s;
+  background: radial-gradient(circle at 32% 30%, #ffc4c4, #ef8a8a 55%, #c05f6a 100%);
+}
+.planetCoolA {
+  left: 8%; top: 18%;
+  width: 80px; height: 80px;
+  --bd: 12s; --bdel: -2s;
+  background: radial-gradient(circle at 30% 28%, #e7dcff, #a98cf2 55%, #6d4fc0 100%);
+  box-shadow: 0 0 28px rgba(160, 130, 255, .32);
+}
+.planetCoolA::after {
+  content: "";
+  position: absolute;
+  left: -26%;
+  top: 38%;
+  width: 152%;
+  height: 26%;
+  border: 3px solid rgba(216, 198, 255, .6);
+  border-radius: 50%;
+  transform: rotate(-16deg);
+}
+.planetCoolB {
+  right: 10%; top: 11%;
+  width: 46px; height: 46px;
+  --bd: 9s; --bdel: -4s;
+  background: radial-gradient(circle at 32% 30%, #d6c6ff, #9a78ec 55%, #5f3fae 100%);
+  box-shadow: 0 0 20px rgba(150, 120, 250, .3);
+}
+.planetCoolC {
+  left: 24%; bottom: 12%;
+  width: 30px; height: 30px;
+  --bd: 10.5s; --bdel: -6s;
+  background: radial-gradient(circle at 32% 30%, #cfeaff, #8db6f5 55%, #4f7ac9 100%);
+}
+
+@keyframes planetBob {
+  from { transform: translate3d(0, -7px, 0); }
+  to { transform: translate3d(0, 7px, 0); }
+}
+
+/* مسیرهای مداری حول کاراکتر */
+.orbits {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: 0;
+  height: 0;
+  perspective: 900px;
+}
+
+.orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border: 1px dashed rgba(255, 255, 255, .22);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotateX(66deg) rotateZ(calc(var(--p, 0) * 46deg + 12deg));
+}
+
+.orbitA {
+  width: 60vmin;
+  height: 60vmin;
+}
+
+.orbitB {
+  width: 88vmin;
+  height: 88vmin;
+  border-color: rgba(255, 255, 255, .12);
+  transform: translate(-50%, -50%) rotateX(70deg) rotateZ(calc(var(--p, 0) * -34deg + 40deg));
+}
+
+/* ---------- کارت‌های شناور ---------- */
+.cardLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.cardLayerDeep {
+  z-index: 3;
+}
+
+.card {
+  position: absolute;
+  width: var(--cw);
+  left: var(--left, auto);
+  right: var(--right, auto);
+  top: var(--top, auto);
+  bottom: var(--bottom, auto);
+  opacity: var(--o, 1);
+  transform: translate3d(0, calc((1 - var(--o, 1)) * 36px), 0);
+  pointer-events: auto;
+}
+
+/* در اولین رندر (قبل از اجرای جاوااسکریپت) نظرات دانش‌آموزان پنهان‌اند */
+.card[data-kind="students"] {
+  opacity: var(--o, 0);
+  transform: translate3d(0, calc((1 - var(--o, 0)) * 36px), 0);
+}
+
+.cardDeep {
+  opacity: calc(var(--o, 1) * .55);
+  filter: blur(1px) saturate(.92);
+}
+
+.card[data-kind="students"].cardDeep {
+  opacity: calc(var(--o, 0) * .55);
+}
+
+.cardFloat {
+  animation: cardFloat var(--dur, 8s) ease-in-out var(--del, 0s) infinite alternate;
+}
+
+.card:hover .cardFloat,
+.card:focus-within .cardFloat {
+  animation-play-state: paused;
+}
+
+@keyframes cardFloat {
+  from { transform: translate3d(0, 0, 0) rotate(var(--rot, 0deg)); }
+  to { transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) rotate(calc(var(--rot, 0deg) + var(--rot2, 2deg))); }
+}
+
+.cardBody {
+  padding: 13px 15px 12px;
+  border: 1px solid rgba(255, 255, 255, .75);
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fffef9 0%, #fff7ec 100%);
+  box-shadow: 0 24px 44px -18px rgba(46, 18, 70, .38), 0 4px 12px -6px rgba(46, 18, 70, .16);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.card:hover .cardBody {
+  transform: translateY(-4px);
+  box-shadow: 0 30px 52px -18px rgba(46, 18, 70, .42), 0 6px 14px -6px rgba(46, 18, 70, .2);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cardAvatar {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  place-items: center;
+  border: 1px dashed rgba(96, 74, 130, .35);
+  border-radius: 50%;
+  background: #f6eddc;
+  color: #8a6f4d;
+}
+
+.cardAvatarImg {
+  display: block;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgba(56, 42, 78, .18));
+}
+
+.cardWho {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.cardName {
+  color: #2c2438;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.cardMeta {
+  color: #948ba1;
+  font-size: 9.5px;
+  line-height: 1.4;
+}
+
+.cardIndex {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  place-items: center;
+  border: 1px solid rgba(96, 74, 130, .2);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .7);
+  color: #8a7ba6;
+  font-size: 9.5px;
+  font-weight: 800;
+}
+
+.cardText {
+  margin-top: 9px;
+  color: #5c5468;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.75;
+}
+
+/* ---------- CharacterScrollAnimation ---------- */
+.character {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding-top: 5vh;
+  pointer-events: none;
+}
+
+.charFloat {
+  width: clamp(230px, 24vw, 380px);
+  animation: charFloat 7.5s ease-in-out infinite alternate;
+  transform: translateZ(0);
+}
+
+@keyframes charFloat {
+  from { transform: translate3d(0, 7px, 0) rotate(-.8deg); }
+  to { transform: translate3d(0, -10px, 0) rotate(.8deg); }
+}
+
+.frames {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 408 / 688;
+}
+
+/* همه‌ی فریم‌ها روی هم چیده می‌شوند تا هم داخل دید باشند (بارگذاری lazy فعال شود)
+   و هم تعویض‌شان بدون جابه‌جایی چیدمان انجام شود */
+.frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.frame:nth-child(1) {
+  opacity: 1;
+}
+
+.charFallback {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+/* ---------- SpaceParticles ---------- */
+.particles {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+}
+
+.particle {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  animation: particleDrift var(--pdur, 8s) ease-in-out var(--pdel, 0s) infinite alternate;
+}
+
+@keyframes particleDrift {
+  from { transform: translate3d(0, 0, 0); opacity: .5; }
+  to { transform: translate3d(var(--pdx, 0px), var(--pdy, -18px), 0); opacity: 1; }
+}
+
+/* ---------- تایپوگرافی سکشن ---------- */
+.headings {
+  position: absolute;
+  inset-inline: 0;
+  top: clamp(16px, 4vh, 40px);
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.heading {
+  grid-area: 1 / 1;
+  max-width: 760px;
+  padding-inline: 18px;
+  text-align: center;
+}
+
+.headingWarm {
+  opacity: var(--h1, 1);
+  transform: translate3d(0, calc((1 - var(--h1, 1)) * -26px), 0);
+}
+
+.headingCool {
+  opacity: var(--h2, 0);
+  transform: translate3d(0, calc((1 - var(--h2, 0)) * 26px), 0);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 10px;
+  color: rgba(255, 255, 255, .92);
+  font-size: clamp(11px, .95vw, 13.5px);
+  font-weight: 800;
+}
+
+.eyebrow i {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: #ffd27f;
+  box-shadow: 0 0 0 5px rgba(255, 255, 255, .14);
+}
+
+.headingCool .eyebrow i {
+  background: #b18cff;
+}
+
+.heading h2 {
+  color: #fff;
+  font-family: var(--display);
+  font-size: clamp(30px, 4.6vw, 58px);
+  font-weight: 900;
+  line-height: 1.16;
+  text-shadow: 0 4px 26px rgba(40, 14, 60, .35);
+  text-wrap: balance;
+}
+
+.heading p {
+  margin-top: 10px;
+  color: rgba(255, 255, 255, .88);
+  font-size: clamp(12.5px, 1.15vw, 16.5px);
+  font-weight: 600;
+  line-height: 1.8;
+  text-shadow: 0 2px 14px rgba(40, 14, 60, .3);
+}
+
+/* ---------- نسخه‌ی موبایل ---------- */
+@media (max-width: 640px) {
+  .track {
+    height: 260vh;
+    height: 260svh;
+  }
+
+  .cardLayerDeep {
+    display: none;
+  }
+
+  /* فقط سه کارت از هر مجموعه؛ صورت کاراکتر همیشه آزاد می‌ماند */
+  .card:nth-child(n + 4) {
+    display: none;
+  }
+
+  .card {
+    width: min(40vw, 200px);
+  }
+
+  .cardBody {
+    padding: 10px 11px 10px;
+    border-radius: 14px;
+  }
+
+  .cardAvatar,
+  .cardAvatarImg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .cardAvatarImg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .cardName {
+    font-size: 10.5px;
+  }
+
+  .cardMeta {
+    font-size: 8.5px;
+  }
+
+  .cardIndex {
+    width: 21px;
+    height: 21px;
+    font-size: 8.5px;
+  }
+
+  .cardText {
+    margin-top: 6px;
+    font-size: 9.5px;
+    line-height: 1.6;
+  }
+
+  .charFloat {
+    width: min(62vw, 260px);
+  }
+
+  .particle:nth-child(n + 9) {
+    display: none;
+  }
+
+  .heading h2 {
+    font-size: clamp(26px, 7.4vw, 34px);
+  }
+
+  .heading p {
+    margin-top: 7px;
+    font-size: 12px;
+  }
+}
+
+/* ---------- reduced motion: حرکت‌های معلق خاموش، صحنه فقط با اسکرول ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .charFloat,
+  .cardFloat,
+  .particle,
+  .planet,
+  .stars,
+  .nebula {
+    animation: none !important;
+  }
+
+  .card,
+  .heading {
+    transition: none !important;
+  }
+}
