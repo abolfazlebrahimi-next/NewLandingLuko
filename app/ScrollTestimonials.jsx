@@ -127,9 +127,11 @@ function smoothstep(from, to, x) {
 function sceneState(progress) {
   return {
     progress,
-    world: smoothstep(0.3, 0.72, progress), // نارنجی → بنفش
-    headingWarm: 1 - smoothstep(0.22, 0.38, progress),
-    headingCool: smoothstep(0.58, 0.74, progress),
+    world: smoothstep(0.28, 0.7, progress), // نارنجی → بنفش
+    headingWarm: 1 - smoothstep(0.36, 0.56, progress),
+    headingCool: smoothstep(0.4, 0.6, progress),
+    planetWarm: 1 - smoothstep(0.32, 0.5, progress),
+    planetCool: smoothstep(0.44, 0.62, progress),
     frame: frameAt(progress),
   };
 }
@@ -478,7 +480,7 @@ function FloatingTestimonialCard({ card, kind, registry }) {
 function FloatingTestimonials({ cards, kind, registry, layer }) {
   const items = useMemo(() => {
     const selected = cards.filter((card) => (layer === "deep" ? card.deep : !card.deep));
-    return selected.map((card, i) => ({ ...card, stag: (i / Math.max(1, selected.length - 1)) * 0.07 }));
+    return selected.map((card, i) => ({ ...card, stag: (i / Math.max(1, selected.length - 1)) * 0.1 }));
   }, [cards, layer]);
   if (layer === "deep" && items.length === 0) return null;
 
@@ -523,11 +525,12 @@ function ScrollTestimonialsScene() {
     /* ----- مدیریت پنجره‌ای فریم‌ها: لود نزدیک‌ها، نگه‌داشتن لنگرها، آزادسازی دورها ----- */
     const images = new Array(FRAME_COUNT).fill(null);
     const requested = new Set();
+    const failed = new Set();
 
     const schedule = () => { if (!raf) raf = requestAnimationFrame(tick); };
 
     function loadFrame(i) {
-      if (i < 0 || i >= FRAME_COUNT || images[i] || requested.has(i)) return;
+      if (i < 0 || i >= FRAME_COUNT || images[i] || requested.has(i) || failed.has(i)) return;
       requested.add(i);
       const img = new Image();
       img.decoding = "async";
@@ -536,7 +539,10 @@ function ScrollTestimonialsScene() {
         images[i] = img;
         schedule();
       };
-      img.onerror = () => requested.delete(i);
+      img.onerror = () => {
+        requested.delete(i);
+        failed.add(i);
+      };
       img.src = FRAME_SRC(i);
     }
 
@@ -594,6 +600,14 @@ function ScrollTestimonialsScene() {
       loadFrame(1);
     }
 
+    const applied = { p: "", w: "", h1: "", h2: "", pw: "", pc: "", mx: "", my: "" };
+    const applyVar = (key, value) => {
+      if (applied[key] !== value) {
+        applied[key] = value;
+        stage.style.setProperty(key === "p" ? "--p" : key === "w" ? "--w" : key === "h1" ? "--h1" : key === "h2" ? "--h2" : key === "pw" ? "--pw" : key === "pc" ? "--pc" : key === "mx" ? "--mx" : "--my", value);
+      }
+    };
+
     function tick() {
       raf = 0;
       const rect = track.getBoundingClientRect();
@@ -610,22 +624,22 @@ function ScrollTestimonialsScene() {
       }
       const settled = Math.abs(target - progress.value) < 0.0004;
       const scene = sceneState(progress.value);
-      stage.style.setProperty("--p", scene.progress.toFixed(4));
-      stage.style.setProperty("--w", scene.world.toFixed(4));
-      stage.style.setProperty("--h1", scene.headingWarm.toFixed(3));
-      stage.style.setProperty("--h2", scene.headingCool.toFixed(3));
-      stage.style.setProperty("--pw", scene.planetWarm.toFixed(3));
-      stage.style.setProperty("--pc", scene.planetCool.toFixed(3));
+      applyVar("p", scene.progress.toFixed(4));
+      applyVar("w", scene.world.toFixed(4));
+      applyVar("h1", scene.headingWarm.toFixed(3));
+      applyVar("h2", scene.headingCool.toFixed(3));
+      applyVar("pw", scene.planetWarm.toFixed(3));
+      applyVar("pc", scene.planetCool.toFixed(3));
       /* موس نرم به سمت هدف حرکت می‌کند تا کاراکتر و صحنه «زنده» تعقیبش کنند */
       mouseCurrent.x += (mouseTarget.x - mouseCurrent.x) * (reduced ? 1 : 0.09);
       mouseCurrent.y += (mouseTarget.y - mouseCurrent.y) * (reduced ? 1 : 0.09);
-      stage.style.setProperty("--mx", mouseCurrent.x.toFixed(3));
-      stage.style.setProperty("--my", mouseCurrent.y.toFixed(3));
+      applyVar("mx", mouseCurrent.x.toFixed(3));
+      applyVar("my", mouseCurrent.y.toFixed(3));
 
       for (const entry of cardRegistry.current.values()) {
         const opacity = entry.kind === "parents"
-          ? 1 - smoothstep(0.24 + entry.stag, 0.44 + entry.stag, scene.progress)
-          : smoothstep(0.48 + entry.stag, 0.66 + entry.stag, scene.progress);
+          ? 1 - smoothstep(0.3 + entry.stag, 0.5 + entry.stag, scene.progress)
+          : smoothstep(0.42 + entry.stag, 0.62 + entry.stag, scene.progress);
         if (Math.abs(opacity - entry.last) > 0.003) {
           entry.el.style.setProperty("--o", opacity.toFixed(3));
           entry.last = opacity;
@@ -649,8 +663,9 @@ function ScrollTestimonialsScene() {
       const mouseSettled =
         Math.abs(mouseTarget.x - mouseCurrent.x) < 0.002 &&
         Math.abs(mouseTarget.y - mouseCurrent.y) < 0.002;
-      /* فریم در حال لود: حلقه متوقف می‌شود و onload دوباره tick را بیدار می‌کند */
-      if (!settled || !frameSettled || !mouseSettled) raf = requestAnimationFrame(tick);
+      /* تا وقتی سکشن در دید است حلقه ادامه دارد تا هیچ رویداد اسکرولی از قلم نیفتد؛
+         وقتی خارج از دید شد، IntersectionObserver آن را متوقف می‌کند */
+      if (!settled || !frameSettled || !mouseSettled || inView) raf = requestAnimationFrame(tick);
     }
 
     const onResize = () => {
@@ -682,10 +697,25 @@ function ScrollTestimonialsScene() {
     stage.addEventListener("pointermove", onPointerMove);
     stage.addEventListener("pointerleave", onPointerLeave);
 
+    /* حلقه فقط وقتی سکشن نزدیک دید است می‌چرخد؛ ورود دوباره آن را بیدار می‌کند */
+    let inView = false;
+    const io = "IntersectionObserver" in window
+      ? new IntersectionObserver(
+          (entries) => {
+            inView = entries[0].isIntersecting;
+            if (inView) schedule();
+          },
+          { threshold: 0 }
+        )
+      : null;
+    if (io) io.observe(track);
+    else inView = true;
+
     schedule();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", onResize);
     return () => {
+      if (io) io.disconnect();
       stage.removeEventListener("pointermove", onPointerMove);
       stage.removeEventListener("pointerleave", onPointerLeave);
       window.removeEventListener("scroll", schedule);

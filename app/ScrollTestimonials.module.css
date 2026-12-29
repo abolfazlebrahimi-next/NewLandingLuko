@@ -9,7 +9,8 @@
 .section {
   position: relative;
   overflow: clip;
-  scroll-snap-align: start;
+  /* بدون snap روی این سکشن: باند بلند اسکرول نباید وسط راه قفل یا برگردانده شود */
+  scroll-snap-align: none;
 }
 
 /* ---------- باند اسکرول و صحنه‌ی چسبان ---------- */
