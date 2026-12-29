@@ -164,13 +164,13 @@ function ExpertCoverCard({ card, index, activeIndex, crossingIndex, metrics, ins
   const totalCards = EXPERT_CARDS.length;
   let rel = (((index - progress * (totalCards - 1)) % totalCards) + totalCards) % totalCards;
   if (rel > totalCards / 2) rel -= totalCards;
-  /* هر سه کارت هم‌اندازه‌اند؛ فقط پلکانی به راست و پایین جابه‌جا می‌شوند */
+  /* هر سه کارت هم‌اندازه و هم‌ردیف‌اند؛ جلو چپ‌تر، پشت‌ها فقط به راست جابه‌جا */
   const DECK_KEYS = [
-    [-1.5, 82, 40, 1],
-    [-1, 82, 40, 1],
+    [-1.5, 88, 0, 1],
+    [-1, 88, 0, 1],
     [0, 0, 0, 1],
-    [1, 44, 20, 1],
-    [1.5, 82, 40, 1],
+    [1, 46, 0, 1],
+    [1.5, 88, 0, 1],
   ];
   let deckShift = 0;
   let deckDrop = 0;
@@ -189,7 +189,7 @@ function ExpertCoverCard({ card, index, activeIndex, crossingIndex, metrics, ins
     }
   }
   const x = isStack
-    ? -centerW / 2 - 10 + deckShift
+    ? -centerW / 2 - 34 + deckShift
     : isCenter
       ? -centerW / 2
       : isNext
@@ -439,7 +439,7 @@ function ExpertCoverflow({ trackRef }) {
         <motion.div
           className="expert-deck"
           data-mode={metrics.mode}
-          style={{ height: metrics.mode === "stack" ? metrics.centerH + 52 : metrics.centerH, perspective: 1600 }}
+          style={{ height: metrics.centerH, perspective: 1600 }}
           drag="x"
           dragConstraints={{ left: 0, right: 0 }}
           dragElastic={0.08}
