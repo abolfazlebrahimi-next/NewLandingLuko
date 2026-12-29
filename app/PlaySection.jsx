@@ -12,7 +12,7 @@
  */
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import styles from "./PlaySection.module.css";
 
 const GAMES = [
@@ -88,39 +88,22 @@ const GAMES = [
 /*
  * هندسه‌ی بادبزن پنج‌کارته (با شبیه‌سازی رستری تنظیم شده: عنوان/چیپ/دکمه/توضیح هیچ‌کارت زیر همسایه نمی‌رود).
  * کارت مرکزی Scale 1 و بدون چرخش، مجاورها 0.88 با چرخش ۵ درجه، انتهایی‌ها 0.76 با چرخش ۱۰ درجه؛ پلکان عمودی DY1/DY2.
- * win: بازه‌ی Timeline اسکرول هر کارت — اول مرکز، بعد مجاورها از پشت مرکز، و در پایان انتهایی‌ها با تأخیر.
+ * ورود کارت‌ها انیمیشن زمانی یک‌باره است (whileInView): اول مرکز، بعد مجاورها از پشت مرکز، و در پایان انتهایی‌ها با تأخیر.
  */
 const FAN_DESIGN_W = 1560;
-const FAN_DESIGN_H = 560;
-const FAN_S1 = 228;
-const FAN_DY1 = 36;
-const FAN_DY2 = 68;
-const FAN_DECK_DY = 14;
+const FAN_DESIGN_H = 580;
+const FAN_S1 = 269;
+const FAN_DY1 = 42;
+const FAN_DY2 = 80;
+const FAN_DECK_DY = 17;
 const FAN_DECK_SCALE = 0.92;
 const FAN_TIERS = [
-  { scale: 0.76, rot: -10, off: -2, win: [0.58, 0.94], z: 31 },
-  { scale: 0.88, rot: -5, off: -1, win: [0.36, 0.68], z: 41 },
-  { scale: 1, rot: 0, off: 0, win: [0.03, 0.38], z: 50 },
-  { scale: 0.88, rot: 5, off: 1, win: [0.36, 0.68], z: 42 },
-  { scale: 0.76, rot: 10, off: 2, win: [0.58, 0.94], z: 32 },
+  { scale: 0.76, rot: -10, off: -2, delay: 0.58, duration: 0.62, z: 31 },
+  { scale: 0.88, rot: -5, off: -1, delay: 0.38, duration: 0.7, z: 41 },
+  { scale: 1, rot: 0, off: 0, delay: 0.05, duration: 0.8, z: 50 },
+  { scale: 0.88, rot: 5, off: 1, delay: 0.38, duration: 0.7, z: 42 },
+  { scale: 0.76, rot: 10, off: 2, delay: 0.58, duration: 0.62, z: 32 },
 ];
-
-const clamp01 = (v) => Math.min(1, Math.max(0, v));
-const lerp = (a, b, t) => a + (b - a) * t;
-const smootherstep = (t) => {
-  const x = clamp01(t);
-  return x * x * x * (x * (x * 6 - 15) + 10);
-};
-
-/* مسیر حرکتی یک کارت در Timeline: ۷ کلیدفریم با easing منحنی نرم روی بازه‌ی win */
-const EASE_KEYS = [0, 0.15, 0.32, 0.5, 0.68, 0.85, 1];
-function easeTrack(win, from, to) {
-  const [a, b] = win;
-  return {
-    input: EASE_KEYS.map((f) => a + (b - a) * f),
-    output: EASE_KEYS.map((f) => lerp(from, to, smootherstep(f))),
-  };
-}
 
 /* ---------- آیکن‌ها ---------- */
 
@@ -288,26 +271,13 @@ function GameCardFace({ game, hidden, onOpen }) {
 
 /* ---------- دسکتاپ: دسته‌کارت بادبزنی وابسته به اسکرول ---------- */
 
-function FanCardItem({ game, tier, progress, fs, isHover, isDim, settled, onHover, hidden, onOpen }) {
+function FanCardItem({ game, tier, fs, isHover, isDim, settled, onHover, onDone, hidden, onOpen, reduceMotion }) {
   const finalX = tier.off * FAN_S1 * fs;
   const finalY = (tier.off === 0 ? 0 : Math.abs(tier.off) === 1 ? FAN_DY1 : FAN_DY2) * fs;
 
-  /* مسیر هر کارت در Timeline واحد اسکرول: دسته‌ی مرکز → موقعیت نهایی (با easing نرم) */
-  const xTr = easeTrack(tier.win, 0, finalX);
-  const yTr = easeTrack(tier.win, FAN_DECK_DY * fs, finalY);
-  const rTr = easeTrack(tier.win, 0, tier.rot);
-  const sTr = easeTrack(tier.win, tier.scale * FAN_DECK_SCALE, tier.scale);
-  const x = useTransform(progress, xTr.input, xTr.output);
-  const y = useTransform(progress, yTr.input, yTr.output);
-  const r = useTransform(progress, rTr.input, rTr.output);
-  const sc = useTransform(progress, sTr.input, sTr.output);
-  const transform = useTransform([x, y, r, sc], ([xv, yv, rv, sv]) =>
-    `translate3d(${xv.toFixed(2)}px, ${yv.toFixed(2)}px, 0) rotate(${rv.toFixed(2)}deg) scale(${sv.toFixed(4)})`
-  );
-
   const hoverActive = settled && isHover;
   const hoverTransform = hoverActive
-    ? `translateY(${(-14 * fs).toFixed(2)}px) rotate(${-tier.rot}deg) scale(1.045)`
+    ? `translateY(${(-16 * fs).toFixed(2)}px) rotate(${-tier.rot}deg) scale(1.045)`
     : settled && isDim
       ? "scale(0.97)"
       : undefined;
@@ -315,7 +285,14 @@ function FanCardItem({ game, tier, progress, fs, isHover, isDim, settled, onHove
   return (
     <motion.div
       className={styles.fanCard}
-      style={{ transform, zIndex: hoverActive ? 300 : tier.z }}
+      initial={reduceMotion ? false : { x: 0, y: FAN_DECK_DY * fs, rotate: 0, scale: tier.scale * FAN_DECK_SCALE }}
+      whileInView={{ x: finalX, y: finalY, rotate: tier.rot, scale: tier.scale }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ delay: tier.delay, duration: tier.duration, ease: [0.16, 1, 0.3, 1] }}
+      onAnimationComplete={() => {
+        if (Math.abs(tier.off) === 2) onDone();
+      }}
+      style={{ zIndex: hoverActive ? 300 : tier.z }}
       onMouseEnter={() => onHover(game.id)}
       onMouseLeave={() => onHover(null)}
     >
@@ -329,17 +306,25 @@ function FanCardItem({ game, tier, progress, fs, isHover, isDim, settled, onHove
   );
 }
 
-function FanCards({ progress, hiddenId, onOpen, reduceMotion }) {
+function FanCards({ hiddenId, onOpen, reduceMotion }) {
   const areaRef = useRef(null);
-  const { w, h } = useMeasureSize(areaRef);
-  const fs = w > 0 && h > 0 ? Math.min(1, w / FAN_DESIGN_W, h / FAN_DESIGN_H) : 1;
+  const { w } = useMeasureSize(areaRef);
+  const [vh, setVh] = useState(0);
   const [hoveredId, setHoveredId] = useState(null);
   const [settled, setSettled] = useState(Boolean(reduceMotion));
 
-  useMotionValueEvent(progress, "change", (v) => {
-    const s = reduceMotion || v >= 0.98;
-    setSettled((cur) => (cur === s ? cur : s));
-  });
+  useEffect(() => {
+    const update = () => setVh(window.innerHeight);
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+  useEffect(() => {
+    if (reduceMotion) setSettled(true);
+  }, [reduceMotion]);
+
+  /* مقیاس کارت‌ها از عرض واقعی صحنه و ارتفاع Viewport (تا هیچ کارتی بریده نشود) */
+  const fs = w > 0 ? Math.min(1, w / FAN_DESIGN_W, vh > 0 ? Math.max(0.32, (vh - 205) / FAN_DESIGN_H) : 1) : 1;
 
   return (
     <div className={styles.fanArea} ref={areaRef} style={{ "--fs": fs }}>
@@ -348,14 +333,15 @@ function FanCards({ progress, hiddenId, onOpen, reduceMotion }) {
           key={game.id}
           game={game}
           tier={FAN_TIERS[i]}
-          progress={progress}
           fs={fs}
           isHover={hoveredId === game.id}
           isDim={Boolean(hoveredId) && hoveredId !== game.id}
           settled={settled}
           onHover={setHoveredId}
+          onDone={() => setSettled(true)}
           hidden={hiddenId === game.id}
           onOpen={onOpen}
+          reduceMotion={reduceMotion}
         />
       ))}
     </div>
@@ -367,6 +353,9 @@ function FanCards({ progress, hiddenId, onOpen, reduceMotion }) {
 function MobileCarousel({ openId, hiddenId, onOpen, reduceMotion }) {
   const viewportRef = useRef(null);
   const tickingRef = useRef(false);
+  const settleTimerRef = useRef(0);
+
+  useEffect(() => () => window.clearTimeout(settleTimerRef.current), []);
   const touchScrollRef = useRef(0);
   const [active, setActive] = useState(0);
 
@@ -383,6 +372,14 @@ function MobileCarousel({ openId, hiddenId, onOpen, reduceMotion }) {
       const dist = rtl ? -vp.scrollLeft : vp.scrollLeft;
       const idx = Math.min(GAMES.length - 1, Math.max(0, Math.round(dist / step)));
       setActive((cur) => (cur === idx ? cur : idx));
+      /* پس از توقف شتاب، کارت فعال دقیقاً در مرکز بنشیند */
+      window.clearTimeout(settleTimerRef.current);
+      settleTimerRef.current = window.setTimeout(() => {
+        const target = idx * step;
+        if (Math.abs(dist - target) > 6) {
+          vp.scrollTo({ left: rtl ? -target : target, behavior: "smooth" });
+        }
+      }, 140);
     });
   };
 
@@ -715,7 +712,6 @@ function GameModal({ game, onClose, reduceMotion, onRegisterClose, onCloseBegin 
 /* ---------- سکشن اصلی ---------- */
 
 export default function PlaySection() {
-  const sectionRef = useRef(null);
   const [openId, setOpenId] = useState(null);
   const [hiddenId, setHiddenId] = useState(null);
   const [locked, setLocked] = useState(false);
@@ -723,13 +719,6 @@ export default function PlaySection() {
   const isMobile = useIsMobile();
   const modalCloseRef = useRef(null);
 
-  /* Timeline واحد: پیشرفت اسکرول در مسیر Pin‌شده‌ی سکشن (start-start تا end-end) */
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
-  const finalProgress = useMotionValue(1);
-  const progress = reduceMotion ? finalProgress : scrollYProgress;
-  /* هدر سکشن مستقیم از MotionValue تغذیه می‌شود (بدون re-render هنگام اسکرول) */
-  const headOpacity = useTransform(progress, [0, 0.2], [0.15, 1]);
-  const headY = useTransform(progress, [0, 0.2], [18, 0]);
 
   const openGame = GAMES.find((g) => g.id === openId) || null;
 
@@ -737,10 +726,14 @@ export default function PlaySection() {
   useEffect(() => {
     if (!locked) return undefined;
     const de = document.documentElement;
-    const prev = de.style.overflow;
+    const body = document.body;
+    const prevDe = de.style.overflow;
+    const prevBody = body.style.overflow;
     de.style.overflow = "hidden";
+    body.style.overflow = "hidden";
     return () => {
-      de.style.overflow = prev;
+      de.style.overflow = prevDe;
+      body.style.overflow = prevBody;
     };
   }, [locked]);
 
@@ -765,26 +758,23 @@ export default function PlaySection() {
   };
 
   return (
-    <section
-      className={`${styles.playSection}${reduceMotion ? ` ${styles.playSectionStatic}` : ""}`}
-      ref={sectionRef}
-      aria-label="بازی‌های آموزشی لوکو برای بازی مستقیم"
-    >
-      <div className={`${styles.playSticky}${reduceMotion ? ` ${styles.playStickyStatic}` : ""}`}>
-        <motion.div
-          className={styles.playHead}
-          style={{ opacity: reduceMotion ? 1 : headOpacity, y: reduceMotion ? 0 : headY }}
-        >
-          <h2 className={styles.playTitle}>این بار خودت بازی کن!</h2>
-          <p className={styles.playSub}>دنیای بازی‌های لوکو؛ آماده‌ای چیزهای تازه‌ای کشف کنی؟</p>
-        </motion.div>
+    <section className={styles.playSection} aria-label="بازی‌های آموزشی لوکو برای بازی مستقیم">
+      <motion.div
+        className={styles.playHead}
+        initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-40px" }}
+        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+      >
+        <h2 className={styles.playTitle}>این بار خودت بازی کن!</h2>
+        <p className={styles.playSub}>دنیای بازی‌های لوکو؛ آماده‌ای چیزهای تازه‌ای کشف کنی؟</p>
+      </motion.div>
 
-        {isMobile ? (
-          <MobileCarousel openId={openId} hiddenId={hiddenId} onOpen={handleOpen} reduceMotion={reduceMotion} />
-        ) : (
-          <FanCards progress={progress} hiddenId={hiddenId} onOpen={handleOpen} reduceMotion={reduceMotion} />
-        )}
-      </div>
+      {isMobile ? (
+        <MobileCarousel openId={openId} hiddenId={hiddenId} onOpen={handleOpen} reduceMotion={reduceMotion} />
+      ) : (
+        <FanCards hiddenId={hiddenId} onOpen={handleOpen} reduceMotion={reduceMotion} />
+      )}
 
       <AnimatePresence>
         {openGame && (
