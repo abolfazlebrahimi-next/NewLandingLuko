@@ -26,76 +26,73 @@
 import { useEffect, useMemo, useRef } from "react";
 import styles from "./ScrollTestimonials.module.css";
 
-/* ---------- داده‌های نظرات (همه جای‌نگهدار؛ بدون نام، متن یا امتیاز ساختگی) ---------- */
+/* ---------- داده‌های نظرات: برگزیده‌ی نظرهای واقعی کاربران و دانش‌آموزان در بازار ---------- */
+/* متن‌ها از نظرهای ثبت‌شده در بازار گرفته شده‌اند؛ برای خوانایی در کارت، ایموجی‌ها حذف و
+   متن‌های خیلی بلند با حفظ لحن گویندگان کمی کوتاه شده‌اند. بیشتر کاربران عکس پروفایل ندارند،
+   پس آواتار آن‌ها دایره‌ی حرف اول نامشان است (initial/avatarBg). */
 
 const PARENT_CARDS = [
   {
-    id: "story-parent-1", number: "۰۱", name: "نام والد",
-    meta: "جای‌نگهدار · در صورت رضایت", text: "جای متن تجربه‌ی واقعی والد درباره‌ی لوکو",
+    id: "story-parent-1", number: "۰۱", name: "Sana", initial: "S", avatarBg: "#E09A52",
+    meta: "بازار · ۹ مهر ۱۴۰۵", text: "دقت و ظرافت برنامه منو خیلی مجذوب خودش کرد؛ کاراکترها و بازی‌های خیلی جالبش هم همین‌طور.",
     right: "16.5%", top: "19%", rot: -3, w: 252, dur: 7.5, dx: -10, dy: 14, rot2: 2,
   },
   {
-    id: "story-parent-2", number: "۰۲", name: "نام والد",
-    meta: "جای‌نگهدار · در صورت رضایت", text: "جای متن تجربه‌ی واقعی والد درباره‌ی لوکو",
+    id: "story-parent-2", number: "۰۲", name: "زهرا", initial: "ز", avatarBg: "#4FA8A0",
+    meta: "بازار · ۸ مهر ۱۴۰۵", text: "تازه نصبش کردم، خیلی خوبه. مرحله زیاد داره و شخصیت‌هاش هم راهنمایی می‌کنن.",
     left: "16.5%", top: "23%", rot: 2.6, w: 244, dur: 8.5, dx: 12, dy: 12, rot2: -2,
   },
   {
-    id: "story-parent-3", number: "۰۳", name: "نام والد",
-    meta: "جای‌نگهدار · در صورت رضایت", text: "جای متن تجربه‌ی واقعی والد درباره‌ی لوکو",
+    id: "story-parent-3", number: "۰۳", name: "آریا علیزاده", initial: "آ", avatarBg: "#5B9BD5",
+    meta: "بازار · ۹ مهر ۱۴۰۵", text: "همه چیزش خیلی به نظرم قشنگ بود.",
     right: "20%", bottom: "14.5%", rot: 2.2, w: 236, dur: 7, dx: -12, dy: -12, rot2: 2.4,
   },
   {
-    id: "story-parent-4", number: "۰۴", name: "نام والد",
-    meta: "جای‌نگهدار · در صورت رضایت", text: "جای متن تجربه‌ی واقعی والد درباره‌ی لوکو",
+    id: "story-parent-4", number: "۰۴", name: "مهرسا", initial: "م", avatarBg: "#E3B341",
+    meta: "بازار · ۸ مهر ۱۴۰۵", text: "خیلی این بازی رو دوست دارم، ممنون از سازندگان! منم دکتر نیلا و آوا رو خیلی دوست دارم.",
     left: "19%", bottom: "11%", rot: -2.4, w: 244, dur: 9, dx: 10, dy: -14, rot2: -1.8,
   },
   {
-    id: "story-parent-5", number: "۰۵", name: "نام والد", deep: true,
-    meta: "جای‌نگهدار · در صورت رضایت", text: "جای متن تجربه‌ی واقعی والد درباره‌ی لوکو",
+    id: "story-parent-5", number: "۰۵", name: "zahra", initial: "Z", avatarBg: "#A88B78", deep: true,
+    meta: "بازار · ۱۰ مهر ۱۴۰۵", text: "عالیه",
     right: "5.5%", top: "9%", rot: 3.4, w: 192, dur: 10, dx: 8, dy: 10, rot2: -3,
   },
   {
-    id: "story-parent-6", number: "۰۶", name: "نام والد", deep: true,
-    meta: "جای‌نگهدار · در صورت رضایت", text: "جای متن تجربه‌ی واقعی والد درباره‌ی لوکو",
+    id: "story-parent-6", number: "۰۶", name: "annnnaaaa", initial: "a", avatarBg: "#D67B8C", deep: true,
+    meta: "بازار · ۸ مهر ۱۴۰۵", text: "خیلی باحاله",
     left: "5%", bottom: "27%", rot: -4, w: 186, dur: 11, dx: -8, dy: -10, rot2: 3,
   },
 ];
 
 const STUDENT_CARDS = [
   {
-    id: "story-student-1", number: "۰۱", name: "نام دانش‌آموز",
-    meta: "اختیاری · پایه‌ی تحصیلی", text: "جای متن بازخورد کوتاه دانش‌آموز",
-    character: "/characters/luko-learning-v2.png",
+    id: "story-student-1", number: "۰۱", name: "رزیتا", initial: "ر", avatarBg: "#3FA88F",
+    meta: "بازار · ۸ مهر ۱۴۰۵", text: "چه بازی باحالیه! باغچه‌مو بزرگ می‌کنم و پیش دکتر نیلا هر روز تمرین تنفس می‌کنم؛ نیلا و رنگو رو خیلی دوست دارم.",
     left: "17%", top: "20%", rot: 2.8, w: 248, dur: 7.2, dx: 12, dy: 14, rot2: -2,
   },
   {
-    id: "story-student-2", number: "۰۲", name: "نام دانش‌آموز",
-    meta: "اختیاری · پایه‌ی تحصیلی", text: "جای متن بازخورد کوتاه دانش‌آموز",
-    character: "/characters/luko-garden-v2.png",
+    id: "story-student-2", number: "۰۲", name: "دلوین", initial: "د", avatarBg: "#6B84A8",
+    meta: "بازار · ۸ مهر ۱۴۰۵", text: "بهترین بازی دنیاست؛ هزار ستاره هم براش کمه!",
     right: "17%", top: "24%", rot: -3, w: 252, dur: 8.2, dx: -12, dy: 12, rot2: 2,
   },
   {
-    id: "story-student-3", number: "۰۳", name: "نام دانش‌آموز",
-    meta: "اختیاری · پایه‌ی تحصیلی", text: "جای متن بازخورد کوتاه دانش‌آموز",
-    character: "/characters/luko-profile-v2.png",
+    id: "story-student-3", number: "۰۳", name: "یک عدد کاربر", initial: "ی", avatarBg: "#C9A227",
+    meta: "بازار · ۹ مهر ۱۴۰۵", text: "آیتم‌های زیادی داره، حال کردم. کو نصب میلیونی؟",
     left: "20%", bottom: "14%", rot: -2.4, w: 238, dur: 7.6, dx: 12, dy: -12, rot2: 2.2,
   },
   {
-    id: "story-student-4", number: "۰۴", name: "نام دانش‌آموز",
-    meta: "اختیاری · پایه‌ی تحصیلی", text: "جای متن بازخورد کوتاه دانش‌آموز",
-    character: "/characters/luko-club-v2.png",
+    id: "story-student-4", number: "۰۴", name: "آنیتا", initial: "آ", avatarBg: "#E07A5F",
+    meta: "بازار · ۸ مهر ۱۴۰۵", text: "خیلی خوب است، من لوکو را دوست دارم.",
     right: "19%", bottom: "10.5%", rot: 3, w: 248, dur: 8.8, dx: -14, dy: -10, rot2: -2,
   },
   {
-    id: "story-student-5", number: "۰۵", name: "نام دانش‌آموز", deep: true,
-    meta: "اختیاری · پایه‌ی تحصیلی", text: "جای متن بازخورد کوتاه دانش‌آموز",
-    character: "/characters/luko-health-v2.png",
+    id: "story-student-5", number: "۰۵", name: "رضا", initial: "ر", avatarBg: "#8B7BD8", deep: true,
+    meta: "بازار · ۱۰ مهر ۱۴۰۵", text: "من این بازی را خیلی دوست دارم.",
     left: "5.5%", top: "8.5%", rot: 4.5, w: 194, dur: 10.5, dx: -8, dy: 12, rot2: -3,
   },
   {
-    id: "story-student-6", number: "۰۶", name: "نام دانش‌آموز", deep: true,
-    meta: "اختیاری · پایه‌ی تحصیلی", text: "جای متن بازخورد کوتاه دانش‌آموز",
-    character: "/characters/luko-learning-v2.png",
+    id: "story-student-6", number: "۰۶", name: "رائول", initial: "ر", avatarBg: "#9A6BA8", deep: true,
+    meta: "بازار · ۲۷ مهر ۱۴۰۵", text: "وااای، خیلی خوب بود!",
     right: "5%", bottom: "28%", rot: -3.6, w: 186, dur: 11.5, dx: 9, dy: -11, rot2: 2.6,
   },
 ];
@@ -327,6 +324,8 @@ function FloatingTestimonialCard({ card, kind, registry }) {
           <header className={styles.cardHead}>
             {card.character ? (
               <img className={styles.cardAvatarImg} src={card.character} alt="" draggable={false} loading="lazy" decoding="async" />
+            ) : card.initial ? (
+              <span className={styles.cardAvatarInitial} style={{ background: card.avatarBg }} aria-hidden="true">{card.initial}</span>
             ) : (
               <span className={styles.cardAvatar}><PersonGlyph /></span>
             )}
