@@ -54,9 +54,9 @@ const COVERFLOW = {
   maxWidth: 1200,
   centerWidth: 680,
   centerHeight: 380,
-  sideWidth: 150,
-  sideHeight: 300,
-  overlap: 32,
+  sideWidth: 210,
+  sideHeight: 350,
+  overlap: 56,
   inset: 8,
   tilt: 18,
   stackTilt: 34,
@@ -100,8 +100,8 @@ function measureCoverflow(containerWidth, viewportHeight) {
   const wide = width >= 520;
   const compact = viewportHeight < 720;
   /* در موبایل از کارت‌های کناری بیشتر پیداست (۵۴px) تا با چرخش‌شان دیده شوند؛ کارت مرکزی همان عرض را می‌ماند */
-  const peek = wide ? sideWidth - overlap : 54;
-  const centerW = Math.round(Math.min(centerWidth, width - 2 * (wide ? peek + 6 : 44)));
+  const peek = wide ? 104 : 54;
+  const centerW = Math.round(Math.min(centerWidth, width - 2 * (wide ? peek + 6 : 48)));
   const imageH = Math.round((centerW - inner) * (wide ? 0.72 : compact ? 0.62 : 0.8));
   const textH = wide ? 208 : compact ? 220 : 236;
   const centerH = inner + imageH + textH;
@@ -165,7 +165,8 @@ function ExpertCoverCard({ card, index, activeIndex, crossingIndex, metrics, ins
     : isNext
       ? -(centerW / 2 - overlap) - sideW
       : centerW / 2 - overlap;
-  const y = isCenter ? -centerH / 2 : -sideH / 2;
+  /* کارت کناری از بالا با کارت مرکزی هم‌تراز است تا از بالا و کنار بزرگ‌تر دیده شود */
+  const y = -centerH / 2;
   const width = isCenter ? centerW : sideW;
   const height = isCenter ? centerH : sideH;
   const tilt = metrics.mode === "stack" ? COVERFLOW.stackTilt : COVERFLOW.tilt;
