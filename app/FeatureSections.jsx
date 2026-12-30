@@ -222,6 +222,7 @@ const AUDIENCES = [
       "لوکو مفاهیم درسی را به بازی‌ها، چالش‌ها و ماجراجویی‌های تعاملی تبدیل می‌کند تا دانش‌آموزان با اشتیاق بیشتری یاد بگیرند، تجربه کنند و پیشرفت کنند.",
     benefits: ["یادگیری با بازی", "انگیزه و پاداش", "تجربه‌های تعاملی"],
     character: "/characters/feature-student.webp",
+    characterMobile: "/characters/feature-student-lean.webp",
     characterAlt: "دانش‌آموز لوکو با کلاه زرد، کوله‌پشتی و کتاب در دست",
     theme: "mode-pink",
   },
@@ -240,6 +241,7 @@ const AUDIENCES = [
       "لوکو زمان بازی کودک را به فرصتی برای یادگیری تبدیل می‌کند و با نمایش فعالیت‌ها و روند پیشرفت، به والدین کمک می‌کند آگاهانه‌تر همراه فرزندشان باشند.",
     benefits: ["بازی هدفمند", "مشاهده پیشرفت", "همراهی با کودک"],
     character: "/characters/feature-parent.webp",
+    characterMobile: "/characters/feature-parent-lean.webp",
     characterAlt: "والد لوکو در حال مشاهده گزارش پیشرفت فرزندش روی لپ‌تاپ",
     theme: "mode-teal",
   },
@@ -618,13 +620,23 @@ function AudienceSection({ audience, index }) {
             <span className="character-halo halo-one" aria-hidden="true" />
             <span className="character-halo halo-two" aria-hidden="true" />
             <img
-              className="mode-character"
+              className="mode-character mode-character--desktop"
               src={audience.character}
               alt={audience.characterAlt}
               draggable="false"
               loading="lazy"
               decoding="async"
             />
+            {audience.characterMobile && (
+              <img
+                className="mode-character mode-character--mobile"
+                src={audience.characterMobile}
+                alt={audience.characterAlt}
+                draggable="false"
+                loading="lazy"
+                decoding="async"
+              />
+            )}
           </figure>
 
           <aside className="mode-side" aria-label={`${audience.audience}؛ چالش‌های امروز`}>
