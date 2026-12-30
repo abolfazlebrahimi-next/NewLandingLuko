@@ -564,7 +564,7 @@ function AudienceSection({ audience, index }) {
 
   return (
     <section
-      className={`feature-section ${audience.theme}`}
+      className={`feature-section ${audience.theme}${index === 0 ? " mode-mirror-a" : index === 1 ? " mode-mirror-b" : ""}`}
       id={audience.id}
       aria-labelledby={`${audience.id}-title`}
     >
