@@ -300,183 +300,267 @@ const AUDIENCES = [
 ];
 
 
-/* ---------- لامپ آویزان تعاملی: نخ کشسان + فنر پاندولی میرا ----------
-   کاربر لامپ را با ماوس یا لمس می‌کشد (در موبایل فقط افقی، تا اسکرول
-   عمودی هرگز مسدود نشود)؛ نخ متناسب کشیده می‌شود و پس از رها کردن،
-   لامپ با چند نوسان کشسان به‌تدریج به جای اول برمی‌گردد. */
-function Lamp() {
-  const swingRef = useRef(null);
+function AudienceSection({ audience, index }) {
+  const nextAudience = AUDIENCES[index + 1];
+  const isLast = !nextAudience;
+  const ctaHref = isLast ? "#play-games" : `#${nextAudience.id}`;
+  const ctaLabel = isLast ? "بازی‌های لوکو رو کشف کن" : "بخش بعدی";
+
+  const cardRef = useRef(null);
   const cordRef = useRef(null);
-  const phys = useRef({
+  const canopyRef = useRef(null);
+  const hang = useRef({
     theta: 0,
     omega: 0,
     stretch: 0,
     sVel: 0,
+    mode: "idle",
     dragging: false,
-    raf: 0,
     pid: null,
     sx: 0,
     sy: 0,
     moved: 0,
+    baseLen: 0,
+    armC: 420,
     lastMoveT: 0,
     lastT: 0,
-    baseLen: 0,
+    raf: 0,
+    inView: false,
+    idleT0: 0,
+    thetaEntry: 0,
   });
 
-  const apply = () => {
-    const p = phys.current;
-    if (swingRef.current) {
-      swingRef.current.style.transform = `rotate(${p.theta.toFixed(4)}rad)`;
+  const hangIsDesktop = () => window.matchMedia("(min-width: 901px)").matches;
+  const hangReduced = () =>
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const hangMeasure = () => {
+    const card = cardRef.current;
+    if (!card) return;
+    const p = hang.current;
+    const cx = card.offsetLeft + card.offsetWidth / 2;
+    const top = card.offsetTop;
+    p.baseLen = top;
+    p.armC = top + card.offsetHeight / 2;
+    card.style.transformOrigin = `50% ${-top}px`;
+    const cord = cordRef.current;
+    if (cord) {
+      cord.style.left = `${cx}px`;
+      cord.style.height = `${Math.max(0, Math.round(top + p.stretch))}px`;
     }
-    if (cordRef.current && p.baseLen) {
-      cordRef.current.style.height = `${Math.round(p.baseLen + p.stretch)}px`;
+    const canopy = canopyRef.current;
+    if (canopy) canopy.style.left = `${cx}px`;
+  };
+
+  const hangApply = () => {
+    const p = hang.current;
+    const card = cardRef.current;
+    if (!card) return;
+    card.style.transform = `rotate(${p.theta.toFixed(4)}rad) translateY(${p.stretch.toFixed(1)}px)`;
+    const cord = cordRef.current;
+    if (cord) {
+      cord.style.transform = `rotate(${p.theta.toFixed(4)}rad)`;
+      cord.style.height = `${Math.max(0, Math.round(p.baseLen + p.stretch))}px`;
     }
   };
 
-  const settle = () => {
-    const p = phys.current;
-    p.theta = 0;
-    p.omega = 0;
-    p.stretch = 0;
-    p.sVel = 0;
-    p.raf = 0;
-    if (swingRef.current) swingRef.current.style.transform = "";
-    if (cordRef.current) cordRef.current.style.height = "";
+  const hangClear = () => {
+    const card = cardRef.current;
+    if (card) {
+      card.style.transform = "";
+      card.style.transformOrigin = "";
+    }
+    const cord = cordRef.current;
+    if (cord) {
+      cord.style.transform = "";
+      cord.style.height = "0px";
+    }
   };
 
-  const loop = (t) => {
-    const p = phys.current;
+  const hangSway = (now) =>
+    0.032 + 0.015 * Math.sin(now * 0.0009) + 0.004 * Math.sin(now * 0.0023 + 1.3);
+
+  const hangLoop = (t) => {
+    const p = hang.current;
     const rawDt = (t - (p.lastT || t)) / 1000;
     const dt = Math.min(0.032, Math.max(0.001, rawDt || 0.016));
     p.lastT = t;
-    // فنر پاندول: زیرمیرا (ζ≈0.16) تا لامپ چند بار نوسان کند و آرام بگیرد
-    p.omega += (-42 * p.theta - 2.1 * p.omega) * dt;
-    p.theta += p.omega * dt;
-    // فنر کشیدگی نخ: سریع‌تر و پایدارتر
-    p.sVel += (-110 * p.stretch - 7 * p.sVel) * dt;
-    p.stretch += p.sVel * dt;
-    apply();
-    if (
-      Math.abs(p.theta) < 0.0008 &&
-      Math.abs(p.omega) < 0.01 &&
-      Math.abs(p.stretch) < 0.4 &&
-      Math.abs(p.sVel) < 5
-    ) {
-      settle();
+    if (p.mode === "spring") {
+      p.omega += (-26 * p.theta - 1.7 * p.omega) * dt;
+      p.theta += p.omega * dt;
+      p.sVel += (-95 * p.stretch - 8 * p.sVel) * dt;
+      p.stretch += p.sVel * dt;
+      if (
+        Math.abs(p.theta) < 0.0012 &&
+        Math.abs(p.omega) < 0.012 &&
+        Math.abs(p.stretch) < 0.5 &&
+        Math.abs(p.sVel) < 6
+      ) {
+        p.mode = "idle";
+        p.idleT0 = t;
+        p.thetaEntry = p.theta;
+        p.stretch = 0;
+        p.sVel = 0;
+      }
+    }
+    if (p.mode === "idle") {
+      const target = hangSway(t);
+      const k = Math.min(1, Math.max(0, (t - p.idleT0) / 900));
+      const ease = k * k * (3 - 2 * k);
+      p.theta = p.thetaEntry + (target - p.thetaEntry) * ease;
+      p.stretch *= 0.92;
+    }
+    hangApply();
+    const keep =
+      p.dragging ||
+      p.mode === "spring" ||
+      (p.mode === "idle" && p.inView && hangIsDesktop() && !hangReduced());
+    if (!keep) {
+      p.raf = 0;
       return;
     }
-    p.raf = requestAnimationFrame(loop);
+    p.raf = requestAnimationFrame(hangLoop);
   };
 
-  const startLoop = () => {
-    const p = phys.current;
+  const hangStartLoop = () => {
+    const p = hang.current;
     if (p.raf) cancelAnimationFrame(p.raf);
+    if (p.mode === "idle") {
+      p.idleT0 = performance.now();
+      p.thetaEntry = p.theta;
+    }
     p.lastT = 0;
-    p.raf = requestAnimationFrame(loop);
+    p.raf = requestAnimationFrame(hangLoop);
   };
 
-  const onDown = (e) => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const p = phys.current;
+  const onCardDown = (e) => {
+    if (!hangIsDesktop() || hangReduced()) return;
+    if (e.target.closest("a, button")) return;
+    const p = hang.current;
     if (p.dragging) return;
-    const cord = cordRef.current;
-    if (cord) p.baseLen = cord.offsetHeight - p.stretch;
+    hangMeasure();
     if (p.raf) {
       cancelAnimationFrame(p.raf);
       p.raf = 0;
     }
     p.dragging = true;
+    p.mode = "drag";
     p.pid = e.pointerId;
     p.sx = e.clientX;
     p.sy = e.clientY;
     p.moved = 0;
     p.lastMoveT = performance.now();
+    cardRef.current?.classList.add("hang-dragging");
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch (err) {}
     e.preventDefault();
   };
 
-  const onMove = (e) => {
-    const p = phys.current;
+  const onCardMove = (e) => {
+    const p = hang.current;
     if (!p.dragging || p.pid !== e.pointerId) return;
     const dx = e.clientX - p.sx;
     const dy = e.clientY - p.sy;
     p.moved = Math.max(p.moved, Math.hypot(dx, dy));
-    const targetTheta = Math.max(-0.62, Math.min(0.62, dx / 300));
-    const targetStretch =
-      Math.max(0, Math.min(90, dy * 0.55)) +
-      Math.max(0, Math.min(50, (Math.abs(dx) - 160) * 0.35));
+    const targetTheta = Math.max(
+      -0.12,
+      Math.min(0.32, dx / Math.max(220, p.armC)),
+    );
+    const targetStretch = Math.max(-15, Math.min(110, dy * 0.7));
     const now = performance.now();
     const dt = Math.max(1, now - p.lastMoveT) / 1000;
     const prevTheta = p.theta;
-    p.theta += (targetTheta - p.theta) * 0.5;
-    p.stretch += (targetStretch - p.stretch) * 0.45;
-    p.omega = Math.max(-6, Math.min(6, (p.theta - prevTheta) / dt));
+    p.theta += (targetTheta - p.theta) * 0.55;
+    p.stretch += (targetStretch - p.stretch) * 0.5;
+    p.omega = Math.max(-3.5, Math.min(3.5, (p.theta - prevTheta) / dt));
     p.lastMoveT = now;
-    apply();
+    hangApply();
   };
 
-  const onUp = (e) => {
-    const p = phys.current;
+  const onCardUp = (e) => {
+    const p = hang.current;
     if (!p.dragging || p.pid !== e.pointerId) return;
     p.dragging = false;
     p.pid = null;
+    p.mode = "spring";
+    cardRef.current?.classList.remove("hang-dragging");
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
     } catch (err) {}
-    if (p.moved < 6) p.omega += 1.5;
-    startLoop();
+    if (p.moved < 5) p.omega += 0.5;
+    hangStartLoop();
   };
 
-  const onClick = (e) => {
-    // فعال‌سازی با کیبورد (Enter/Space): یک ضربه‌ی بازیگوشانه به لامپ
-    if (e.detail !== 0) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    phys.current.omega += 1.5;
-    startLoop();
-  };
-
-  useEffect(
-    () => () => {
-      const p = phys.current;
+  useEffect(() => {
+    const p = hang.current;
+    const card = cardRef.current;
+    if (!card) return;
+    hangMeasure();
+    const section = card.closest(".feature-section");
+    let io = null;
+    if ("IntersectionObserver" in window && section) {
+      io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            p.inView = entry.isIntersecting;
+            if (entry.isIntersecting && hangIsDesktop() && !hangReduced()) {
+              if (!p.dragging && p.mode !== "spring") {
+                p.mode = "idle";
+                p.idleT0 = performance.now();
+                p.thetaEntry = p.theta;
+              }
+              hangStartLoop();
+            } else if (!entry.isIntersecting && !p.dragging) {
+              if (p.raf) {
+                cancelAnimationFrame(p.raf);
+                p.raf = 0;
+              }
+            }
+          });
+        },
+        { threshold: 0.08, rootMargin: "-9% 0px -9% 0px" },
+      );
+      io.observe(section);
+    }
+    const onResize = () => {
+      if (!hangIsDesktop()) {
+        if (p.raf) {
+          cancelAnimationFrame(p.raf);
+          p.raf = 0;
+        }
+        p.dragging = false;
+        p.mode = "idle";
+        p.theta = 0;
+        p.omega = 0;
+        p.stretch = 0;
+        p.sVel = 0;
+        card.classList.remove("hang-dragging");
+        hangClear();
+      } else {
+        hangMeasure();
+        hangApply();
+        if (p.inView && !hangReduced()) hangStartLoop();
+      }
+    };
+    window.addEventListener("resize", onResize);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready
+        .then(() => {
+          if (hangIsDesktop()) {
+            hangMeasure();
+            hangApply();
+          }
+        })
+        .catch(() => {});
+    }
+    return () => {
+      window.removeEventListener("resize", onResize);
+      if (io) io.disconnect();
       if (p.raf) cancelAnimationFrame(p.raf);
-    },
-    [],
-  );
-
-  return (
-    <div className="lamp-wrap">
-      <span className="lamp-ambient" aria-hidden="true" />
-      <span className="lamp-canopy" aria-hidden="true" />
-      <div className="lamp-enter">
-        <div className="lamp-swing" ref={swingRef}>
-          <div className="lamp-cord" ref={cordRef} />
-          <button
-            type="button"
-            className="lamp-head"
-            aria-label="لامپ لوکو؛ می‌توانید آن را بگیرید و به اطراف بکشید"
-            onPointerDown={onDown}
-            onPointerMove={onMove}
-            onPointerUp={onUp}
-            onPointerCancel={onUp}
-            onClick={onClick}
-          >
-            <span className="lamp-glow" aria-hidden="true" />
-            <span className="lamp-cap" aria-hidden="true" />
-            <span className="lamp-bulb" aria-hidden="true" />
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function AudienceSection({ audience, index }) {
-  const nextAudience = AUDIENCES[index + 1];
-  const isLast = !nextAudience;
-  const ctaHref = isLast ? "#play-games" : `#${nextAudience.id}`;
-  const ctaLabel = isLast ? "بازی‌های لوکو رو کشف کن" : "بخش بعدی";
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <section
@@ -486,7 +570,15 @@ function AudienceSection({ audience, index }) {
     >
       <div className="feature-panel">
         <div className="mode-layout">
-          <article className="mode-copy-card" dir="rtl">
+          <article
+            className="mode-copy-card"
+            dir="rtl"
+            ref={cardRef}
+            onPointerDown={onCardDown}
+            onPointerMove={onCardMove}
+            onPointerUp={onCardUp}
+            onPointerCancel={onCardUp}
+          >
             <div className="mode-title-block">
               <div className="mode-badge">
                 <i aria-hidden="true" />
@@ -554,7 +646,8 @@ function AudienceSection({ audience, index }) {
             </div>
           </aside>
 
-          <Lamp />
+          <span className="hang-cord" aria-hidden="true" />
+          <span className="hang-canopy" aria-hidden="true" />
         </div>
       </div>
     </section>
