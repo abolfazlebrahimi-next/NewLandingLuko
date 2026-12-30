@@ -378,6 +378,7 @@ body {
   .crowd .char { display: block; }
 }
 
+
 @media (prefers-reduced-motion: reduce) {
   .char { animation: none; }
   .char img, .btn { transition: none; }
@@ -432,7 +433,7 @@ body {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(245px,.9fr) minmax(0,1.48fr) minmax(180px,.68fr);
+  grid-template-columns: minmax(300px,1.02fr) minmax(0,1.42fr) minmax(232px,.72fr);
   align-items: center;
   gap: clamp(14px,2.15vw,34px);
   width: min(100%, 1580px);
@@ -451,8 +452,8 @@ body {
   align-items: flex-start;
   gap: clamp(10px,1.4vh,16px);
   width: 100%;
-  min-height: min(68vh,620px);
-  max-height: 88%;
+  min-height: min(70vh,660px);
+  max-height: 94%;
   overflow: hidden;
   padding: clamp(22px,2.3vw,36px);
   border: 1px solid rgba(255,255,255,.23);
@@ -508,7 +509,7 @@ body {
   line-height: 1.3;
 }
 .mode-title {
-  max-width: 10.5ch;
+  max-width: 12ch;
   color: #fff;
   font-family: var(--display);
   font-size: clamp(34px,min(3.55vw,6.1vh),58px);
@@ -541,8 +542,9 @@ body {
   box-shadow: 0 0 12px rgba(255,255,255,.26);
 }
 .mode-description {
-  max-width: 40ch;
-  margin-top: auto;
+  max-width: 44ch;
+  margin-top: 0;
+  text-shadow: 0 1px 10px rgba(35,13,46,.14);
   color: rgba(255,255,255,.88);
   font-family: var(--sans);
   font-size: clamp(12px,min(1vw,1.8vh),14px);
@@ -570,6 +572,37 @@ body {
   line-height: 1.2;
   white-space: nowrap;
 }
+
+/* مزایای راهکار لوکو */
+.mode-benefits {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+}
+.mode-benefits li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #fff;
+  font-family: var(--sans);
+  font-size: clamp(12px,min(1.05vw,1.9vh),14.5px);
+  font-weight: 700;
+  line-height: 1.55;
+  text-shadow: 0 1px 10px rgba(35,13,46,.18);
+}
+.benefit-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--section-accent);
+  color: #4a3a08;
+  box-shadow: 0 3px 8px rgba(42,17,48,.18);
+}
+.benefit-check svg { width: 12px; height: 12px; }
 
 /* Large new mascot cutout, intentionally breaking the panel's text-grid. */
 .mode-character-stage {
@@ -629,9 +662,9 @@ body {
   z-index: 6;
   display: flex;
   flex-direction: column;
-  align-self: start;
+  align-self: center;
   width: 100%;
-  margin-top: clamp(34px,7vh,86px);
+  margin-top: 0;
   direction: rtl;
 }
 .mode-stats-card {
@@ -673,6 +706,67 @@ body {
   font-size: clamp(8px,.68vw,10px);
   line-height: 1.35;
 }
+/* کارت «چالش‌های امروز» (ستون راست) */
+.mode-challenges-card {
+  width: 100%;
+  padding: clamp(14px,1.4vw,20px);
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 18px;
+  background: rgba(255,255,255,.1);
+  box-shadow: 0 12px 30px rgba(28,13,42,.07);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.challenges-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 6px;
+  color: #fff;
+  font-family: var(--display);
+  font-size: clamp(14px,1.3vw,17px);
+  font-weight: 900;
+  line-height: 1.3;
+  text-shadow: 0 2px 12px rgba(35,13,46,.2);
+}
+.challenges-title::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--section-accent);
+  box-shadow: 0 0 0 4px rgba(255,255,255,.12);
+}
+.challenge-list { list-style: none; }
+.challenge-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid rgba(255,255,255,.14);
+  color: rgba(255,255,255,.97);
+  font-family: var(--sans);
+  font-size: clamp(11.5px,min(.95vw,1.7vh),13.5px);
+  font-weight: 600;
+  line-height: 1.6;
+  text-shadow: 0 1px 10px rgba(35,13,46,.18);
+}
+.challenge-item:first-child { border-top: 0; }
+.challenge-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 33px;
+  height: 33px;
+  margin-top: 1px;
+  border: 1px solid rgba(255,255,255,.32);
+  border-radius: 50%;
+  background: rgba(255,255,255,.15);
+  color: #fff;
+}
+.challenge-icon svg { width: 16px; height: 16px; }
+
 .mode-action {
   display: inline-flex;
   align-items: center;
@@ -699,6 +793,7 @@ body {
   box-shadow: 0 6px 16px rgba(42,17,48,.12);
 }
 .mode-action svg { transform: scaleX(-1); }
+.mode-copy-card .mode-action { margin-top: auto; }
 .side-note {
   display: flex;
   align-items: center;
@@ -741,7 +836,6 @@ body {
 /* Bright, differentiated palettes; each gradient has a live highlight area. */
 .mode-pink { --section-bg:radial-gradient(ellipse at 54% 42%,#fa95e2 0%,transparent 36%),linear-gradient(128deg,#e55cc5 0%,#d94dbb 46%,#ed78d3 100%); --section-accent:#ffe46a; }
 .mode-teal { --section-bg:radial-gradient(ellipse at 54% 42%,#84eeee 0%,transparent 38%),linear-gradient(128deg,#35bccb 0%,#20aebd 48%,#48d4d6 100%); --section-accent:#ffe17a; }
-.mode-teal .mode-copy-card { min-height: 0; }
 .mode-lavender { --section-bg:radial-gradient(ellipse at 55% 40%,#d1b3ff 0%,transparent 37%),linear-gradient(128deg,#9d7ae5 0%,#7957d1 48%,#b79af0 100%); --section-accent:#fff07b; }
 .mode-green { --section-bg:radial-gradient(ellipse at 54% 43%,#c4f080 0%,transparent 38%),linear-gradient(128deg,#78c84f 0%,#55ae4d 48%,#a2d767 100%); --section-accent:#fff078; }
 .mode-orange { --section-bg:radial-gradient(ellipse at 54% 43%,#ffd091 0%,transparent 36%),linear-gradient(128deg,#f29248 0%,#e97531 48%,#f6aa62 100%); --section-accent:#fff07b; }
@@ -771,6 +865,19 @@ body {
   opacity: 1;
   transform: translate(-50%,0) scale(1);
 }
+.motion-ready .feature-section .challenge-item {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity .5s ease, transform .55s cubic-bezier(.2,.75,.25,1);
+}
+.motion-ready .feature-section.is-visible .challenge-item {
+  opacity: 1;
+  transform: none;
+}
+.motion-ready .feature-section.is-visible .challenge-list li:nth-child(1) { transition-delay: .18s; }
+.motion-ready .feature-section.is-visible .challenge-list li:nth-child(2) { transition-delay: .26s; }
+.motion-ready .feature-section.is-visible .challenge-list li:nth-child(3) { transition-delay: .34s; }
+.motion-ready .feature-section.is-visible .challenge-list li:nth-child(4) { transition-delay: .42s; }
 
 /* ================= RESPONSIVE ================= */
 @media (max-width: 900px) {
@@ -918,6 +1025,36 @@ body {
     transform: none;
     transition: opacity .62s .08s ease;
   }
+}
+
+/* Audience sections on tablet: challenges rail + visible badge */
+@media (max-width: 900px) {
+  .mode-badge {
+    display: inline-flex;
+    min-height: 26px;
+    padding: 4px 10px;
+    font-size: 10.5px;
+  }
+  .mode-challenges-card {
+    padding: 11px 12px;
+    border-radius: 13px;
+    border-color: rgba(255,255,255,.38);
+    background: rgba(255,255,255,.17);
+    box-shadow: 0 10px 24px rgba(27,15,43,.12), inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  .challenges-title { font-size: 12.5px; margin-bottom: 6px; }
+  .challenge-item {
+    padding: 6px 0;
+    gap: 7px;
+    font-size: clamp(9.5px,2vw,11.5px);
+    line-height: 1.5;
+  }
+  .challenge-icon { width: 26px; height: 26px; }
+  .challenge-icon svg { width: 13px; height: 13px; }
+  .mode-benefits { flex-direction: row; flex-wrap: wrap; gap: 5px 14px; }
+  .mode-benefits li { font-size: clamp(10.5px,2vw,12.5px); }
+  .benefit-check { width: 18px; height: 18px; }
+  .benefit-check svg { width: 10px; height: 10px; }
 }
 
 @media (max-width: 560px) {
@@ -1092,6 +1229,125 @@ body {
   }
   .mode-lavender .mode-character { height: min(42dvh,375px); }
   .mode-green .mode-character { height: min(45.5dvh,405px); }
+}
+
+/* Audience sections on mobile: clean flow layout, everything visible */
+@media (max-width: 560px) {
+  .feature-section { height: auto; min-height: 0; }
+  .feature-panel { height: auto; overflow: visible; }
+  .mode-layout {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+    padding: 20px 14px 24px;
+    gap: 14px;
+  }
+  .mode-copy-card {
+    position: static;
+    order: 1;
+    inset: auto;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    align-items: flex-start;
+    justify-content: flex-start;
+    text-align: right;
+    padding: 18px 16px;
+    gap: 10px;
+  }
+  .mode-badge { display: inline-flex; }
+  .mode-title {
+    align-self: flex-start;
+    margin-inline: 0;
+    max-width: 15ch;
+    font-size: clamp(25px,7.6vw,34px);
+    line-height: 1.15;
+    text-align: right;
+  }
+  .mode-description {
+    display: block;
+    overflow: visible;
+    -webkit-line-clamp: unset;
+    margin: 0;
+    max-width: none;
+    text-align: right;
+    font-size: 13px;
+    line-height: 1.75;
+  }
+  .mode-benefits { flex-direction: column; gap: 8px; }
+  .mode-benefits li { font-size: 13px; }
+  .benefit-check { width: 20px; height: 20px; }
+  .benefit-check svg { width: 11px; height: 11px; }
+  .mode-copy-card .mode-action {
+    position: static;
+    inset: auto;
+    width: 100%;
+    max-width: none;
+    margin: 6px 0 0;
+    min-height: 48px;
+    font-size: 14px;
+  }
+  .mode-character-stage {
+    position: relative;
+    order: 2;
+    inset: auto;
+    top: auto;
+    bottom: auto;
+    width: 100%;
+    height: 36dvh;
+    min-height: 230px;
+  }
+  .mode-character { height: min(100%,38dvh); max-width: 88vw; }
+  .mode-lavender .mode-character,
+  .mode-green .mode-character { height: min(100%,38dvh); }
+  .mode-side {
+    position: static;
+    order: 3;
+    inset: auto;
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: none;
+    margin: 0;
+    pointer-events: auto;
+  }
+  .mode-challenges-card { padding: 14px 15px; border-radius: 16px; }
+  .challenges-title { font-size: 14px; margin-bottom: 8px; }
+  .challenge-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 14px;
+  }
+  .challenge-item {
+    border-top: 0;
+    padding: 7px 0;
+    font-size: 11.5px;
+    line-height: 1.55;
+  }
+  .challenge-icon { width: 28px; height: 28px; }
+  .challenge-icon svg { width: 14px; height: 14px; }
+}
+
+/* Audience sections in short landscape: compact challenges rail */
+@media (max-height: 760px) and (min-width: 761px) and (max-width: 900px) {
+  .mode-challenges-card {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 9px 10px;
+    border-radius: 12px;
+  }
+  .challenges-title { font-size: 11px; margin-bottom: 4px; }
+  .challenge-item { padding: 4.5px 0; font-size: 9.5px; gap: 6px; line-height: 1.45; }
+  .challenge-icon { width: 21px; height: 21px; }
+  .challenge-icon svg { width: 11px; height: 11px; }
+  .mode-benefits { gap: 5px; }
+  .mode-benefits li { font-size: 10px; }
+  .benefit-check { width: 16px; height: 16px; }
+  .benefit-check svg { width: 9px; height: 9px; }
+  .mode-copy-card .mode-action { position: relative; inset: auto; margin: 2px 0 0; }
 }
 
 @media (max-width: 380px) {

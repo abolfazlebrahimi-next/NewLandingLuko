@@ -758,7 +758,7 @@ export default function PlaySection() {
   };
 
   return (
-    <section className={styles.playSection} aria-label="بازی‌های آموزشی لوکو برای بازی مستقیم">
+    <section id="play-games" className={styles.playSection} aria-label="بازی‌های آموزشی لوکو برای بازی مستقیم">
       <motion.div
         className={styles.playHead}
         initial={reduceMotion ? false : { opacity: 0, y: 18 }}
