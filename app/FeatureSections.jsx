@@ -221,8 +221,8 @@ const AUDIENCES = [
     solution:
       "لوکو مفاهیم درسی را به بازی‌ها، چالش‌ها و ماجراجویی‌های تعاملی تبدیل می‌کند تا دانش‌آموزان با اشتیاق بیشتری یاد بگیرند، تجربه کنند و پیشرفت کنند.",
     benefits: ["یادگیری با بازی", "انگیزه و پاداش", "تجربه‌های تعاملی"],
-    character: "/characters/luko-learning-v2.png",
-    characterAlt: "دانش‌آموز لوکو با کلاه زرد و کوله‌پشتی",
+    character: "/characters/feature-student.webp",
+    characterAlt: "دانش‌آموز لوکو با کلاه زرد، کوله‌پشتی و کتاب در دست",
     theme: "mode-pink",
   },
   {
@@ -240,7 +240,7 @@ const AUDIENCES = [
       "لوکو زمان بازی کودک را به فرصتی برای یادگیری تبدیل می‌کند و با نمایش فعالیت‌ها و روند پیشرفت، به والدین کمک می‌کند آگاهانه‌تر همراه فرزندشان باشند.",
     benefits: ["بازی هدفمند", "مشاهده پیشرفت", "همراهی با کودک"],
     character: "/characters/feature-parent.webp",
-    characterAlt: "والد لوکو در حال مشاهده گزارش پیشرفت فرزندش روی تبلت",
+    characterAlt: "والد لوکو در حال مشاهده گزارش پیشرفت فرزندش روی لپ‌تاپ",
     theme: "mode-teal",
   },
   {
@@ -276,7 +276,7 @@ const AUDIENCES = [
       "لوکو با بازی‌های آموزشی و تجربه‌های تعاملی، به معلمان کمک می‌کند مفاهیم درسی را جذاب‌تر ارائه دهند و فضای یادگیری پویاتری ایجاد کنند.",
     benefits: ["آموزش تعاملی", "مشارکت دانش‌آموزان", "مکمل تدریس"],
     character: "/characters/feature-teacher.webp",
-    characterAlt: "معلم لوکو با کتاب در دست و ایده‌ای تازه برای آموزش",
+    characterAlt: "معلم لوکو با پوشش رسمی و کتاب در دست، با لبخندی مهربان و گشاده‌رو",
     theme: "mode-green",
   },
   {
@@ -299,6 +299,179 @@ const AUDIENCES = [
   },
 ];
 
+
+/* ---------- لامپ آویزان تعاملی: نخ کشسان + فنر پاندولی میرا ----------
+   کاربر لامپ را با ماوس یا لمس می‌کشد (در موبایل فقط افقی، تا اسکرول
+   عمودی هرگز مسدود نشود)؛ نخ متناسب کشیده می‌شود و پس از رها کردن،
+   لامپ با چند نوسان کشسان به‌تدریج به جای اول برمی‌گردد. */
+function Lamp() {
+  const swingRef = useRef(null);
+  const cordRef = useRef(null);
+  const phys = useRef({
+    theta: 0,
+    omega: 0,
+    stretch: 0,
+    sVel: 0,
+    dragging: false,
+    raf: 0,
+    pid: null,
+    sx: 0,
+    sy: 0,
+    moved: 0,
+    lastMoveT: 0,
+    lastT: 0,
+    baseLen: 0,
+  });
+
+  const apply = () => {
+    const p = phys.current;
+    if (swingRef.current) {
+      swingRef.current.style.transform = `rotate(${p.theta.toFixed(4)}rad)`;
+    }
+    if (cordRef.current && p.baseLen) {
+      cordRef.current.style.height = `${Math.round(p.baseLen + p.stretch)}px`;
+    }
+  };
+
+  const settle = () => {
+    const p = phys.current;
+    p.theta = 0;
+    p.omega = 0;
+    p.stretch = 0;
+    p.sVel = 0;
+    p.raf = 0;
+    if (swingRef.current) swingRef.current.style.transform = "";
+    if (cordRef.current) cordRef.current.style.height = "";
+  };
+
+  const loop = (t) => {
+    const p = phys.current;
+    const rawDt = (t - (p.lastT || t)) / 1000;
+    const dt = Math.min(0.032, Math.max(0.001, rawDt || 0.016));
+    p.lastT = t;
+    // فنر پاندول: زیرمیرا (ζ≈0.16) تا لامپ چند بار نوسان کند و آرام بگیرد
+    p.omega += (-42 * p.theta - 2.1 * p.omega) * dt;
+    p.theta += p.omega * dt;
+    // فنر کشیدگی نخ: سریع‌تر و پایدارتر
+    p.sVel += (-110 * p.stretch - 7 * p.sVel) * dt;
+    p.stretch += p.sVel * dt;
+    apply();
+    if (
+      Math.abs(p.theta) < 0.0008 &&
+      Math.abs(p.omega) < 0.01 &&
+      Math.abs(p.stretch) < 0.4 &&
+      Math.abs(p.sVel) < 5
+    ) {
+      settle();
+      return;
+    }
+    p.raf = requestAnimationFrame(loop);
+  };
+
+  const startLoop = () => {
+    const p = phys.current;
+    if (p.raf) cancelAnimationFrame(p.raf);
+    p.lastT = 0;
+    p.raf = requestAnimationFrame(loop);
+  };
+
+  const onDown = (e) => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const p = phys.current;
+    if (p.dragging) return;
+    const cord = cordRef.current;
+    if (cord) p.baseLen = cord.offsetHeight - p.stretch;
+    if (p.raf) {
+      cancelAnimationFrame(p.raf);
+      p.raf = 0;
+    }
+    p.dragging = true;
+    p.pid = e.pointerId;
+    p.sx = e.clientX;
+    p.sy = e.clientY;
+    p.moved = 0;
+    p.lastMoveT = performance.now();
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch (err) {}
+    e.preventDefault();
+  };
+
+  const onMove = (e) => {
+    const p = phys.current;
+    if (!p.dragging || p.pid !== e.pointerId) return;
+    const dx = e.clientX - p.sx;
+    const dy = e.clientY - p.sy;
+    p.moved = Math.max(p.moved, Math.hypot(dx, dy));
+    const targetTheta = Math.max(-0.62, Math.min(0.62, dx / 300));
+    const targetStretch =
+      Math.max(0, Math.min(90, dy * 0.55)) +
+      Math.max(0, Math.min(50, (Math.abs(dx) - 160) * 0.35));
+    const now = performance.now();
+    const dt = Math.max(1, now - p.lastMoveT) / 1000;
+    const prevTheta = p.theta;
+    p.theta += (targetTheta - p.theta) * 0.5;
+    p.stretch += (targetStretch - p.stretch) * 0.45;
+    p.omega = Math.max(-6, Math.min(6, (p.theta - prevTheta) / dt));
+    p.lastMoveT = now;
+    apply();
+  };
+
+  const onUp = (e) => {
+    const p = phys.current;
+    if (!p.dragging || p.pid !== e.pointerId) return;
+    p.dragging = false;
+    p.pid = null;
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch (err) {}
+    if (p.moved < 6) p.omega += 1.5;
+    startLoop();
+  };
+
+  const onClick = (e) => {
+    // فعال‌سازی با کیبورد (Enter/Space): یک ضربه‌ی بازیگوشانه به لامپ
+    if (e.detail !== 0) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    phys.current.omega += 1.5;
+    startLoop();
+  };
+
+  useEffect(
+    () => () => {
+      const p = phys.current;
+      if (p.raf) cancelAnimationFrame(p.raf);
+    },
+    [],
+  );
+
+  return (
+    <div className="lamp-wrap">
+      <span className="lamp-ambient" aria-hidden="true" />
+      <span className="lamp-canopy" aria-hidden="true" />
+      <div className="lamp-enter">
+        <div className="lamp-swing" ref={swingRef}>
+          <div className="lamp-cord" ref={cordRef} />
+          <button
+            type="button"
+            className="lamp-head"
+            aria-label="لامپ لوکو؛ می‌توانید آن را بگیرید و به اطراف بکشید"
+            onPointerDown={onDown}
+            onPointerMove={onMove}
+            onPointerUp={onUp}
+            onPointerCancel={onUp}
+            onClick={onClick}
+          >
+            <span className="lamp-glow" aria-hidden="true" />
+            <span className="lamp-cap" aria-hidden="true" />
+            <span className="lamp-bulb" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function AudienceSection({ audience, index }) {
   const nextAudience = AUDIENCES[index + 1];
   const isLast = !nextAudience;
@@ -314,15 +487,18 @@ function AudienceSection({ audience, index }) {
       <div className="feature-panel">
         <div className="mode-layout">
           <article className="mode-copy-card" dir="rtl">
-            <div className="mode-badge">
-              <i aria-hidden="true" />
-              <span>
-                {audience.number} — {audience.audience}
-              </span>
+            <div className="mode-title-block">
+              <div className="mode-badge">
+                <i aria-hidden="true" />
+                <span>
+                  {audience.number} — {audience.audience}
+                </span>
+              </div>
+              <h2 className="mode-title" id={`${audience.id}-title`}>
+                {audience.headline}
+              </h2>
             </div>
-            <h2 className="mode-title" id={`${audience.id}-title`}>
-              {audience.headline}
-            </h2>
+            <div className="mode-solution-block">
             <p className="mode-description">{audience.solution}</p>
             <ul className="mode-benefits" aria-label="مزایای راهکار لوکو">
               {audience.benefits.map((benefit) => (
@@ -342,6 +518,7 @@ function AudienceSection({ audience, index }) {
               <span>{ctaLabel}</span>
               <ArrowUpRight size={15} />
             </a>
+            </div>
           </article>
 
           <figure className="mode-character-stage">
@@ -376,6 +553,8 @@ function AudienceSection({ audience, index }) {
               </ul>
             </div>
           </aside>
+
+          <Lamp />
         </div>
       </div>
     </section>

@@ -840,44 +840,237 @@ body {
 .mode-green { --section-bg:radial-gradient(ellipse at 54% 43%,#c4f080 0%,transparent 38%),linear-gradient(128deg,#78c84f 0%,#55ae4d 48%,#a2d767 100%); --section-accent:#fff078; }
 .mode-orange { --section-bg:radial-gradient(ellipse at 54% 43%,#ffd091 0%,transparent 36%),linear-gradient(128deg,#f29248 0%,#e97531 48%,#f6aa62 100%); --section-accent:#fff07b; }
 
-/* ---------- Scroll enter/exit states ---------- */
+/* ---------- Storytelling sequence ----------
+   ورود هدفمند نگاه: عنوان ← کاراکتر ← مشکلات یکی‌یکی ← مکث ← لامپ ← راهکار ← مزایا
+   همه‌ی تأخیرها فقط روی حالت is-visible تعریف شده‌اند تا خروج از دید
+   (اسکرول به سکشن دیگر) فوری و نرم باشد و هیچ عنصری معطل نماند. */
+.mode-title-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(10px,1.4vh,16px);
+}
+.mode-solution-block {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px,1.4vh,16px);
+  margin-top: auto;
+}
+.mode-solution-block .mode-action { margin-top: 2px; }
+
 .motion-ready .feature-section .mode-copy-card {
   opacity: 0;
-  transform: translateX(-30px);
-  transition: opacity .62s ease, transform .7s cubic-bezier(.2,.75,.25,1);
+  transition: opacity .5s ease;
+}
+.motion-ready .feature-section.is-visible .mode-copy-card {
+  opacity: 1;
+  transition-delay: .05s;
+}
+.motion-ready .feature-section .mode-title-block {
+  opacity: 0;
+  transform: translateY(16px);
+  filter: blur(6px);
+  transition: opacity .55s ease, transform .7s cubic-bezier(.2,.75,.25,1), filter .55s ease;
+}
+.motion-ready .feature-section.is-visible .mode-title-block {
+  opacity: 1;
+  transform: none;
+  filter: blur(0);
+  transition-delay: .08s;
 }
 .motion-ready .feature-section .mode-side {
   opacity: 0;
-  transform: translateX(28px);
-  transition: opacity .62s .08s ease, transform .7s .08s cubic-bezier(.2,.75,.25,1);
+  transform: translateX(26px);
+  transition: opacity .55s ease, transform .65s cubic-bezier(.2,.75,.25,1);
+}
+.motion-ready .feature-section.is-visible .mode-side {
+  opacity: 1;
+  transform: none;
+  transition-delay: .8s;
 }
 .motion-ready .feature-section .mode-character {
   opacity: 0;
   transform: translate(-50%,8vh) scale(.9);
-  transition: opacity .76s .05s ease, transform .82s .04s cubic-bezier(.18,.8,.24,1);
-}
-.motion-ready .feature-section.is-visible .mode-copy-card,
-.motion-ready .feature-section.is-visible .mode-side {
-  opacity: 1;
-  transform: translateX(0);
+  transition: opacity .7s ease, transform .95s cubic-bezier(.34,1.3,.64,1);
 }
 .motion-ready .feature-section.is-visible .mode-character {
   opacity: 1;
   transform: translate(-50%,0) scale(1);
+  transition-delay: .38s;
 }
 .motion-ready .feature-section .challenge-item {
   opacity: 0;
-  transform: translateY(10px);
-  transition: opacity .5s ease, transform .55s cubic-bezier(.2,.75,.25,1);
+  transform: translateY(12px) scale(.97);
+  transition: opacity .45s ease, transform .55s cubic-bezier(.2,.75,.25,1);
 }
 .motion-ready .feature-section.is-visible .challenge-item {
   opacity: 1;
   transform: none;
 }
-.motion-ready .feature-section.is-visible .challenge-list li:nth-child(1) { transition-delay: .18s; }
-.motion-ready .feature-section.is-visible .challenge-list li:nth-child(2) { transition-delay: .26s; }
-.motion-ready .feature-section.is-visible .challenge-list li:nth-child(3) { transition-delay: .34s; }
-.motion-ready .feature-section.is-visible .challenge-list li:nth-child(4) { transition-delay: .42s; }
+.motion-ready .feature-section.is-visible .challenge-list li:nth-child(1) { transition-delay: .95s; }
+.motion-ready .feature-section.is-visible .challenge-list li:nth-child(2) { transition-delay: 1.07s; }
+.motion-ready .feature-section.is-visible .challenge-list li:nth-child(3) { transition-delay: 1.19s; }
+.motion-ready .feature-section.is-visible .challenge-list li:nth-child(4) { transition-delay: 1.31s; }
+.motion-ready .feature-section .mode-solution-block {
+  opacity: 0;
+  transform: translateY(18px) scale(.985);
+  filter: blur(8px);
+  transition: opacity .65s ease, transform .8s cubic-bezier(.2,.75,.25,1), filter .65s ease;
+}
+.motion-ready .feature-section.is-visible .mode-solution-block {
+  opacity: 1;
+  transform: none;
+  filter: blur(0);
+  transition-delay: 2s;
+}
+.motion-ready .feature-section .mode-benefits li {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity .45s ease, transform .5s cubic-bezier(.2,.75,.25,1);
+}
+.motion-ready .feature-section.is-visible .mode-benefits li {
+  opacity: 1;
+  transform: none;
+}
+.motion-ready .feature-section.is-visible .mode-benefits li:nth-child(1) { transition-delay: 2.22s; }
+.motion-ready .feature-section.is-visible .mode-benefits li:nth-child(2) { transition-delay: 2.34s; }
+.motion-ready .feature-section.is-visible .mode-benefits li:nth-child(3) { transition-delay: 2.46s; }
+.motion-ready .feature-section .mode-action {
+  opacity: 0;
+  transition: opacity .5s ease, transform .22s ease, box-shadow .22s ease;
+}
+.motion-ready .feature-section.is-visible .mode-action {
+  opacity: 1;
+  transition-delay: 2.55s, 0s, 0s;
+}
+
+/* ---------- لامپ آویزان تعاملی (نخ قابل مشاهده + نور ملایم) ---------- */
+.lamp-wrap {
+  --cord-len: clamp(26px,5vh,60px);
+  position: absolute;
+  top: 0;
+  left: 56%;
+  transform: translateX(-50%);
+  width: 180px;
+  height: calc(var(--cord-len) + 88px);
+  z-index: 30;
+  pointer-events: none;
+}
+.lamp-canopy {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 30px;
+  height: 13px;
+  border-radius: 3px 3px 14px 14px;
+  background: linear-gradient(180deg,#7b5ca3,#4a3560);
+  box-shadow: 0 2px 6px rgba(20,8,36,.35), inset 0 1px 1px rgba(255,255,255,.4);
+}
+.lamp-enter {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 0;
+}
+.lamp-swing {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+.lamp-cord {
+  width: 3px;
+  height: var(--cord-len);
+  border-radius: 99px;
+  background: repeating-linear-gradient(to bottom,#4a3560 0 3px,#2c1e44 3px 6px);
+  box-shadow: 1px 0 2px rgba(20,8,36,.45);
+}
+.lamp-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: -2px;
+  padding: 4px 12px 10px;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: pan-y;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.lamp-head:active { cursor: grabbing; }
+.lamp-head:focus-visible {
+  outline: 2px dashed rgba(255,255,255,.85);
+  outline-offset: 2px;
+  border-radius: 14px;
+}
+.lamp-glow {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,206,110,.55) 0%, rgba(255,180,80,.2) 42%, transparent 70%);
+  pointer-events: none;
+}
+.lamp-cap {
+  width: 46px;
+  height: 22px;
+  clip-path: polygon(24% 0, 76% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg,#8a6db0,#5d437f 62%,#46325e);
+}
+.lamp-bulb {
+  width: 38px;
+  height: 44px;
+  margin-top: -3px;
+  border-radius: 50% 50% 50% 50% / 64% 64% 36% 36%;
+  background: radial-gradient(circle at 42% 34%, #fffbe9 0%, #ffe9a8 32%, #ffc95e 68%, #ff9d3c 100%);
+  box-shadow: 0 0 22px 6px rgba(255,200,90,.55), 0 0 64px 20px rgba(255,170,60,.32), inset 0 -4px 8px rgba(255,140,40,.45);
+  transition: background .5s ease, box-shadow .9s ease;
+}
+.lamp-ambient {
+  position: absolute;
+  top: calc(var(--cord-len) + 42px);
+  left: 50%;
+  transform: translate(-50%,-50%);
+  width: min(62vmin,640px);
+  height: min(62vmin,640px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,214,140,.34) 0%, rgba(255,190,100,.13) 40%, transparent 68%);
+  pointer-events: none;
+}
+.motion-ready .feature-section .lamp-enter {
+  opacity: 0;
+  transform: translateY(-30px) rotate(-.14rad);
+  transition: opacity .5s ease, transform .9s cubic-bezier(.3,1.4,.5,1);
+}
+.motion-ready .feature-section.is-visible .lamp-enter {
+  opacity: 1;
+  transform: none;
+  transition-delay: 1.55s;
+}
+.motion-ready .feature-section .lamp-glow { opacity: 0; transition: opacity .8s ease; }
+.motion-ready .feature-section.is-visible .lamp-glow { opacity: 1; transition-delay: 2s; }
+.motion-ready .feature-section .lamp-bulb {
+  background: radial-gradient(circle at 38% 32%, #f6f3ff, #ccd2e6 46%, #98a1bf 100%);
+  box-shadow: inset 0 -3px 6px rgba(88,88,140,.35), 0 2px 5px rgba(20,8,36,.25);
+}
+.motion-ready .feature-section.is-visible .lamp-bulb {
+  background: radial-gradient(circle at 42% 34%, #fffbe9 0%, #ffe9a8 32%, #ffc95e 68%, #ff9d3c 100%);
+  box-shadow: 0 0 22px 6px rgba(255,200,90,.55), 0 0 64px 20px rgba(255,170,60,.32), inset 0 -4px 8px rgba(255,140,40,.45);
+  transition-delay: 1.95s;
+}
+.motion-ready .feature-section .lamp-ambient { opacity: 0; transition: opacity 1.1s ease; }
+.motion-ready .feature-section.is-visible .lamp-ambient { opacity: 1; transition-delay: 2s; }
 
 /* ================= RESPONSIVE ================= */
 @media (max-width: 900px) {
@@ -1402,6 +1595,165 @@ body {
   .side-note { position: static; inset: auto; display: flex; width: 100%; max-width: none; margin: 0; }
 }
 
+/* ================= AUDIENCE SECTIONS — MOBILE STORY FLOW (≤900px) =================
+   چیدمان اختصاصی موبایل با ترتیب روایت: عنوان ← کاراکتر ← مشکلات ← لامپ ← راهکار ← مزایا
+   دکمه‌ی «بخش بعدی» در موبایل کاملاً حذف شده و جابه‌جایی بین سکشن‌ها با اسکرول طبیعی است.
+   ارتفاع سکشن‌ها وابسته به محتواست (بدون 100vh اجباری) و کارت کپی در موبایل
+   منحل می‌شود تا هیچ کارت بزرگ تودرتویی باقی نماند. */
+@media (max-width: 900px) {
+  .feature-section {
+    height: auto;
+    min-height: 0;
+    scroll-snap-align: none;
+  }
+  .feature-panel { height: auto; overflow: visible; }
+  .mode-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    max-width: 640px;
+    height: auto;
+    min-height: 0;
+    margin-inline: auto;
+    padding: 26px 16px 30px;
+    gap: 16px;
+    direction: rtl;
+  }
+  .mode-copy-card { display: contents; }
+  .mode-title-block { order: 1; gap: 10px; }
+  .mode-badge {
+    display: inline-flex;
+    min-height: 28px;
+    padding: 5px 11px;
+    font-size: 11px;
+  }
+  .mode-title {
+    max-width: 16ch;
+    font-size: clamp(26px,7.4vw,40px);
+    line-height: 1.16;
+    text-align: right;
+    text-shadow: 0 3px 18px rgba(35,13,46,.28);
+  }
+  .mode-character-stage {
+    position: relative;
+    order: 2;
+    inset: auto;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    width: 100%;
+    height: clamp(252px,38dvh,342px);
+    min-height: 0;
+    align-self: stretch;
+  }
+  .mode-character { bottom: 0; height: 100%; max-width: 92%; }
+  .mode-lavender .mode-character,
+  .mode-green .mode-character { height: 100%; }
+  .mode-side {
+    position: static;
+    order: 3;
+    inset: auto;
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: none;
+    margin: 0;
+    pointer-events: auto;
+  }
+  /* مشکلات: پنل تیره و متمایز از راهکار روشن */
+  .mode-challenges-card {
+    padding: 15px 16px 7px;
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 20px;
+    background: rgba(24,12,44,.34);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 12px 28px rgba(28,13,42,.14);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .challenges-title { font-size: 14px; margin-bottom: 4px; }
+  .challenge-item {
+    padding: 9px 0;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .challenge-icon { width: 30px; height: 30px; }
+  .challenge-icon svg { width: 15px; height: 15px; }
+  .lamp-wrap {
+    --cord-len: 92px;
+    position: relative;
+    order: 4;
+    top: auto;
+    left: auto;
+    transform: none;
+    width: 100%;
+    height: calc(var(--cord-len) + 84px);
+    z-index: 4;
+  }
+  .lamp-wrap::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 6%;
+    left: 6%;
+    height: 3px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.4), transparent);
+  }
+  .lamp-ambient { width: min(90vw,440px); height: min(90vw,440px); }
+  /* راهکار: کارت روشن و گرم، هماهنگ با نور لامپ */
+  .mode-solution-block {
+    order: 5;
+    margin-top: 0;
+    gap: 12px;
+    padding: 20px 18px 18px;
+    border-radius: 22px;
+    background: linear-gradient(160deg, rgba(255,252,244,.97), rgba(255,243,222,.94));
+    box-shadow: 0 18px 40px rgba(43,18,54,.26), inset 0 1px 0 #fff, 0 0 46px rgba(255,196,92,.32);
+    color: #33234a;
+  }
+  .mode-description {
+    display: block;
+    overflow: visible;
+    -webkit-line-clamp: unset;
+    max-width: none;
+    margin: 0;
+    color: rgba(51,35,74,.88);
+    font-size: 13.5px;
+    line-height: 1.8;
+    text-align: right;
+    text-shadow: none;
+  }
+  .mode-benefits { gap: 9px; }
+  .mode-benefits li {
+    color: #33234a;
+    font-size: 13.5px;
+    text-shadow: none;
+  }
+  .mode-action { display: none; }
+}
+
+@media (min-width: 481px) and (max-width: 900px) {
+  .challenge-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 18px;
+  }
+  .challenge-item { border-top: 0; border-bottom: 1px solid rgba(255,255,255,.12); }
+}
+
+@media (max-width: 380px) {
+  .mode-layout { padding: 22px 12px 26px; gap: 13px; }
+  .mode-title { font-size: clamp(23px,7.2vw,27px); }
+  .mode-character-stage { height: clamp(218px,36dvh,300px); }
+  .lamp-wrap { --cord-len: 78px; }
+  .mode-solution-block { padding: 17px 15px 15px; border-radius: 19px; }
+  .mode-description { font-size: 12.5px; }
+  .mode-benefits li { font-size: 12.5px; }
+  .challenge-item { font-size: 12px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; scroll-snap-type: none; }
   .motion-ready .feature-section .feature-panel,
@@ -1418,6 +1770,28 @@ body {
   }
   .char { animation: none; }
   .char img,.btn { transition: none; }
+}
+
+/* Reduced motion برای توالی داستانی سکشن‌های مخاطب: نمایش ایستا + لامپ روشن */
+@media (prefers-reduced-motion: reduce) {
+  .motion-ready .feature-section .mode-title-block,
+  .motion-ready .feature-section .mode-solution-block,
+  .motion-ready .feature-section .challenge-item,
+  .motion-ready .feature-section .mode-benefits li,
+  .motion-ready .feature-section .lamp-enter,
+  .motion-ready .feature-section .mode-action {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+  .motion-ready .feature-section .mode-character { transform: translateX(-50%); }
+  .motion-ready .feature-section .lamp-bulb {
+    background: radial-gradient(circle at 42% 34%, #fffbe9 0%, #ffe9a8 32%, #ffc95e 68%, #ff9d3c 100%);
+    box-shadow: 0 0 22px 6px rgba(255,200,90,.55), 0 0 64px 20px rgba(255,170,60,.32), inset 0 -4px 8px rgba(255,140,40,.45);
+  }
+  .motion-ready .feature-section .lamp-glow,
+  .motion-ready .feature-section .lamp-ambient { opacity: 1; transition: none; }
 }
 
 /* ======================= SOCIAL PROOF ======================= */
