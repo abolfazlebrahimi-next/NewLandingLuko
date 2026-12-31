@@ -2,6 +2,8 @@
    داستان شناور والدین و دانش‌آموزان — صحنه‌ی اسکرول‌محور
    همه‌ی رنگ/موقعیت‌ها با متغیرهای --p (پیشرفت صحنه)، --w (ترکیب دنیا)،
    --h1/--h2 (عنوان‌ها) و --o (نمایانی هر کارت) از حلقه‌ی rAF به‌روز می‌شوند.
+   سحابی‌ها، سیاره‌ها، مدارها، ستاره‌ها و هاله‌ی نور روی SpaceCanvas نقاشی
+   می‌شوند؛ این فایل فقط آسمان، کارت‌ها، کاراکتر، ذرات و عنوان‌هاست.
    ============================================================ */
 
 .section {
@@ -29,7 +31,7 @@
   direction: rtl;
 }
 
-/* ---------- انتقال دنیا: آسمان و هاله‌ی نور (SceneTransition) ---------- */
+/* ---------- انتقال دنیا: میان‌پرده‌ی دو آسمان ---------- */
 .transition {
   position: absolute;
   inset: 0;
@@ -53,47 +55,16 @@
   opacity: var(--w, 0);
 }
 
-/* هاله‌ی نور سینمایی پشت کاراکتر اکنون روی SpaceCanvas نقاشی می‌شود */
-
-/* ---------- SpaceBackground: ستاره‌ها و ذرات DOM (سحابی و سیاره روی Canvas) ---------- */
-.space {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-}
-
-.layer {
-  position: absolute;
-  inset: -6% 0;
-  transform: translate3d(0, calc(var(--p, 0) * var(--par, 0px)), 0);
-}
-
-.parallaxFar { --par: -34px; }
-.parallaxMid { --par: -74px; }
-.parallaxNear { --par: -118px; }
-
 .warmOnly { opacity: calc(1 - var(--w, 0)); }
 .coolOnly { opacity: var(--w, 0); }
 
-/* بومِ محیط فضایی: سحابی‌ها، سیاره‌ها، مدارها و هاله‌ی نور */
+/* بومِ محیط فضایی: سحابی‌ها، سیاره‌ها، مدارها، ستاره‌ها و هاله‌ی نور */
 .spaceCanvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
-}
-
-.stars {
-  position: absolute;
-  inset: 0;
-  animation: starTwinkle 5s ease-in-out infinite alternate;
-}
-
-@keyframes starTwinkle {
-  from { opacity: .68; }
-  to { opacity: 1; }
 }
 
 /* ---------- کارت‌های شناور ---------- */
@@ -430,8 +401,7 @@
 @media (prefers-reduced-motion: reduce) {
   .charFloat,
   .cardFloat,
-  .particle,
-  .stars {
+  .particle {
     animation: none !important;
   }
 

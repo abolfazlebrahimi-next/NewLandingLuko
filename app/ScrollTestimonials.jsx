@@ -176,21 +176,24 @@ function mulberry32(seed) {
   };
 }
 
-function starField(count, seed, color, maxRadius) {
+function starPositions(count, seed) {
   const random = mulberry32(seed);
-  const dots = [];
+  const stars = [];
   for (let i = 0; i < count; i++) {
-    const size = 0.8 + random() * 1.7;
-    dots.push(
-      `radial-gradient(circle at ${(random() * 100).toFixed(2)}% ${(random() * 100).toFixed(2)}%, ` +
-      `rgba(${color}, ${(0.25 + random() * 0.65).toFixed(2)}) 0 ${size.toFixed(2)}px, transparent ${maxRadius}px)`,
-    );
+    stars.push({
+      x: random(),
+      y: random(),
+      r: 0.7 + random() * 1.5,
+      a: 0.3 + random() * 0.6,
+      tw: 0.6 + random() * 2.6,
+      ph: random() * Math.PI * 2,
+    });
   }
-  return dots.join(", ");
+  return stars;
 }
 
-const WARM_STARS = starField(48, 1207, "255, 238, 214", 2.5);
-const COOL_STARS = starField(56, 9021, "224, 217, 255", 2.6);
+const WARM_STARS = starPositions(52, 1207);
+const COOL_STARS = starPositions(60, 9021);
 
 function particleField(count, seed, colors) {
   const random = mulberry32(seed);
@@ -573,6 +576,24 @@ function SpaceCanvas({ drawRef }) {
       ctx.beginPath();
       ctx.arc(gx, gy, gr, 0, Math.PI * 2);
       ctx.fill();
+
+      /* ستاره‌ها: دو لایه با شدت متفاوت و چشمک آهسته */
+      for (const [set, fade, tint] of [
+        [WARM_STARS, 1 - world, "255, 238, 214"],
+        [COOL_STARS, world, "224, 217, 255"],
+      ]) {
+        for (const st of set) {
+          const tw = 0.55 + 0.45 * Math.sin(time * 0.001 * st.tw + st.ph);
+          const x = st.x * w;
+          const y = st.y * h - progress * 24;
+          ctx.globalAlpha = st.a * fade * tw;
+          ctx.fillStyle = `rgb(${tint})`;
+          ctx.beginPath();
+          ctx.arc(x, ((y % h) + h) % h, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
 
       /* سحابی‌ها: رانش آهسته + پارالاکس + میان‌پرده‌ی رنگ */
       for (const { cfg, warm, cool } of sprites.nebulae) {
