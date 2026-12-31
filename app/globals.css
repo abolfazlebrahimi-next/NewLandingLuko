@@ -1525,9 +1525,9 @@ body {
 }
 
 /* ---------- موبایل: صحنه روایی سکشن‌های اول و دوم (فقط ≤900px) ----------
-   بالای سکشن: عنوان + باکس مشکلات | صحنه مشترک زیر آن:
-   کاراکتر تکیه‌داده به لبه (۴۰٪) + کارت‌های معلق پراکنده راهکار (۶۰٪)
-   سکشن اول: کاراکتر راست/نگاه چپ | سکشن دوم: کاراکتر چپ/نگاه راست */
+   گرید: عنوان بالا | صحنه مشترک زیر آن — کاراکتر دقیقاً چسبیده به لبه نمایشگر
+   (بدون هیچ padding/margin و بدون هاله/حلقه/سایه/کادر پشت تصویر) و در مقابلش،
+   در جهت نگاهش، ستون مشکلات و کارت‌های معلق راهکار. دکمه «بخش بعدی» حذف است. */
 .mode-character--mobile { display: none; }
 
 @media (max-width: 900px) {
@@ -1537,36 +1537,47 @@ body {
   .mode-mirror-b .feature-panel { height: auto; }
   .mode-mirror-a .mode-layout,
   .mode-mirror-b .mode-layout {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: 0.42fr 0.58fr;
+    grid-template-areas:
+      "title title"
+      "stage aside"
+      "stage solution";
+    column-gap: 10px;
+    row-gap: 14px;
+    align-items: start;
+    width: 100%;
+    max-width: none;
     height: auto;
     min-height: 0;
-    padding-bottom: clamp(20px,3.5vh,30px);
-    column-gap: 10px;
-    row-gap: 16px;
+    margin-inline: 0;
+    padding: 20px 0 26px;
   }
   .mode-mirror-b .mode-layout { direction: ltr; }
   .mode-mirror-a .mode-copy-card,
   .mode-mirror-b .mode-copy-card { display: contents; }
   .mode-mirror-a .mode-title-block,
-  .mode-mirror-b .mode-title-block { order: 1; flex: 1 1 100%; }
+  .mode-mirror-b .mode-title-block {
+    grid-area: title;
+    padding-inline: 16px;
+  }
+  /* مشکلات: در مقابل کاراکتر، در جهت نگاه او */
   .mode-mirror-a .mode-side,
   .mode-mirror-b .mode-side {
-    order: 2;
-    flex: 1 1 100%;
+    grid-area: aside;
     position: static;
     inset: auto;
     display: block;
-    width: 100%;
+    width: auto;
     max-width: none;
     height: auto;
     margin: 0;
+    padding-inline-end: 14px;
     pointer-events: auto;
   }
   .mode-mirror-a .mode-challenges-card,
   .mode-mirror-b .mode-challenges-card {
-    padding: 14px 16px 8px;
+    padding: 12px 13px 6px;
     border-radius: 18px;
     background: rgba(255,255,255,.16);
     border: 1px solid rgba(255,255,255,.26);
@@ -1574,61 +1585,62 @@ body {
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
   }
+  .mode-mirror-a .challenges-title,
+  .mode-mirror-b .challenges-title { font-size: 13px; margin-bottom: 2px; }
+  .mode-mirror-a .challenge-list,
+  .mode-mirror-b .challenge-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 12px;
+  }
   .mode-mirror-a .challenge-item,
   .mode-mirror-b .challenge-item {
-    font-size: clamp(12px,3.4vw,13px);
-    padding: 8px 0;
+    border-top: 0;
+    border-bottom: 1px solid rgba(255,255,255,.12);
+    padding: 7px 0;
+    font-size: 12px;
+    line-height: 1.55;
+    gap: 7px;
   }
-  /* صحنه: کاراکتر کنار دیواره (۴۰٪) */
+  .mode-mirror-a .challenge-icon,
+  .mode-mirror-b .challenge-icon { width: 26px; height: 26px; }
+  .mode-mirror-a .challenge-icon svg,
+  .mode-mirror-b .challenge-icon svg { width: 13px; height: 13px; }
+  /* کاراکتر: کاملاً چسبیده به لبه نمایشگر — همه جلوه‌های پشت تصویر حذف */
   .mode-mirror-a .mode-character-stage,
   .mode-mirror-b .mode-character-stage {
-    order: 3;
-    flex: 0 0 40%;
+    grid-area: stage;
     position: relative;
     inset: auto;
     width: auto;
-    min-height: 300px;
+    height: auto;
+    min-height: 0;
     align-self: stretch;
     overflow: visible;
   }
-  .mode-mirror-a .mode-character-stage::before,
-  .mode-mirror-b .mode-character-stage::before {
-    content: "";
+  .mode-mirror-a .character-glow,
+  .mode-mirror-b .character-glow,
+  .mode-mirror-a .character-halo,
+  .mode-mirror-b .character-halo { display: none; }
+  .mode-mirror-a .mode-character,
+  .mode-mirror-b .mode-character {
     position: absolute;
-    top: 4%;
-    bottom: 2%;
-    width: 2px;
-    border-radius: 99px;
-    background: linear-gradient(180deg, transparent, rgba(255,255,255,.5), transparent);
-    z-index: 1;
-  }
-  .mode-mirror-a .mode-character-stage::before { right: 0; }
-  .mode-mirror-b .mode-character-stage::before { left: 0; }
-  .mode-mirror-a .mode-character-stage::after,
-  .mode-mirror-b .mode-character-stage::after {
-    content: "";
-    position: absolute;
-    top: 0;
     bottom: 0;
-    width: 34px;
-    z-index: 0;
-    pointer-events: none;
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    filter: none;
+    transform-origin: 50% 100%;
   }
-  .mode-mirror-a .mode-character-stage::after {
-    right: 0;
-    background: linear-gradient(270deg, rgba(30,10,50,.16), transparent);
-  }
-  .mode-mirror-b .mode-character-stage::after {
-    left: 0;
-    background: linear-gradient(90deg, rgba(30,10,50,.16), transparent);
-  }
-  /* صحنه: ستون کارت‌های راهکار (۶۰٪) */
+  .mode-mirror-a .mode-character { left: auto; right: 0; }
+  .mode-mirror-b .mode-character { right: auto; left: 0; }
+  /* ستون راهکار در مقابل کاراکتر */
   .mode-mirror-a .mode-solution-block,
   .mode-mirror-b .mode-solution-block {
-    order: 4;
-    flex: 1 1 56%;
+    grid-area: solution;
     min-width: 0;
     margin-top: 0;
+    padding-inline-end: 14px;
     gap: 10px;
   }
   .mode-mirror-a .mode-description,
@@ -1667,14 +1679,9 @@ body {
   .mode-mirror-b .mode-benefits li:nth-child(1) { align-self: flex-start; --float-y: -5px; animation-duration: 3.6s; }
   .mode-mirror-b .mode-benefits li:nth-child(2) { align-self: center; --float-y: -4px; animation-duration: 4.1s; animation-delay: .9s; }
   .mode-mirror-b .mode-benefits li:nth-child(3) { align-self: flex-end; --float-y: -7px; animation-duration: 3.3s; animation-delay: 1.6s; }
-  .mode-mirror-a .mode-copy-card .mode-action,
-  .mode-mirror-b .mode-copy-card .mode-action {
-    position: static;
-    inset: auto;
-    width: 100%;
-    max-width: none;
-    margin: 6px 0 0;
-  }
+  /* دکمه «بخش بعدی» در این دو سکشن موبایل کاملاً حذف است */
+  .mode-mirror-a .mode-action,
+  .mode-mirror-b .mode-action { display: none; }
 }
 
 @keyframes mirrorFloat {
@@ -1682,53 +1689,27 @@ body {
   to { translate: 0 var(--float-y,-5px); }
 }
 
-@media (min-width: 481px) and (max-width: 900px) {
-  .mode-mirror-a .challenge-list,
-  .mode-mirror-b .challenge-list {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: 18px;
-  }
-  .mode-mirror-a .challenge-item,
-  .mode-mirror-b .challenge-item {
-    border-top: 0;
-    border-bottom: 1px solid rgba(255,255,255,.12);
-  }
-}
-
-/* کاراکتر موبایل (ژست تکیه‌داده) و توالی سینمایی ورود */
+/* توالی ورود سینمایی (فقط موبایل آینه‌ای): مشکلات ← کاراکتر از لبه ← کارت‌ها در جهت نگاه */
 @media (max-width: 900px) {
   .mode-mirror-a .mode-character--desktop,
   .mode-mirror-b .mode-character--desktop { display: none; }
   .mode-character--mobile { display: block; }
-  .mode-mirror-a .mode-character,
-  .mode-mirror-b .mode-character {
-    position: absolute;
-    bottom: 0;
-    height: 100%;
-    width: auto;
-    max-width: 100%;
-    transform-origin: 50% 100%;
-  }
-  .mode-mirror-a .mode-character { left: auto; right: 0; }
-  .mode-mirror-b .mode-character { right: auto; left: 0; }
-
   .motion-ready .feature-section.mode-mirror-a .mode-character {
     opacity: 0;
-    transform: translateX(56px) rotate(1.8deg);
+    transform: translateX(56px) rotate(1.2deg);
   }
   .motion-ready .feature-section.mode-mirror-b .mode-character {
     opacity: 0;
-    transform: translateX(-56px) rotate(-1.8deg);
+    transform: translateX(-56px) rotate(-1.2deg);
   }
   .motion-ready .feature-section.mode-mirror-a.is-visible .mode-character {
     opacity: 1;
-    transform: rotate(1.8deg);
+    transform: rotate(1.2deg);
     transition-delay: .8s;
   }
   .motion-ready .feature-section.mode-mirror-b.is-visible .mode-character {
     opacity: 1;
-    transform: rotate(-1.8deg);
+    transform: rotate(-1.2deg);
     transition-delay: .8s;
   }
   .motion-ready .feature-section.mode-mirror-a.is-visible .mode-side,
@@ -1756,13 +1737,6 @@ body {
   .motion-ready .feature-section.mode-mirror-b.is-visible .mode-benefits li:nth-child(2) { transform: rotate(-3deg); transition-delay: 1.42s; }
   .motion-ready .feature-section.mode-mirror-a.is-visible .mode-benefits li:nth-child(3) { transform: rotate(-2.5deg); transition-delay: 1.59s; }
   .motion-ready .feature-section.mode-mirror-b.is-visible .mode-benefits li:nth-child(3) { transform: rotate(2.5deg); transition-delay: 1.59s; }
-  .motion-ready .feature-section.mode-mirror-a.is-visible .mode-action,
-  .motion-ready .feature-section.mode-mirror-b.is-visible .mode-action { transition-delay: 1.85s, 0s, 0s; }
-}
-
-@media (min-width: 561px) and (max-width: 900px) {
-  .mode-mirror-a .mode-character-stage,
-  .mode-mirror-b .mode-character-stage { min-height: 370px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
